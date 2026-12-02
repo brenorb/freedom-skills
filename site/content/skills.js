@@ -347,7 +347,7 @@ window.FREEDOM_SKILLS = {
       "slug": "simplicityhl-simplex",
       "name": "SimplicityHL with Simplex",
       "category": "developer",
-      "summary": "Write, debug, audit, build, and test SimplicityHL contracts for Liquid with pinned references and an execution fixture.",
+      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.",
       "tagline": "Write and test Liquid spending conditions with SimplicityHL and Simplex.",
       "example_prompt": "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
       "tool": "Simplex CLI and Rust/Cargo",

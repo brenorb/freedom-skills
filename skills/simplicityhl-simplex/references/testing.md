@@ -1,44 +1,93 @@
-# Executable offline tests
+# Testing
 
-Simplex can run ordinary Rust tests with `simplex test --no-simplex --show-output`. This launches its bundled nextest runner and compiles the real generated bindings. It does not start a regtest node for ordinary `#[test]` functions. `#[simplex::test]` functions instead receive a network `TestContext` and normally start Elements/Electrs; use those when testing actual blockchain inclusion or SDK broadcasting.
+The fixture in `tests/common/mod.rs` runs your program in a real transaction environment with real signatures and contains no policy. Its whole interface:
 
-The reusable fixture in `assets/contract_test_fixture.rs` creates a real Elements transaction environment, instantiates a supplied `.simf` source with public parameters, signs its actual Simplicity transaction digest with deterministic test-only keys, resolves witnesses, and executes it. It contains no contract-specific policy or expected results. It supports signature, hash, multisig, and lock predicates; its empty scripts/synthetic outputs are not a full funded-chain transaction or a general covenant fixture. For covenant/output constraints, adapt the environment explicitly to the requested outputs and commitments. Create `tests/common/` with `mkdir -p tests/common`, then copy it to `tests/common/mod.rs`; do not edit the fixture to make a failing policy test pass. Write policy cases yourself in `tests/contract.rs`.
+```text
+Spend::new(source: &str) -> Spend            source may use crate:: modules and installed dependencies
+  .param(name, literal) .witness(name, literal)      setting a name again replaces it
+  .tx(Tx)                                    the transaction that executes (default: Tx::default())
+  .signed_tx(Tx)                             the one signatures commit to, if different
+  .message(|env: &Env| -> [u8; 32])          what @MSGn signs
+  .accepts() .rejects()                      assert the outcome
+  .run() -> Result<(), Failure { stage, message }>   compilation, arguments, witness, satisfaction, execution
+Tx { version: u32 = 2, locktime: u32 = 0, inputs, outputs, index: usize = 0, genesis: [u8; 32], internal_key: &str, edit }
+  Tx::sequence(n)  Tx::locktime(n)           one input, the rest default
+Input { txid: [u8; 32], vout: u32, sequence: u32 = 0xfffffffe, asset: [u8; 32] = [1; 32], amount: u64 = 100_000, script: Vec<u8> = [0x51], script_sig: Vec<u8>, annex: Option<Vec<u8>>, issuance: Option<u64> }
+Output { asset: [u8; 32] = [1; 32], amount: u64 = 99_000, script: Vec<u8> = [0x52] }   Output::fee(amount)    default outputs: one payment, fee 1_000
+Env: jet(name) -> Vec<u8>   jet_option(name) -> Option<Vec<u8>>   jet_at(name, i: u32) -> Option<Vec<u8>>
+sha256(&[u8]) -> [u8; 32]   pubkey(n: usize) -> String   pubkey_hash(n: usize) -> String
+```
 
-The initialized Cargo project already depends on `smplx-std`, whose Rust crate name is `simplex`. Add `hex = "0.4"` to `[dev-dependencies]` for the fixture. Pin `smplx-std = "=0.0.12"` for the verified toolchain. Dependencies must be pre-provisioned for offline Cargo. Use the supplied launcher/environment when the task provides one.
-
-Minimal usage shape (replace argument/witness names and data with your contract's actual interface):
+In literals, `@PK1`..`@PK8` are the x-only keys of test secrets 1 to 8, `@SIGn` signs `sig_all_hash`, `@MSGn` signs your digest, `@INVALID` is 64 zero bytes. They work inside `Some(...)`, `Left((..., ...))` and arrays. Secret 1 is the generator point `0x79be667e...`; compare a given key or hash with `pubkey(n)` or `pubkey_hash(n)` before assuming anything about it.
 
 ```rust
 mod common;
-use common::{evaluate, Tx};
+use common::{Input, Output, Spend, Tx};
 
 const SOURCE: &str = include_str!("../simf/contract.simf");
 
+fn spend<'a>() -> Spend<'a> {
+    Spend::new(SOURCE).param("OWNER", "@PK1").witness("AUTH", "@SIG1")
+}
+
 #[test]
-fn authorized_and_altered_transaction() {
-    let parameters = [("OWNER", "@PK1")];
-    let witness = [("AUTH", "@SIG1")];
-    assert!(evaluate(SOURCE, &parameters, &witness, Tx::default()).is_ok());
-    let error = evaluate(SOURCE, &parameters, &witness,
-        Tx { mutate_output_after_signing: true, ..Tx::default() }).unwrap_err();
-    assert_eq!(error.stage, "execution", "unexpected fixture/type failure: {error:?}");
+fn owner_spends() {
+    spend().accepts();
+    spend().tx(Tx { locktime: 5, ..Tx::sequence(0) }).accepts();
+}
+
+#[test]
+fn others_cannot_spend() {
+    spend().witness("AUTH", "@SIG2").rejects();
+    spend().witness("AUTH", "@INVALID").rejects();
+}
+
+#[test]
+fn signature_covers_the_outputs() {
+    let changed = Tx {
+        outputs: vec![Output { amount: 1, ..Default::default() }, Output::fee(98_999)],
+        ..Default::default()
+    };
+    spend().signed_tx(Tx::default()).tx(changed).rejects();
+}
+
+#[test]
+fn signature_covers_every_input() {
+    let more = Tx { inputs: vec![Input::default(), Input { txid: [9; 32], ..Default::default() }], ..Default::default() };
+    spend().signed_tx(Tx::default()).tx(more.clone()).rejects();
+    spend().tx(more).accepts();
 }
 ```
 
-`common::pubkey_hash(index)` returns a `0x`-prefixed SHA256 hash of the 32-byte x-only key for fixture indices 1 through 8. Before evaluating a hash-based contract, establish which fixture key matches the requested literal (compare computed hashes); use that key for the requested-hash positive test. For a negative hash case, first assert `assert_ne!(negative_hash, pubkey_hash(revealed_key_index))`, then evaluate the spend and require an execution failure. If no known fixture key matches a supplied hash, report that limitation instead of inventing its preimage. Compute this when testing a requested hash: never assume a deterministic fixture key differs from a supplied literal. A negative hash test must use a verified different value. Keep small parameter arrays inline to avoid unnecessary Rust lifetime helpers.
+- `rejects()` passes only if the **program** rejected. A typo, a missing witness or a compile error is reported as such.
+- To test what a signature covers, sign one transaction and execute a variant with `signed_tx`, once per field. Expect acceptance for a field the request leaves uncommitted.
+- For a fixed literal you cannot satisfy (a hash, someone's key), replace only that literal in a copy of the source: `SOURCE.replace(...)`. With modules, use `ContractProgram::SOURCE`, the flattened source.
+- Test helpers alone: `Spend::new("use crate::lib::math::f; fn main() { ... }")`.
 
-`@PK1` through `@PK8` are x-only public keys derived from deterministic secrets 1 through 8, for tests only. `@SIG1` through `@SIG8` sign the fixture transaction digest with those keys; `@INVALID` is a zeroed 64-byte signature. These strings can appear inside `Some(...)`, tuples, arrays, `Left(...)`, or `Right(...)`. The source's declared types parse the complete values; no witness/parameter ABI is guessed by the fixture.
+Cover each authorized path at its exact boundary, one rejection per requirement, and acceptance when something the request does not restrict changes. Never leave an acceptance test ignored: without it the contract is unverified.
 
-`Tx` fields:
+## Custom digests
 
-- `locktime: u32`, default 0.
-- `sequence: u32`, default `0xfffffffe`, non-final so absolute locktime can be active.
-- `version: u32`, default 2.
-- `other_sequence: Option<u32>`, default None; adds another input for current-input-lock tests.
-- `mutate_output_after_signing: bool`, default false; signs before changing an output's value, testing the transaction commitment.
+Compute the expected digest independently, from native jets, not with the contract's code:
 
-`evaluate` returns `Ok(())` on successful program execution, or `Failure { stage, message }`. Stages are `compilation`, `arguments`, `witness-parsing`, `satisfaction`, and `execution`. For invalid signatures or a rejected policy gate, assert an execution failure, rather than accepting a misspelled witness or malformed test fixture as the desired rejection. Missing witnesses may fail at satisfaction; malformed witness encodings fail at witness parsing. Check those separately if they are relevant.
+```rust
+use common::{Env, sha256};
 
-Write at least one positive test for each authorized path and negative tests for the actual restrictions. For optional multisig, enumerate all signature-presence subsets and invalidate a present signature in turn, including an extra invalid signature. For a lock, cover below/at/above the encoded limit, final/disabled/time flags, old transaction version, and another input's delay. Execution tests inspect transaction fields; they do not establish that a node will include a transaction at a particular block height.
+fn digest(env: &Env) -> [u8; 32] {
+    let mut bytes = env.jet("inputs_hash");
+    bytes.extend(env.jet("current_index"));
+    match env.jet_option("current_annex_hash") {
+        None => bytes.push(0),
+        Some(hash) => { bytes.push(1); bytes.extend(hash) }
+    }
+    bytes.extend(env.jet_at("output_hash", 0).unwrap());
+    sha256(&bytes)
+}
 
-Remove the initializer's `todo!()` dummy test. A passing suite must actually execute the spending predicate with realistic signatures; assertions only about strings, arithmetic, or a separate reimplementation of the policy do not test the contract.
+#[test]
+fn custom_signature() {
+    Spend::new(SOURCE).witness("SIG", "@MSG1").message(digest).accepts();
+}
+```
+
+An oracle message needs no environment: `.message(|_| sha256(&report))`.
