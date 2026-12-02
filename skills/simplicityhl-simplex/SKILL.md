@@ -1,42 +1,50 @@
 ---
 name: simplicityhl-simplex
-description: Write, debug, and audit SimplicityHL contracts and Simplex projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, and asset conservation.
+description: Write, debug, and audit SimplicityHL contracts and Simplex projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
 # SimplicityHL with Simplex
 
-Write `.simf` spending conditions for Liquid using Simplex. SimplicityHL resembles Rust but has different syntax, types, and consensus semantics. Treat a contract as a predicate on a spending transaction: successful completion authorizes the spend; failed assertions reject it.
+Write `.simf` spending conditions for Liquid. A contract is a predicate on the spending transaction: finishing authorizes the spend, a failed assertion rejects it. SimplicityHL looks like Rust but is not: no operators, `if`, loops or methods.
 
-Use the user's supplied resources and access restrictions. These references and the local test fixture support development without external research. Use the CLI, compiler, tests, and your own project files when they are available. A restriction on external information does not prohibit these development tools. Do not fetch the source links during a closed-book task.
+Respect the user's access restrictions. Everything needed offline is here and in the project; do not fetch links in a closed-book task.
 
-For an audit, read [audit.md](references/audit.md). Start from the supplied intended behavior and existing source. Preserve the audited source while constructing counterexamples; do not replace an audit with implementing a different policy. Read language, timelock, or testing references only as needed for the relevant checks.
+| Read | When |
+| --- | --- |
+| [language.md](references/language.md) | Always, before writing a contract |
+| [project.md](references/project.md) | Always: layout, modules, standard library, build |
+| [testing.md](references/testing.md) | Writing unit tests |
+| [regtest.md](references/regtest.md) | Funding and spending on a local node; confidential values in tests |
+| [fuzz.md](references/fuzz.md) | Writing fuzz tests |
+| [timelocks.md](references/timelocks.md) | Any height, time or delay |
+| [jets.md](references/jets.md) | Search it for a name or type; do not read it whole |
+| [audit.md](references/audit.md) | Auditing an existing contract instead of writing one |
 
 ## Workflow
 
-1. Initialize a real project with `simplex init NAME` when the provided environment supports it. Inspect the generated `Cargo.toml`, `src/lib.rs`, and tests together. Edit the existing scaffolding: the initializer already declares `pub mod artifacts;`, so do not append it again. Replace the generated dummy test and sample contract as needed. Identify deployment parameters (`param::NAME`), spend-time witnesses (`witness::NAME`), and the authorization conditions of each branch. Deployment keys must not come from an unbound witness. Preserve exact numeric thresholds and literal hashes.
-2. Check that the requested behavior is expressible. The contract cannot read current chain height or UTXO age. Timelocks enforce transaction lower bounds via consensus, not an upper deadline. Explain any mismatch explicitly and label a closest implementation as an approximation.
-3. Write a self-contained contract using jets for small predicates. Read [language.md](references/language.md) for syntax and signature/hash patterns. Read [timelocks.md](references/timelocks.md) for any height/delay logic. Read [simplex.md](references/simplex.md) for project files, imports, generated bindings, and testing.
-4. Build with `simplex build` from the project directory. Fix diagnostics from the actual pinned compiler. Built-in aliases such as `Pubkey` and `Signature` already exist; do not redeclare them. Confirm the intended contract appears in generated metadata: the pinned CLI can silently skip an unparseable source even with a zero exit code. Read the build caveat and bundled compiler-checker fallback in [simplex.md](references/simplex.md).
-5. Write and run acceptance/rejection tests. Establish fixture data before labeling a case positive or negative: for a supplied public-key hash, compute `common::pubkey_hash(index)` and compare it to that literal. Never classify the literal as a mismatch by guessing. A hash-mismatch test must explicitly assert that its chosen hash differs from the revealed key's computed hash. For offline execution tests, use [testing.md](references/testing.md) and the reusable [execution fixture](assets/contract_test_fixture.rs): copy it into your project and write your own behavior cases. Run them through `simplex test --no-simplex --show-output`. Confirm actual tests ran; a plan or an empty passing suite is not validation. Also run `cargo check --offline` to verify the generated Rust bindings. Fix failures yourself, then rerun the affected checks. Distinguish compilation, execution in a transaction environment, and blockchain consensus validation.
+1. Set up in one pass; the scaffold is always the same, so there is nothing to inspect. `simplex init NAME`, delete `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml` (keep its `smplx-std` version), copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml` (the generated one is only comments), and run `simplex install`:
 
-Run build/check/test commands sequentially within a project. When wrapping a shell tool, display its `session_id`/`exit_code` as well as output; displaying only `result.output` hides the handle needed to wait. If a command returns a running session or cell ID, wait or poll that same ID until completion; do not launch the same command again. A second Cargo invocation waits on the first build lock and obscures the result. Batch independent file reads and inspect only references relevant to the request; copy the bundled fixture without rereading it in small chunks.
+   ```toml
+   [dependencies]
+   std = { git = "https://github.com/BlockstreamResearch/simplicityhl-std.git" }
+   ```
+2. List every condition of the request with its exact operands, widths and order. Fixed values are literals, spender values are `witness::NAME`, and only what the request leaves configurable is `param::NAME`. Keys never come from an unchecked witness. Add no check, parameter or restriction the request does not state, and do not "fix" an unusual one; mention it in the report.
+3. Write the contract. For every comparison beyond one jet, checked sum or product, conversion, boolean operation, and read of an asset, amount or script, import the standard library function from the table in project.md. Write a helper only when the table has none. With two or more branches, or more than about 40 lines, `simf/contract.simf` holds nothing but `main`: each branch is a `pub fn` in `simf/branches/`, each helper a `pub fn` in `simf/lib/` (project.md). Nothing large is inexpressible: wide arithmetic, bit extraction, hash chains and tree paths are built from casts, limbs and folds.
+4. `simplex build`, and fix every diagnostic. Built-in aliases such as `Pubkey` and `Signature` already exist.
+5. Test with the fixture; testing.md has its whole interface. Every authorized path needs an executed acceptance and every requirement an executed rejection. Run `simplex test --no-simplex --show-output` and confirm that tests ran.
+6. Compare the finished source with the list from step 2, and delete any function the standard library already has. Report the interface, what was executed, and what was not.
 
-When the environment permits only the Simplex CLI, use `simplex test --no-simplex --show-output` to compile and check the Rust tests/bindings. Omit direct Cargo, Python, `simc`, and HAL commands. For skipped source diagnostics, use the compiler-probe Rust test in [simplex.md](references/simplex.md), run through `simplex test`; the standalone Python checker is for environments that permit it. Use workspace file operations to copy the fixture and create directories when shell utilities are unavailable.
+Run one Simplex command at a time and wait for it. A running command keeps its build lock.
 
-Keep the implementation small. Prefer fixed tuple/array destructuring and small functions over speculative abstractions. Define callees before callers. Parameterize keys when the user has not supplied values. Do not invent live keys or private keys.
+## Rules that prevent wrong contracts
 
-## Authorization
+- `jet::bip_0340_verify((pk, jet::sig_all_hash()), sig)` returns `()` and fails on a bad signature. It is not a boolean. `Pubkey` is the 32-byte x-only key, and hashing a key hashes those 32 bytes.
+- "Exactly N signatures": verify every present one and compare the count with equality. An invalid extra signature rejects.
+- Mutually exclusive paths are an `Either` (or enum) witness; only the taken branch runs.
+- Matching an output's script does not preserve its asset or amount. Bind each one the request names, and unwrap `Option` results.
+- A contract cannot see the chain height or a UTXO's age. Locks are lower bounds, so a deadline cannot be enforced.
 
-- `jet::bip_0340_verify((pk, jet::sig_all_hash()), sig)` verifies a BIP340 Schnorr signature over the complete Simplicity transaction digest. It returns `()`, failing on an invalid signature. Do not use it as a boolean.
-- A `Pubkey` is the 32-byte x-only key (`u256`); `Signature` is a 64-byte value (`[u8; 64]`). Hash a revealed key's 32 bytes, not a compressed 33-byte encoding.
-- If the user asks for exactly N signatures, every present signature must verify and the count must equal N. An invalid present signature must reject, even if N other signatures verify. Do not replace equality with a minimum threshold.
-- Use `Option<Signature>` for optional signatures and `Either<...>` to encode mutually exclusive spend paths. An explicit `match` is evaluated only on the chosen branch.
-
-## Covenants and state
-
-Transaction outputs can be constrained using jets such as `num_outputs`, `output_script_hash`, and `output_amount`; unwrap optional output values and compare at the correct bit width. Matching only a script hash does not preserve asset or amount. State is carried by UTXOs; changing it requires spending and creating an output with an enforced new commitment. Avoid adding output restrictions when the user requests only a signature gate.
-
-Sources and pinned versions: [provenance.md](references/provenance.md). The references describe Simplex 0.0.12 with SimplicityHL 0.7.2, verified against the executable and upstream source on 2026-10-01.
+Sources: [provenance.md](references/provenance.md). Tested with Simplex 0.3.0. If the project uses another version, follow the project.

@@ -19,7 +19,7 @@ Use the supplied requirements to derive properties. Separate explicit guarantees
 
 Choose tests from policy relationships, not from restating existing assertions. Include a valid case so unconditional rejection does not pass the suite. Change one dimension at a time: authorized versus wrong key, absent/invalid signature, transaction mutation, lock threshold minus/at/plus one, wrong units or flags, current versus other input, wrong asset/script, exact ratio versus nonzero remainder, and word-boundary arithmetic. Preserve minimal concrete values and tool output. Use the provided execution harness if one is available; otherwise the bundled fixture and [testing.md](testing.md) support normal Simplex tests.
 
-Confirm the compiler actually processes the intended source. Simplex 0.0.12 may skip an invalid source while returning success; inspect metadata or an explicit compiler diagnostic. Distinguish successful compilation, witness satisfaction, BitMachine execution and node consensus. A missing witness rejected before execution is not a proof that the branch's arithmetic is safe. Multi-step properties require linked UTXOs and committed successor states, not arbitrary independent snapshots.
+Confirm the compiler actually processes the intended source. Inspect the exit status and `metadata.json`. Distinguish successful compilation, witness satisfaction, BitMachine execution and node consensus. A missing witness rejected before execution is not a proof that the branch's arithmetic is safe. Multi-step properties require linked UTXOs and committed successor states, not arbitrary independent snapshots.
 
 ## Calibrate the report
 

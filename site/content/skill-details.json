@@ -1376,7 +1376,7 @@
   "simplicityhl-simplex": {
     "slug": "simplicityhl-simplex",
     "install": "npx skills add brenorb/freedom-skills -s simplicityhl-simplex",
-    "what_for": "Develop Liquid spending predicates, inspect authorization branches, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation.",
+    "what_for": "Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.",
     "prompts": [
       "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
       "Add a refund path after a 1000-block relative delay and test the sequence flags.",
@@ -1393,7 +1393,7 @@
         },
         {
           "kind": "run",
-          "text": "Initializes a Simplex project and inspects its generated scaffold.",
+          "text": "Initializes a Simplex project, installs the standard library, and copies the execution fixture.",
           "cmd": "simplex init NAME"
         },
         {
@@ -1402,7 +1402,7 @@
         },
         {
           "kind": "run",
-          "text": "Builds the contract and checks that its generated metadata covers the intended source.",
+          "text": "Builds the contract and its modules, fixing any compiler diagnostics.",
           "cmd": "simplex build"
         },
         {
@@ -1424,11 +1424,10 @@
     },
     "caveats": [
       "Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.",
-      "Simplex 0.0.12 can skip invalid sources while returning success; inspect artifact and metadata coverage.",
       "Offline execution tests do not establish blockchain inclusion or consensus validation on a node.",
       "Deployment keys must be committed parameters or constants, not unbound witnesses."
     ],
-    "needs": "Simplex 0.0.12, SimplicityHL 0.7.2, and Rust/Cargo; cached dependencies for offline builds and tests",
+    "needs": "Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
   "napplet-design": {
