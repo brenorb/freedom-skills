@@ -34,13 +34,13 @@
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 2
+      "count": 3
     },
     {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 12
+      "count": 14
     }
   ],
   "skills": [
@@ -309,6 +309,17 @@
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/fast-transcript"
     },
     {
+      "slug": "sayit",
+      "name": "Say It",
+      "category": "research",
+      "summary": "Live spoken progress updates and final handoffs through local Say It text-to-speech on Apple silicon Macs.",
+      "tagline": "Hear your agent's progress aloud while it keeps working.",
+      "example_prompt": "Use sayit while you work and keep me updated aloud.",
+      "tool": "sayit",
+      "upstream": "https://github.com/callebtc/sayit",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
       "slug": "mo-ux-vibedesign-btc",
       "name": "Bitcoin UX review",
       "category": "developer",
@@ -331,6 +342,17 @@
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/inference-optimisation"
     },
     {
+      "slug": "nix",
+      "name": "Nix",
+      "category": "developer",
+      "summary": "Run packages, search nixpkgs, work with flakes and dev shells, debug expressions, and build NixOS or Home Manager changes before applying them.",
+      "tagline": "Run tools without installing them and build reproducible development environments.",
+      "example_prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "tool": "Nix CLI",
+      "upstream": "https://github.com/olafkfreund/nix-skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nix"
+    },
+    {
       "slug": "napplet-make",
       "name": "napplet-make",
       "category": "developer",
@@ -340,6 +362,17 @@
       "tool": "@napplet/cli",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-make"
+    },
+    {
+      "slug": "simplicityhl-simplex",
+      "name": "SimplicityHL with Simplex",
+      "category": "developer",
+      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.",
+      "tagline": "Write and test Liquid spending conditions with SimplicityHL and Simplex.",
+      "example_prompt": "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
+      "tool": "Simplex CLI and Rust/Cargo",
+      "upstream": "https://github.com/BlockstreamResearch/smplx",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/simplicityhl-simplex"
     },
     {
       "slug": "napplet-design",

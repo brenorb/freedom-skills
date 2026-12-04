@@ -77,6 +77,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 |---|---|
 | [`domain-intel`](skills/domain-intel/) | Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks. |
 | [`fast-transcript`](skills/fast-transcript/) | Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs. |
+| [`sayit`](skills/sayit/) | Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs. |
 
 ### Product and developer workflows
 
@@ -84,7 +85,9 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 |---|---|
 | [`mo-ux-vibedesign-btc`](skills/mo-ux-vibedesign-btc/) | Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks. |
 | [`inference-optimisation`](skills/inference-optimisation/) | Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks. |
+| [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
+| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture. |
 | [`napplet-design`](skills/napplet-design/) | Plan safe, conformant sandboxed Nostr napplets before implementation. |
 | [`napplet-ui`](skills/napplet-ui/) | Design applet interfaces that work from compact widgets to full panes. |
 | [`napplet-build`](skills/napplet-build/) | Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds. |
