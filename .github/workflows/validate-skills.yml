@@ -37,7 +37,7 @@ jobs:
       - name: Test metadata validation and commit hook
         run: uv run --with pyyaml python -m unittest discover -s tests/skill_metadata -v
 
-      - name: Require metadata in changed SKILL.md files
+      - name: Require metadata and version changes in touched skills
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

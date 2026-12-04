@@ -1,7 +1,7 @@
 #!/bin/sh
 # Turn on once per clone:   git config core.hooksPath .githooks
 #
-# 1. Requires metadata in each changed SKILL.md, reading the staged Git snapshot.
+# 1. Requires metadata and a version change for any changed skill file, reading the staged Git snapshot.
 # 2. Validates every skill the commit touches (scripts/validate_skills_ref.sh).
 # 3. Keeps the website and README in step with skills/: when the commit touches skills/,
 #    site/, connectors/ or README.md, it regenerates the site data, the README skill tables and live
@@ -13,7 +13,7 @@ set -eu
 repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 
-staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+staged_files=$(git diff --cached --no-renames --name-only --diff-filter=ACMDT)
 
 if [ -z "$staged_files" ]; then
   exit 0

@@ -14,7 +14,7 @@ spec = importlib.util.spec_from_file_location("metadata_check", ROOT / "scripts/
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
 
-VALID = "---\nname: example\ndescription: Example skill.\nmetadata:\n  repository: 'https://example.com/repo'\n---\n# Example\n"
+VALID = "---\nname: example\ndescription: Example skill.\nmetadata:\n  version: '0.1.0'\n  repository: 'https://example.com/repo'\n---\n# Example\n"
 MISSING = "---\nname: example\ndescription: Example skill.\n---\n# Example\n"
 
 
@@ -28,6 +28,12 @@ class MetadataRulesTests(unittest.TestCase):
                 text = "---\nname: example\ndescription: Example.\n" + metadata + "---\n# Example\n"
                 self.assertIsNotNone(checker.metadata_error(text))
         self.assertIsNone(checker.metadata_error(VALID.replace("  repository:", "  author:")))
+
+    def test_repository_is_optional(self):
+        for metadata in ("  version: '0.1.0'\n", "  author: 'Example author'\n"):
+            with self.subTest(metadata=metadata):
+                text = MISSING.replace("---\n# Example", "metadata:\n" + metadata + "---\n# Example")
+                self.assertIsNone(checker.metadata_error(text))
 
     def test_body_text_does_not_count_as_frontmatter_metadata(self):
         self.assertIsNotNone(checker.metadata_error(MISSING + "\nmetadata:\n  repository: text\n"))
@@ -103,6 +109,178 @@ class GitSnapshotTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         for path in paths:
             self.assertIn(path, result.stderr)
+
+    def test_hook_and_ci_accept_metadata_without_repository(self):
+        self.write("README.md", "baseline\n"); self.stage("README.md")
+        self.command("git", "commit", "--quiet", "-m", "Baseline", check=True)
+        base = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        path = "skills/no-repository/SKILL.md"
+        text = VALID.replace("  repository: 'https://example.com/repo'\n", "")
+        self.write(path, text); self.stage(path)
+        self.command("git", "commit", "--quiet", "-m", "Skill without repository", check=True)
+        head = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        self.assertEqual(self.command("git", "show", f"HEAD:{path}", check=True).stdout, text)
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head, check=True)
+        self.assertIn("OK: metadata and versions in 1 changed skill(s).", result.stdout)
+
+    def baseline_skill(self, root="skills/example", text=VALID):
+        self.write(f"{root}/SKILL.md", text)
+        self.write(f"{root}/references/guide.md", "Original guide\n")
+        self.stage(root)
+        self.command("git", "commit", "--quiet", "-m", "Initial skill", check=True)
+        return self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+
+    def bump(self, root="skills/example"):
+        path = f"{root}/SKILL.md"
+        self.write(path, VALID.replace("'0.1.0'", "'0.1.1'"))
+        self.stage(path)
+
+    def test_reference_change_requires_staged_version_change(self):
+        self.baseline_skill()
+        self.write("skills/example/references/guide.md", "Changed guide\n")
+        self.stage("skills/example/references/guide.md")
+        self.write("skills/example/SKILL.md", VALID.replace("'0.1.0'", "'0.1.1'"))
+        result = self.command("git", "commit", "--quiet", "-m", "Unstaged bump")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version is still '0.1.0'", result.stderr)
+        self.stage("skills/example/SKILL.md")
+        self.write("skills/example/SKILL.md", VALID)
+        self.command("git", "commit", "--quiet", "-m", "Staged bump", check=True)
+
+    def test_ci_uses_committed_versions_for_reference_changes(self):
+        base = self.baseline_skill()
+        self.write("skills/example/references/guide.md", "Changed guide\n")
+        self.stage("skills/example/references/guide.md")
+        self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Invalid unchanged version", check=True)
+        head = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        self.bump()
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("metadata.version is still '0.1.0'", result.stderr)
+        self.command("git", "commit", "--quiet", "-m", "Version change", check=True)
+        head = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        self.write("skills/example/SKILL.md", MISSING)
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head, check=True)
+
+    def test_reference_deletion_requires_version_change(self):
+        self.baseline_skill()
+        self.command("git", "rm", "skills/example/references/guide.md", check=True)
+        result = self.command("git", "commit", "--quiet", "-m", "Delete reference")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version is still", result.stderr)
+        self.bump()
+        self.command("git", "commit", "--quiet", "-m", "Delete reference with version change", check=True)
+
+    def test_reference_rename_requires_version_change(self):
+        self.baseline_skill()
+        self.command("git", "mv", "skills/example/references/guide.md", "skills/example/references/renamed.md", check=True)
+        result = self.command("git", "commit", "--quiet", "-m", "Rename reference")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version is still", result.stderr)
+        self.bump()
+        self.command("git", "commit", "--quiet", "-m", "Rename reference with version change", check=True)
+
+    def test_moving_file_between_skills_requires_both_versions_to_change(self):
+        self.baseline_skill("skills/source")
+        self.baseline_skill("skills/destination")
+        self.command("git", "mv", "skills/source/references/guide.md", "skills/destination/references/moved.md", check=True)
+        result = self.command("git", "commit", "--quiet", "-m", "Move reference")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("skills/source/SKILL.md", result.stderr)
+        self.assertIn("skills/destination/SKILL.md", result.stderr)
+        self.bump("skills/destination")
+        result = self.command("git", "commit", "--quiet", "-m", "Only destination bump")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("skills/source/SKILL.md", result.stderr)
+        self.bump("skills/source")
+        self.command("git", "commit", "--quiet", "-m", "Both version changes", check=True)
+
+    def test_added_script_requires_version_change(self):
+        self.baseline_skill()
+        self.write("skills/example/scripts/tool.py", "print('example')\n")
+        self.stage("skills/example/scripts/tool.py")
+        result = self.command("git", "commit", "--quiet", "-m", "Add script")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version is still", result.stderr)
+        self.bump()
+        self.command("git", "commit", "--quiet", "-m", "Add script with version change", check=True)
+
+    def test_previously_unversioned_skill_requires_initial_version(self):
+        text = VALID.replace("  version: '0.1.0'\n", "")
+        self.write("skills/example/SKILL.md", text)
+        self.stage("skills/example/SKILL.md")
+        self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Legacy skill", check=True)
+        self.write("skills/example/references/guide.md", "New guide\n")
+        self.stage("skills/example/references/guide.md")
+        result = self.command("git", "commit", "--quiet", "-m", "Missing initial version")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version must be a non-empty string", result.stderr)
+        self.write("skills/example/SKILL.md", VALID)
+        self.stage("skills/example/SKILL.md")
+        self.command("git", "commit", "--quiet", "-m", "Initial version", check=True)
+
+    def test_new_skill_requires_initial_version(self):
+        self.write("skills/example/SKILL.md", VALID.replace("  version: '0.1.0'\n", ""))
+        self.stage("skills/example/SKILL.md")
+        result = self.command("git", "commit", "--quiet", "-m", "Unversioned new skill")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version must be a non-empty string", result.stderr)
+        self.write("skills/example/SKILL.md", VALID)
+        self.stage("skills/example/SKILL.md")
+        self.command("git", "commit", "--quiet", "-m", "Versioned new skill", check=True)
+
+    def test_whitespace_only_version_change_is_rejected(self):
+        self.baseline_skill()
+        self.write("skills/example/SKILL.md", VALID.replace("'0.1.0'", "' 0.1.0 '"))
+        self.stage("skills/example/SKILL.md")
+        result = self.command("git", "commit", "--quiet", "-m", "Whitespace bump")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("change the skill version", result.stderr)
+
+    def test_authoring_skill_with_spaces_and_unicode_requires_version_change(self):
+        root = ".claude/skills/ç authoring"
+        self.baseline_skill(root)
+        self.write(f"{root}/references/guide.md", "Changed guide\n")
+        self.stage(f"{root}/references/guide.md")
+        result = self.command("git", "commit", "--quiet", "-m", "Authoring reference change")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"{root}/SKILL.md", result.stderr)
+        self.bump(root)
+        self.command("git", "commit", "--quiet", "-m", "Authoring version change", check=True)
+
+    def test_skill_folder_rename_requires_version_change(self):
+        base = self.baseline_skill()
+        self.command("git", "mv", "skills/example", "skills/renamed", check=True)
+        result = self.command("git", "commit", "--quiet", "-m", "Rename skill")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("skills/renamed/SKILL.md", result.stderr)
+        self.assertIn("metadata.version is still", result.stderr)
+        self.bump("skills/renamed")
+        self.command("git", "commit", "--quiet", "-m", "Rename skill with version change", check=True)
+        head = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head, check=True)
+
+    def test_removing_skill_md_does_not_bypass_version_check(self):
+        self.baseline_skill()
+        self.command("git", "rm", "skills/example/SKILL.md", check=True)
+        result = self.command("git", "commit", "--quiet", "-m", "Remove only skill entry point")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("removed while files remain", result.stderr)
+
+    def test_entire_skill_deletion_is_allowed_in_hook_and_ci(self):
+        base = self.baseline_skill()
+        self.command("git", "rm", "-r", "skills/example", check=True)
+        self.command("git", "commit", "--quiet", "-m", "Remove entire skill", check=True)
+        head = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head, check=True)
+
+    def test_skill_body_edit_requires_version_change(self):
+        self.baseline_skill()
+        self.write("skills/example/SKILL.md", VALID + "\nNew instructions.\n")
+        self.stage("skills/example/SKILL.md")
+        result = self.command("git", "commit", "--quiet", "-m", "Change skill body")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("metadata.version is still", result.stderr)
 
     def test_ci_checks_committed_head_instead_of_working_tree(self):
         self.write("README.md", "baseline\n"); self.stage("README.md")

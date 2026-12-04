@@ -2,6 +2,7 @@
 name: add-freedom-skill
 description: Use when adding, renaming or removing a skill in this repository's skills/ folder or a connector in connectors/, or changing how one appears on the website or in the README (category, tagline, example prompts, demo, caveats). Writes the skill's catalog card, regenerates the website data and README tables, and runs the link and skill checks.
 metadata:
+  version: "0.1.0"
   repository: "https://github.com/brenorb/freedom-skills"
 ---
 
@@ -16,8 +17,10 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
 ## Add a skill
 
 1. Write `skills/<slug>/SKILL.md` (frontmatter `name: <slug>`, a `description`, and a nonempty
-   `metadata` mapping with string keys and values, such as `repository` and quoted `version`; workflow
-   action-first, as `AGENTS.md` asks).
+   `metadata` mapping with nonempty string keys and values, such as a quoted `version`; workflow
+   action-first, as `AGENTS.md` asks). Choose the metadata fields that apply to the skill.
+   Include an initial nonempty string `metadata.version`. `repository` is optional; omit it
+   when no repository exists.
 2. Create its website card:
    ```bash
    uv run --with pyyaml python scripts/build_site_data.py --new <slug>
@@ -41,9 +44,11 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
    python3 scripts/check_site_links.py
    ./scripts/validate_skills_ref.sh skills/<slug>/SKILL.md
    ```
-   The pre-commit hook validates metadata from the staged `SKILL.md` snapshot; CI applies
-   the same rule to added or changed `SKILL.md` files in the PR head. Existing untouched
-   skills are checked when their `SKILL.md` is next changed.
+   The pre-commit hook validates the staged snapshot against `HEAD`; CI compares the PR head
+   with its base. Any tracked file change inside a skill folder requires changing that
+   skill's `metadata.version`, including additions, deletions, and renames of references,
+   scripts, or assets. New or previously unversioned skills need an initial version.
+   Untouched skills and entirely deleted skills are exempt.
 6. Commit the skill folder, its card and the regenerated files together.
 
 ## Add a connector
@@ -61,6 +66,8 @@ A connector is a prompt that links an agent runtime someone already runs to anot
 
 ## Change or remove a skill
 
+- Change any tracked file inside a skill folder: change `metadata.version` in that skill's
+  `SKILL.md` in the same commit and PR. This also applies to this authoring skill.
 - Change wording on the site: edit `site/catalog/skills/<slug>.yaml`, then step 4.
 - Remove a skill: delete `skills/<slug>/` and `site/catalog/skills/<slug>.yaml`, then step 4. Counts, numbering, category ranges and
   README rows update themselves.
