@@ -42,7 +42,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 13
+      "count": 14
     }
   ],
   "skills": [
@@ -331,6 +331,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Python and Bash",
       "upstream": "https://github.com/sybil-solutions/inference-optimisation-skill",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/inference-optimisation"
+    },
+    {
+      "slug": "nix",
+      "name": "Nix",
+      "category": "developer",
+      "summary": "Run packages, search nixpkgs, work with flakes and dev shells, debug expressions, and build NixOS or Home Manager changes before applying them.",
+      "tagline": "Run tools without installing them and build reproducible development environments.",
+      "example_prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "tool": "Nix CLI",
+      "upstream": "https://github.com/olafkfreund/nix-skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nix"
     },
     {
       "slug": "napplet-make",

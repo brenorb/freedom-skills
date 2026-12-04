@@ -1315,6 +1315,59 @@
     "needs": "Python 3, a local model server with an OpenAI-compatible API, measured hardware and model details; Bash and flock for the queue, Linux and Docker for the bundled memory probe",
     "music": null
   },
+  "nix": {
+    "slug": "nix",
+    "install": "npx skills add brenorb/freedom-skills -s nix",
+    "what_for": "Use Nix for one-off tools, pinned development environments, package builds, and configuration changes that are built and reviewed before activation.",
+    "prompts": [
+      "Run jq once without installing it into my profile.",
+      "Find Electrum in nixpkgs.",
+      "Create a flake with a development shell for my project.",
+      "Debug this Nix build error with a full trace.",
+      "Build my NixOS flake configuration and show me what to review before switching.",
+      "Build my Home Manager configuration before applying it."
+    ],
+    "demo": {
+      "prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: nix"
+        },
+        {
+          "kind": "check",
+          "text": "Identifies the intended flake configuration and host before building."
+        },
+        {
+          "kind": "run",
+          "text": "Builds the selected configuration without activating it; replace myhost with the intended host.",
+          "cmd": "nixos-rebuild build --flake .#myhost"
+        },
+        {
+          "kind": "check",
+          "text": "Checks the build result and reports errors or changes that need review."
+        },
+        {
+          "kind": "caveat",
+          "text": "Secrets stay outside the flake, and activation requires explicit approval."
+        },
+        {
+          "kind": "confirm",
+          "text": "Apply the reviewed configuration to the live system?",
+          "action": "Apply"
+        }
+      ],
+      "result": "A built configuration and review notes, with activation awaiting explicit approval."
+    },
+    "caveats": [
+      "Build configurations first; switching the live system or deleting old generations requires explicit approval.",
+      "Keep secrets out of flakes and Git; use a dedicated secrets-management workflow.",
+      "Git-backed flakes omit untracked files; make required files tracked before building.",
+      "Pin flake inputs in flake.lock for reproducibility, and use impure evaluation only deliberately."
+    ],
+    "needs": "Nix with nix-command and flakes enabled; NixOS, nix-darwin, or Home Manager for the corresponding configuration workflows",
+    "music": null
+  },
   "napplet-make": {
     "slug": "napplet-make",
     "install": "npx skills add brenorb/freedom-skills -s napplet-make",
