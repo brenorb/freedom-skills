@@ -47,6 +47,34 @@ Synced to height 948454
 """
 
 
+class CacheLocationTests(unittest.TestCase):
+    def test_platform_cache_defaults_and_overrides(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = Path(d) / "User With Spaces"
+            configured = Path(d) / "Cache With Spaces"
+            cases = [
+                ("win32", {"LOCALAPPDATA": str(configured)}, configured / "freedom-skills/Cache"),
+                ("win32", {}, home / "AppData/Local/freedom-skills/Cache"),
+                ("win32", {"LOCALAPPDATA": "relative"}, home / "AppData/Local/freedom-skills/Cache"),
+                ("darwin", {}, home / "Library/Caches/freedom-skills"),
+                ("darwin", {"XDG_CACHE_HOME": str(configured)}, home / "Library/Caches/freedom-skills"),
+                ("linux", {"XDG_CACHE_HOME": str(configured)}, configured / "freedom-skills"),
+                ("linux", {}, home / ".cache/freedom-skills"),
+                ("linux", {"XDG_CACHE_HOME": ""}, home / ".cache/freedom-skills"),
+                ("linux", {"XDG_CACHE_HOME": "relative"}, home / ".cache/freedom-skills"),
+            ]
+            for platform, env, base in cases:
+                with self.subTest(platform=platform, env=env), patch.object(MODULE.sys, "platform", platform), patch.dict(MODULE.os.environ, env, clear=True), patch.object(MODULE.Path, "home", return_value=home):
+                    result = MODULE.default_repo_dir()
+                    self.assertEqual(result, base / "bitcoin-pir-upstream")
+                    self.assertFalse(result.exists())
+
+    def test_upstream_command_decodes_utf8_independently_of_the_system_locale(self):
+        command = [MODULE.sys.executable, "-c", "import sys; sys.stdout.buffer.write('Address → PIR'.encode('utf-8'))"]
+        result = MODULE.run(command, description="UTF-8 output", timeout=10)
+        self.assertEqual(result.stdout, "Address → PIR")
+
+
 class QueryAddressesTests(unittest.TestCase):
     def test_parse_fetch_addresses_output(self):
         payload = MODULE.parse_fetch_addresses_output(SAMPLE_STDOUT)

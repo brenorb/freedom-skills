@@ -2,13 +2,30 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 
-DEFAULT_REPO_DIR = Path.home() / ".cache" / "freedom-skills" / "bitcoin-pir-upstream"
+def default_repo_dir() -> Path:
+    """Use the current platform's per-user cache, without creating directories."""
+    home = Path.home()
+    if sys.platform == "win32":
+        configured = Path(os.environ.get("LOCALAPPDATA") or ".")
+        base = configured if configured.is_absolute() else home / "AppData" / "Local"
+        cache = base / "freedom-skills" / "Cache"
+    elif sys.platform == "darwin":
+        cache = home / "Library" / "Caches" / "freedom-skills"
+    else:
+        configured = Path(os.environ.get("XDG_CACHE_HOME") or ".")
+        base = configured if configured.is_absolute() else home / ".cache"
+        cache = base / "freedom-skills"
+    return cache / "bitcoin-pir-upstream"
+
+
+DEFAULT_REPO_DIR = default_repo_dir()
 UPSTREAM_REPO_URL = "https://github.com/Bitcoin-PIR/Bitcoin-PIR.git"
 ADDRESS_HEADER = "=== Address \u2192 PIR script hash (HASH160(scriptPubKey)) ==="
 TXID_RE = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -31,7 +48,8 @@ class QueryAddressesError(RuntimeError):
 def run(cmd: list[str], *, cwd: Path | None = None, description: str,
         timeout: float = 600) -> subprocess.CompletedProcess[str]:
     try:
-        result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         raise QueryAddressesError(f"{description} timed out after {timeout:g} seconds") from exc
     except OSError as exc:

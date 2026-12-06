@@ -2,7 +2,7 @@
 name: bitcoin-pir
 description: Query UTXOs for Bitcoin addresses through Bitcoin PIR's native client or browser app, report dataset height and Merkle verification status, and troubleshoot provider connectivity.
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
   repository: "https://github.com/Bitcoin-PIR/Bitcoin-PIR"
   homepage: "https://app.bitcoinpir.org/"
 ---
@@ -11,13 +11,13 @@ metadata:
 
 ## Query addresses
 
-Run from this skill's directory, or resolve the helper's absolute installed path:
+Run from this skill's directory, or resolve the helper's absolute installed path. On Windows, use `py -3` or the installed Python 3 executable in place of `python3`:
 
 ```bash
 python3 scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb
 ```
 
-Replace the example with the requested address; append more addresses for a batch. The wrapper uses upstream's native `fetch_addresses` example with two-server DPF. It clones and builds upstream on first use and reuses a valid checkout unchanged. Use `--upstream-dir /absolute/path/to/Bitcoin-PIR` for an existing checkout. Each clone or Cargo invocation has a 600-second timeout; change it with `--timeout SECONDS` when needed.
+Replace the example with the requested address; append more addresses for a batch. The wrapper uses upstream's native `fetch_addresses` example with two-server DPF. It clones and builds upstream in the platform's user cache on first use and reuses a valid checkout unchanged. Use `--upstream-dir PATH` for an existing checkout, quoting paths containing spaces. Each clone or Cargo invocation has a 600-second timeout; change it with `--timeout SECONDS` when needed.
 
 ## Interpret the response
 

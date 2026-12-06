@@ -8,7 +8,21 @@ Read this when the first lookup fails during setup, checkout validation or compi
 2. Follow the upstream build instructions for that toolchain and any native dependencies, within the user's setup authorization. Reuse an available installation rather than installing another copy.
 3. If the first build exceeds the wrapper's timeout, rerun with an explicit longer `--timeout SECONDS` after confirming the build is progressing. Keep timeout and compilation errors distinct from lookup results.
 
-The default clone is `~/.cache/freedom-skills/bitcoin-pir-upstream`. Cargo caches its build artifacts there. A supplied `--upstream-dir` selects another checkout without fetching or changing its source files.
+## Choose the checkout location
+
+Use the platform's default user cache unless the task provides an existing checkout:
+
+| Platform | Default clone |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\freedom-skills\Cache\bitcoin-pir-upstream` |
+| macOS | `~/Library/Caches/freedom-skills/bitcoin-pir-upstream` |
+| Linux and other Unix systems | `$XDG_CACHE_HOME/freedom-skills/bitcoin-pir-upstream`, or `~/.cache/freedom-skills/bitcoin-pir-upstream` when unset |
+
+On Windows, an unset or invalid `LOCALAPPDATA` falls back to the user's `AppData/Local` directory. On Unix, ignore relative `XDG_CACHE_HOME` values. The helper's `--help` prints its resolved default path.
+
+Pass `--upstream-dir PATH` to reuse any other checkout, including one created by an earlier version; quote paths containing spaces. The helper leaves its existing source files unchanged. Cargo normally stores build artifacts under that checkout's `target` directory unless its own configuration overrides the location.
+
+Use the Python 3 command available in the environment: for example, `python3` on Unix or `py -3` on Windows. This selects the Python wrapper; Git, Rust and upstream's native build dependencies must also be available for the native client.
 
 ## Invalid or incompatible checkout
 
