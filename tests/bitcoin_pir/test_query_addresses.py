@@ -9,7 +9,7 @@ from unittest.mock import patch
 import unittest
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "query_addresses.py"
+MODULE_PATH = Path(__file__).resolve().parents[2] / "skills" / "bitcoin-pir" / "scripts" / "query_addresses.py"
 SPEC = spec_from_file_location("bitcoin_pir_query_addresses", MODULE_PATH)
 MODULE = module_from_spec(SPEC)
 assert SPEC.loader is not None

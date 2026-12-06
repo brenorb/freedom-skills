@@ -1,48 +1,43 @@
 ---
 name: bitcoin-pir
-description: Look up Bitcoin address UTXOs privately with Bitcoin PIR, report the dataset height and verification status, or check public-provider availability. Use the native DPF wrapper or the public browser app; standalone txid, outpoint, xpub, seed and transaction-history lookups are outside this skill.
+description: Query UTXOs for Bitcoin addresses through Bitcoin PIR's native client or browser app, report dataset height and Merkle verification status, and troubleshoot provider connectivity.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   repository: "https://github.com/Bitcoin-PIR/Bitcoin-PIR"
   homepage: "https://app.bitcoinpir.org/"
 ---
 
 # Bitcoin PIR
 
-Query the published UTXO dataset without revealing the requested address to each PIR server under the selected backend's trust assumptions. Servers must be running: use the public deployment or an explicitly configured alternative. The bundled wrapper uses **DPF with two public servers**; the browser app also offers single-server OnionPIR and Direct ORAM.
+## Query addresses
 
-## Default workflow
-
-1. For a native lookup, run from this skill's directory, or resolve the script's absolute installed path:
+Run from this skill's directory, or resolve the helper's absolute installed path:
 
 ```bash
 python3 scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb
 ```
 
-Pass additional addresses in the same invocation for a batch. First use clones and builds upstream; a valid cached checkout is reused unchanged. Each clone/build/query invocation has a 600-second timeout; use `--timeout SECONDS` for an explicit alternative. For setup failures, read [onboarding](references/onboarding.md).
+Replace the example with the requested address; append more addresses for a batch. The wrapper uses upstream's native `fetch_addresses` example with two-server DPF. It clones and builds upstream on first use and reuses a valid checkout unchanged. Use `--upstream-dir /absolute/path/to/Bitcoin-PIR` for an existing checkout. Each clone or Cargo invocation has a 600-second timeout; change it with `--timeout SECONDS` when needed.
 
-2. Read the JSON and report:
-- `synced_height`: the dataset's block height, not evidence that it matches the chain tip. Describe results as of that height.
-- `queries[].merkle_verified`: require `true` before describing a returned result as Merkle-verified. This proves consistency with the database root; the native example does not independently authenticate that root against Bitcoin.
-- `queries[].utxos`: preserve each `txid`, `vout` and `amount_sats`.
-- `found: false`: absent from the published dataset, not proof that an address never had activity or has no funds now.
+## Interpret the response
 
-3. For a browser request, or an explicitly chosen single-server alternative, open [the public app](https://app.bitcoinpir.org/), select the backend and query the intended addresses. Read its current dataset height and verification result. A website load or WebSocket connection alone does not establish a successful lookup.
+- Report `synced_height` with the result. When the user needs a current balance, compare that height with a trusted chain tip; if freshness cannot be established, say so.
+- Return each `queries[].utxos` entry's `txid`, `vout` and `amount_sats` without losing outpoint details.
+- Read `queries[].merkle_verified`. Describe `true` as consistency with the server-provided database root; the native example does not independently authenticate that root against Bitcoin. Report `false` or missing verification explicitly.
+- Interpret `found: false` as absence from the queried dataset. Do not infer no historical activity or no current funds.
+- Treat `is_whale: true` as an upstream dataset exclusion for an address too large for the normal chunking path, not an empty wallet.
 
-4. If a provider is unavailable, report the error and the affected backend. DPF needs both servers; OnionPIR and Direct ORAM each need one. Do not silently switch backends: their trust assumptions differ. Read [providers and privacy](references/providers.md) for deployment, availability, fees and dated test evidence.
+## Handle failures or another backend
 
-5. For console-level debugging, add `--raw`; keep the returned addresses and metadata out of shared logs. `unsupported_lookup` means the wrapper does not accept the requested lookup type.
+- For `unsupported_lookup`, explain that this wrapper accepts addresses, not standalone txids, outpoints, xpubs or transaction-history queries.
+- For missing tools, invalid checkouts or build failures, follow [setup and debugging](references/onboarding.md). Preserve existing checkouts rather than replacing or upgrading them silently.
+- For connection failures, follow [provider troubleshooting](references/providers.md). Distinguish local DNS or execution-environment restrictions from a remote outage; neither is an empty-address result.
+- If the user requests the browser or chooses another backend, open [the public app](https://app.bitcoinpir.org/), select the requested backend, query the addresses and inspect its dataset height and verification results. Explain the selected backend's trust assumptions. Keep a backend change explicit.
+- For raw console diagnostics, add `--raw`; keep addresses and returned metadata out of shared logs.
 
-## Privacy and trust
+## Privacy and authorization
 
-- DPF assumes two servers do not collude. The documented public pair has one maintainer, so do not describe it as two independent operators.
-- OnionPIR uses homomorphic encryption with one server. Direct ORAM relies on an attested AMD SEV-SNP environment. A successful query does not establish that every backend has the same guarantees.
-- PIR hides the selected record under its protocol assumptions; it does not promise network anonymity or zero metadata leakage. The project documents approximate per-query UTXO-count leakage for PIR proof traffic.
-- Addresses supplied to the agent remain visible in the conversation and local command/output context.
-
-## Boundaries
-
-- Use public addresses only; never request seeds, private keys, secret descriptors or xpubs for this workflow.
-- This skill performs lookups, not signing, transfers or wallet recovery. Standalone txid/outpoint and transaction-history queries are unsupported here.
-- Free access is provider-dependent. Do not top up a wallet, supply payment credentials or spend credits without the user's specific authorization.
-- `is_whale: true` indicates an upstream dataset exclusion for an address too large for the normal chunking path; do not interpret it as an empty wallet.
+- Explain DPF's non-collusion assumption when assessing privacy. Verify operator independence if it matters to the user; two endpoints alone do not establish it. See [backend selection](references/providers.md).
+- Do not equate PIR record privacy with network anonymity or zero metadata leakage. Consult upstream's leakage model for the selected backend, and account for addresses visible in the agent context and local output.
+- Accept Bitcoin addresses only; never request seeds, private keys, secret descriptors or xpubs for this workflow.
+- Treat this as a lookup. Do not sign transactions, transfer funds, top up wallets or spend credits without separate authorization for that action.

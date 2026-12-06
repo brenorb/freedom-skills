@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "skills/bitcoin-pir/**"
+      - "tests/bitcoin_pir/**"
       - ".github/workflows/test-bitcoin-pir.yml"
 
 jobs:
@@ -15,4 +16,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Test checkout reuse and output parsing without network queries
-        run: uv run --with pytest python -m pytest skills/bitcoin-pir/tests -q
+        run: uv run --with pytest python -m pytest tests/bitcoin_pir -q

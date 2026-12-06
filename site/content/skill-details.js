@@ -567,7 +567,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "result": "Address UTXOs with the observed dataset height and verification scope, or an explicit provider/build error."
     },
     "caveats": [
-      "The native DPF wrapper needs both public servers and assumes non-collusion; the documented pair has one maintainer.",
+      "The native DPF wrapper needs both configured servers and assumes non-collusion; verify operator independence when required.",
       "Results describe the published dataset height, which may lag Bitcoin; not-found is not proof of no current funds.",
       "Native Merkle verification checks consistency with server-provided roots, not independently authenticated Bitcoin state.",
       "Addresses remain visible to the agent; backend changes and any paid access must be explicit."
