@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 6
+      "count": 7
     },
     {
       "id": "privacy",
@@ -155,6 +155,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@moneydevkit/replit",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-replit-checkout"
+    },
+    {
+      "slug": "bitcoin-pir",
+      "name": "Bitcoin PIR",
+      "category": "money",
+      "summary": "Query published Bitcoin UTXOs with the native two-server DPF wrapper or the public browser app, with explicit provider dependencies and verification limits.",
+      "tagline": "Look up Bitcoin address UTXOs privately and report the dataset height.",
+      "example_prompt": "Look up this Bitcoin address privately and tell me the dataset height and verification status.",
+      "tool": "Bitcoin PIR native client or browser app",
+      "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
     },
     {
       "slug": "rampart-hook-configurator",

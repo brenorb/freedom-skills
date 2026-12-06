@@ -523,6 +523,58 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "A Replit app with Vite + React and Express; a Money Dev Kit account",
     "music": null
   },
+  "bitcoin-pir": {
+    "slug": "bitcoin-pir",
+    "install": "npx skills add brenorb/freedom-skills -s bitcoin-pir",
+    "what_for": "Inspect address UTXOs without disclosing the selected record to each PIR server under the chosen backend's assumptions.",
+    "prompts": [
+      "Look up this Bitcoin address privately and tell me the dataset height and verification status.",
+      "Query these two public addresses with the native DPF wrapper.",
+      "Are the Bitcoin PIR public providers available?",
+      "Explain the difference between DPF and OnionPIR before querying.",
+      "Use the public browser app to look up this address with OnionPIR."
+    ],
+    "demo": {
+      "prompt": "Look up this public example address and report the dataset height and verification status.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: bitcoin-pir"
+        },
+        {
+          "kind": "check",
+          "text": "Chooses the native DPF wrapper, which depends on the public Hetzner and MacBook servers."
+        },
+        {
+          "kind": "run",
+          "text": "Runs from the installed skill directory and captures structured results.",
+          "cmd": "python3 scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb"
+        },
+        {
+          "kind": "check",
+          "text": "Reports the returned dataset height, each UTXO and its Merkle-verification flag."
+        },
+        {
+          "kind": "caveat",
+          "text": "A Merkle-verified result is relative to the returned database root and height."
+        },
+        {
+          "kind": "confirm",
+          "text": "Query the selected public providers with this address?",
+          "action": "Query"
+        }
+      ],
+      "result": "Address UTXOs with the observed dataset height and verification scope, or an explicit provider/build error."
+    },
+    "caveats": [
+      "The native DPF wrapper needs both configured servers and assumes non-collusion; verify operator independence when required.",
+      "Results describe the published dataset height, which may lag Bitcoin; not-found is not proof of no current funds.",
+      "Native Merkle verification checks consistency with server-provided roots, not independently authenticated Bitcoin state.",
+      "Addresses remain visible to the agent; backend changes and any paid access must be explicit."
+    ],
+    "needs": "Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers",
+    "music": null
+  },
   "rampart-hook-configurator": {
     "slug": "rampart-hook-configurator",
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",
