@@ -2,7 +2,7 @@
 name: add-freedom-skill
 description: Use when adding, renaming or removing a skill in this repository's skills/ folder or a connector in connectors/, or changing how one appears on the website or in the README (category, tagline, example prompts, demo, caveats). Writes the skill's catalog card, regenerates the website data and README tables, and runs the link and skill checks.
 metadata:
-  version: "0.1.0"
+  version: "1.0.1"
   repository: "https://github.com/brenorb/freedom-skills"
 ---
 
@@ -20,7 +20,8 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
    `metadata` mapping with nonempty string keys and values, such as a quoted `version`; workflow
    action-first, as `AGENTS.md` asks). Choose the metadata fields that apply to the skill.
    Include an initial nonempty string `metadata.version`. `repository` is optional; omit it
-   when no repository exists.
+   when no repository exists. Apply the portability rules below to the skill and every
+   bundled runtime resource.
 2. Create its website card:
    ```bash
    uv run --with pyyaml python scripts/build_site_data.py --new <slug>
@@ -49,7 +50,42 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
    skill's `metadata.version`, including additions, deletions, and renames of references,
    scripts, or assets. New or previously unversioned skills need an initial version.
    Untouched skills and entirely deleted skills are exempt.
+   Review the installable package against the portability checklist below before calling
+   it ready; record the environments actually tested in PR validation notes.
 6. Commit the skill folder, its card and the regenerated files together.
+
+## Portable runtime packages
+
+Create skills that work across devices and operating systems with their documented prerequisites.
+Apply these rules to new local skills and revisions, including instructions, references, scripts,
+configuration, examples and bundled assets:
+
+- Resolve resources relative to the installed skill and resolve project inputs from the user's
+  chosen workspace. Obtain user directories and cache/config locations from platform APIs or
+  documented environment variables, with platform-appropriate fallbacks and explicit overrides.
+- Discover executables through the environment or accept a configured executable path. Use the
+  available interpreter and shell; document platform variants when the invocation differs.
+- Keep filesystem operations portable. Handle path separators, spaces and Unicode; use argument
+  arrays for subprocesses and explicit encodings for text protocols. Select binaries and native
+  dependencies for the target OS and architecture when those dependencies are necessary.
+- Remove the author's usernames, home/worktree paths, device names, installed-tool locations,
+  local network addresses, credentials and private service defaults. Use user configuration,
+  task inputs or clearly identified public examples instead. Preserve the skill's actual
+  project/service requirements and document them explicitly.
+- Read the user's configuration and live service responses when location, provider, availability,
+  dataset version or pricing matters. Keep runtime instructions procedural; store conversation
+  history, dated validation outcomes, captured responses and expected test answers outside the
+  installable runtime package.
+- Preserve the action-first workflow. Resolve platform differences as part of the requested
+  action; use setup checks when that action fails or the environment is genuinely uncertain.
+
+Before delivery, inspect the package as if installed on another person's device, outside this
+repository. Check every runtime file for machine-specific assumptions. Test helpers from an
+unrelated working directory, with paths containing spaces/Unicode and relevant platform variants.
+Use available Windows, macOS and Linux runners for supported platforms. Distinguish native runs
+from mocked platform tests, and record untested combinations honestly. If an upstream dependency
+supports only some devices or systems, state that limitation and offer a supported alternative
+when one exists; do not claim universal compatibility from one workstation's successful run.
 
 ## Add a connector
 

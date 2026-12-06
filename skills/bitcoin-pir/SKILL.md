@@ -2,7 +2,7 @@
 name: bitcoin-pir
 description: Query UTXOs for Bitcoin addresses through Bitcoin PIR's native client or browser app, report dataset height and Merkle verification status, and troubleshoot provider connectivity.
 metadata:
-  version: "0.2.2"
+  version: "1.0.1"
   repository: "https://github.com/Bitcoin-PIR/Bitcoin-PIR"
   homepage: "https://app.bitcoinpir.org/"
 ---
