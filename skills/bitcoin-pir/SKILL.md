@@ -1,53 +1,48 @@
 ---
 name: bitcoin-pir
-description: Use this skill when the user wants a private, read-only Bitcoin UTXO lookup through Bitcoin PIR for one or more Bitcoin addresses, or when you need to test whether the public Bitcoin PIR demo servers can resolve an address to current UTXOs. This skill is not for standalone txid, outpoint, xpub, seed, or historical transaction-history lookups.
+description: Look up Bitcoin address UTXOs privately with Bitcoin PIR, report the dataset height and verification status, or check public-provider availability. Use the native DPF wrapper or the public browser app; standalone txid, outpoint, xpub, seed and transaction-history lookups are outside this skill.
+metadata:
+  version: "0.2.0"
+  repository: "https://github.com/Bitcoin-PIR/Bitcoin-PIR"
+  homepage: "https://app.bitcoinpir.org/"
 ---
 
-# bitcoin-pir
+# Bitcoin PIR
 
-Use the bundled wrapper around the upstream `Bitcoin-PIR/Bitcoin-PIR` native address-query example. The wrapper accepts current and legacy checkout layouts; setup and validation provenance are in `references/onboarding.md`.
+Query the published UTXO dataset without revealing the requested address to each PIR server under the selected backend's trust assumptions. Servers must be running: use the public deployment or an explicitly configured alternative. The bundled wrapper uses **DPF with two public servers**; the browser app also offers single-server OnionPIR and Direct ORAM.
 
 ## Default workflow
 
-1. For a read-only address lookup, run the wrapper with one or more Bitcoin addresses:
+1. For a native lookup, run from this skill's directory, or resolve the script's absolute installed path:
 
 ```bash
-python3 skills/bitcoin-pir/scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb
-python3 skills/bitcoin-pir/scripts/query_addresses.py bc1q2292d7mz8txc7462hjy4prs2gtx727ut8mcanr
+python3 scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb
 ```
 
-2. Read the JSON result:
-- `synced_height` is the server tip used for the query.
-- `queries[].merkle_verified` should be `true` for a verified result.
-- `queries[].utxos` contains `(txid, vout, amount_sats)` for the current UTXO set.
+Pass additional addresses in the same invocation for a batch. First use clones and builds upstream; a valid cached checkout is reused unchanged. Each clone/build/query invocation has a 600-second timeout; use `--timeout SECONDS` for an explicit alternative. For setup failures, read [onboarding](references/onboarding.md).
 
-3. If the user wants the raw upstream console output for debugging, rerun with:
+2. Read the JSON and report:
+- `synced_height`: the dataset's block height, not evidence that it matches the chain tip. Describe results as of that height.
+- `queries[].merkle_verified`: require `true` before describing a returned result as Merkle-verified. This proves consistency with the database root; the native example does not independently authenticate that root against Bitcoin.
+- `queries[].utxos`: preserve each `txid`, `vout` and `amount_sats`.
+- `found: false`: absent from the published dataset, not proof that an address never had activity or has no funds now.
 
-```bash
-python3 skills/bitcoin-pir/scripts/query_addresses.py --raw bc1q2292d7mz8txc7462hjy4prs2gtx727ut8mcanr
-```
+3. For a browser request, or an explicitly chosen single-server alternative, open [the public app](https://app.bitcoinpir.org/), select the backend and query the intended addresses. Read its current dataset height and verification result. A website load or WebSocket connection alone does not establish a successful lookup.
 
-4. If the wrapper returns `unsupported_lookup`, stop and explain the limitation plainly: current Bitcoin PIR supports address-to-current-UTXO lookups, not standalone txid/outpoint/history lookups.
+4. If a provider is unavailable, report the error and the affected backend. DPF needs both servers; OnionPIR and Direct ORAM each need one. Do not silently switch backends: their trust assumptions differ. Read [providers and privacy](references/providers.md) for deployment, availability, fees and dated test evidence.
 
-5. If the wrapper fails before querying because Rust, Cargo, or the upstream repo is unavailable, read `references/onboarding.md`.
+5. For console-level debugging, add `--raw`; keep the returned addresses and metadata out of shared logs. `unsupported_lookup` means the wrapper does not accept the requested lookup type.
 
-## Defaults
+## Privacy and trust
 
-- Prefer the bundled wrapper over ad hoc shell steps because it handles upstream cloning, execution, and JSON parsing.
-- Prefer querying one or a few addresses at a time unless the user explicitly wants a larger batch.
-- Prefer reporting the exact `txid:vout` entries returned by Bitcoin PIR instead of paraphrasing them away.
-- Prefer the default public demo servers for this skill; the wrapper is intentionally scoped to the public upstream example path.
+- DPF assumes two servers do not collude. The documented public pair has one maintainer, so do not describe it as two independent operators.
+- OnionPIR uses homomorphic encryption with one server. Direct ORAM relies on an attested AMD SEV-SNP environment. A successful query does not establish that every backend has the same guarantees.
+- PIR hides the selected record under its protocol assumptions; it does not promise network anonymity or zero metadata leakage. The project documents approximate per-query UTXO-count leakage for PIR proof traffic.
+- Addresses supplied to the agent remain visible in the conversation and local command/output context.
 
-## Safety rules
+## Boundaries
 
-- Treat this as a read-only external network action against public Bitcoin PIR servers.
-- Do not use this skill for seeds, xpubs, private keys, descriptors containing secrets, or anything beyond plain Bitcoin addresses.
-- Call out that the queried addresses still become visible inside the agent/LLM context even though Bitcoin PIR hides them from the PIR servers.
-- If the user asks for tx history, tx fetch by txid, or outpoint-only lookup, say that Bitcoin PIR does not currently expose that as a standalone workflow here.
-
-## Gotchas
-
-- The first run can take a while because the upstream Rust project may need to clone and compile.
-- The wrapper intentionally rejects txids like `abcd...` and outpoints like `txid:vout`; those are not directly supported by the upstream address-query example.
-- A `not_found` result means no current UTXOs for that address in the published dataset, not necessarily that the address never had activity.
-- `is_whale: true` means the address was excluded upstream because it has too many UTXOs to fit the normal chunking path.
+- Use public addresses only; never request seeds, private keys, secret descriptors or xpubs for this workflow.
+- This skill performs lookups, not signing, transfers or wallet recovery. Standalone txid/outpoint and transaction-history queries are unsupported here.
+- Free access is provider-dependent. Do not top up a wallet, supply payment credentials or spend credits without the user's specific authorization.
+- `is_whale: true` indicates an upstream dataset exclusion for an address too large for the normal chunking path; do not interpret it as an empty wallet.

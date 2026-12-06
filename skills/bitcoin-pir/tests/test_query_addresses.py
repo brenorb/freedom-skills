@@ -88,6 +88,46 @@ class QueryAddressesTests(unittest.TestCase):
             ],
         )
 
+    def test_dataset_height_is_parsed_instead_of_assumed_current(self):
+        payload = MODULE.parse_fetch_addresses_output(SAMPLE_STDOUT.replace("948454", "976083"))
+        self.assertEqual(payload["synced_height"], 976083)
+        self.assertEqual(payload["catalog"][0]["height"], 976083)
+
+    def test_failed_merkle_verification_is_preserved(self):
+        payload = MODULE.parse_fetch_addresses_output(SAMPLE_STDOUT.replace("merkle_verified : true", "merkle_verified : false"))
+        self.assertFalse(payload["queries"][0]["merkle_verified"])
+
+    def test_omitted_result_is_not_reported_as_not_found(self):
+        last_header = "=== bc1q2292d7mz8txc7462hjy4prs2gtx727ut8mcanr ("
+        with self.assertRaisesRegex(MODULE.QueryAddressesError, "omitted result"):
+            MODULE.parse_fetch_addresses_output(SAMPLE_STDOUT.split(last_header)[0])
+
+    def test_truncated_or_inconsistent_results_are_rejected(self):
+        cases = [
+            SAMPLE_STDOUT.replace("Catalog: 2 database(s):", "Catalog: 3 database(s):"),
+            SAMPLE_STDOUT.replace("UTXO count      : 1", "UTXO count      : 2"),
+            SAMPLE_STDOUT.replace("total balance   : 1600 sats", "total balance   : 1601 sats"),
+            SAMPLE_STDOUT.split("  merkle_verified : true")[0],
+        ]
+        for output in cases:
+            with self.subTest(output=output[-100:]), self.assertRaises(MODULE.QueryAddressesError):
+                MODULE.parse_fetch_addresses_output(output)
+
+    def test_result_must_match_the_requested_script_hash(self):
+        output = SAMPLE_STDOUT.replace("(de2e69f96b7e622f6ad39609b6d8554b37e8aba3)", "(" + "a" * 40 + ")")
+        with self.assertRaisesRegex(MODULE.QueryAddressesError, "script hash mismatch"):
+            MODULE.parse_fetch_addresses_output(output)
+
+    def test_timeout_and_missing_executable_are_actionable_errors(self):
+        for error, message in [
+            (subprocess.TimeoutExpired(["cargo"], 12), "timed out after 12 seconds"),
+            (FileNotFoundError("cargo missing"), "could not start"),
+        ]:
+            with self.subTest(error=error), patch.object(MODULE.subprocess, "run", side_effect=error) as run:
+                with self.assertRaisesRegex(MODULE.QueryAddressesError, message):
+                    MODULE.run(["cargo"], description="query", timeout=12)
+                self.assertEqual(run.call_args.kwargs["timeout"], 12)
+
 
 class RepositoryLayoutTests(unittest.TestCase):
     def make_repo(self, root, layout="crates/sdk/client"):
@@ -191,6 +231,15 @@ class RepositoryLayoutTests(unittest.TestCase):
             self.assertTrue(results[1]["queries"][0]["merkle_verified"])
             self.assertEqual(results[1]["queries"][0]["utxos"][0]["amount_sats"], 1600)
             self.assertEqual(results[1]["servers"][1], "wss://bitcoin-pir-weikeng-laptop.chenweikeng.com")
+
+    def test_main_passes_the_requested_timeout_to_the_cargo_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.make_repo(Path(d) / "upstream")
+            argv = [str(MODULE_PATH), "--upstream-dir", str(root), "--timeout", "37", "1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb"]
+            completed = subprocess.CompletedProcess([], 0, SAMPLE_STDOUT, "")
+            with patch.object(MODULE, "run", return_value=completed) as run, patch("sys.argv", argv), redirect_stdout(io.StringIO()):
+                self.assertEqual(MODULE.main(), 0)
+            self.assertEqual(run.call_args.kwargs["timeout"], 37)
 
     def test_current_output_shape_preserves_not_found_results(self):
         header = "=== bc1q2292d7mz8txc7462hjy4prs2gtx727ut8mcanr (1f4e88358fd778cde7f3aa8d1b257ceb7e800a3b) ==="
