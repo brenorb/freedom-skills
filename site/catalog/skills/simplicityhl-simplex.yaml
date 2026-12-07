@@ -13,19 +13,22 @@ summary: Write, debug, audit, build, and test modular SimplicityHL contracts for
 readme: Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture.
 tool: Simplex CLI and Rust/Cargo
 upstream: https://github.com/BlockstreamResearch/smplx
-example_prompt: "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
+example_prompt: "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
 what_for: Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.
 needs: Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline
 prompts:
-- "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
-- "Create a Liquid allowance so my daughter can withdraw up to 100,000 sats every 1,440 blocks, returning the rest to the same contract."
-- "Build a Liquid payment Bob can claim by signing and revealing a SHA-256 preimage; let Alice refund it after block 5,000,000."
+- "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
+- "Add a 100,000-sat withdrawal limit every 1,440 blocks to this allowance contract."
+- "Audit this escrow: can the mediator spend alone, or can the buyer refund before 1,000 blocks?"
+- "Write acceptance and rejection tests for this 2-of-3 contract, including invalid and extra signatures."
+- "This Simplex project builds, but my escrow is missing from the generated bindings. Find out why."
+- "Fuzz this allowance contract for spends that withdraw more than allowed or change the asset."
 caveats:
 - Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.
 - Offline execution tests do not establish blockchain inclusion or consensus validation on a node.
 - Deployment keys must be committed parameters or constants, not unbound witnesses.
 demo:
-  prompt: "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
+  prompt: "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
   steps:
   - kind: match
     text: 'Recognized the skill: simplicityhl-simplex'

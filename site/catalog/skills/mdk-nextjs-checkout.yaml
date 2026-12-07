@@ -8,21 +8,23 @@ summary: Money Dev Kit Lightning checkout in Next.js App Router applications.
 readme: Money Dev Kit Lightning checkout in Next.js App Router applications.
 tool: '@moneydevkit/nextjs'
 upstream: https://docs.moneydevkit.com
-example_prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
+example_prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app."
 what_for: 'Add a Lightning checkout to a Next.js App Router app with Money Dev Kit: the /api/mdk route,
   a checkout button, a checkout page and success handling.'
 needs: A Next.js App Router project and a Money Dev Kit account (MDK_ACCESS_TOKEN, MDK_MNEMONIC)
 prompts:
-- "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
-- "The Buy button gets a 404 from /api/mdk in my Next.js App Router app. Fix the route and checkout wiring."
-- "Wire the Pro button on /pricing to my existing Money Dev Kit Pro product instead of a hard-coded amount."
+- "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app."
+- "Set up Money Dev Kit in this App Router project. I already have the credentials."
+- "Only show the thank-you message after the checkout payment is confirmed."
+- "The Buy button gets a 404 from /api/mdk. Fix the checkout route."
+- "Wire the Pro button on /pricing to my existing Money Dev Kit product."
 caveats:
 - App Router only; Pages Router just when you explicitly ask for legacy support.
 - currency "USD" is in cents; "SAT" is in satoshis.
 - For product checkouts it uses Money Dev Kit product IDs, not hard-coded amounts.
 - Keeps your package manager, routing and styling conventions.
 demo:
-  prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
+  prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app."
   steps:
   - kind: match
     text: 'Recognized the skill: mdk-nextjs-checkout'
@@ -38,5 +40,5 @@ demo:
   - kind: confirm
     text: Apply the checkout changes and run the app's build checks?
     action: Apply
-  result: The pricing button opens a Lightning checkout page; typecheck and build pass.
+  result: The ebook button on /books opens a Lightning checkout page; typecheck and build pass.
 music: null

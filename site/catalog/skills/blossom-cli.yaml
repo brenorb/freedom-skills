@@ -8,23 +8,24 @@ summary: Upload, download, verify, mirror and recover files across Blossom serve
 readme: Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.
 tool: blossom-cli
 upstream: https://github.com/brenorb/blossom-cli
-example_prompt: Upload this PDF to my Blossom server and check it arrived intact.
+example_prompt: "Upload this PDF to my Blossom server and check it arrived intact."
 what_for: Put files on Blossom servers under their SHA-256 hash, check every copy matches the original,
   replicate them to more servers, and recover them from whichever server still has them.
 needs: uv (uvx) and network access; a Nostr secret key in BLOSSOM_SECRET_KEY for blob operations
 prompts:
-- Upload this PDF to my Blossom server and check it arrived intact.
-- Mirror this blob to my two backup servers.
-- This Blossom link is dead. Find the file on another server.
-- Which files have I uploaded to blossom.example.com?
-- Delete this blob from my server.
+- "Upload this PDF to my Blossom server and check it arrived intact."
+- "Download this Blossom file and check that its hash matches the link."
+- "Mirror this video to my two backup servers."
+- "This Blossom link is dead. Find another server with the same file."
+- "List the files on my Blossom server, with their sizes."
+- "Delete the old version of this video from my server."
 caveats:
 - Uploads are public by hash; encrypt sensitive files first.
 - Every upload, mirror and download is checked against the file's SHA-256 before it counts as done.
 - Nostr metadata publishing stays off unless you ask for it.
 - blossom-cli 0.5.6 delete and mirror fail on servers that require hash-scoped authorization.
 demo:
-  prompt: Upload this PDF to my Blossom server and check it arrived intact.
+  prompt: "Upload this PDF to my Blossom server and check it arrived intact."
   steps:
   - kind: match
     text: 'Recognized the skill: blossom-cli'

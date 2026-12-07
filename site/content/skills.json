@@ -50,7 +50,7 @@
       "category": "communication",
       "summary": "BitChat Bluetooth mesh, direct messages, daemon receiving, geohash channels, and location-scoped messaging.",
       "tagline": "Message people nearby over Bluetooth mesh — no internet, no accounts.",
-      "example_prompt": "Post \"meeting moved to 7pm\" in the BitChat mesh and keep listening for replies.",
+      "example_prompt": "Start BitChat as clanker and tell me who is nearby.",
       "tool": "bitchat CLI",
       "upstream": "https://github.com/brenorb/bitchat-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitchat"
@@ -61,7 +61,7 @@
       "category": "communication",
       "summary": "Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.",
       "tagline": "Post, reply, DM, and publish long-form on Nostr from the command line.",
-      "example_prompt": "Publish this draft as a long-form Nostr article from my writing account.",
+      "example_prompt": "Publish article.md as a long-form Nostr post from my writing account.",
       "tool": "nostr (xdamman/nostr-cli)",
       "upstream": "https://github.com/xdamman/nostr-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nostr-cli"
@@ -72,7 +72,7 @@
       "category": "communication",
       "summary": "Nostr identity setup and health checks, with optional Cashu wallet configuration.",
       "tagline": "Create a complete Nostr identity in one command, or score an existing one 0–8.",
-      "example_prompt": "Check how healthy my npub is and tell me what to fix.",
+      "example_prompt": "Check my npub and tell me what is missing from its setup.",
       "tool": "nihao",
       "upstream": "https://github.com/dergigi/nihao",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nihao"
@@ -94,7 +94,7 @@
       "category": "money",
       "summary": "Write, compile, execute, and debug Bitcoin Script with btcdeb, btcc, and tap; inspect stacks, hashes, and experimental Taproot constructions.",
       "tagline": "Step through Bitcoin Script one opcode at a time.",
-      "example_prompt": "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item.",
+      "example_prompt": "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files.",
       "tool": "btcdeb",
       "upstream": "https://github.com/bitcoin-core/btcdeb",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/btcdeb"
@@ -138,7 +138,7 @@
       "category": "money",
       "summary": "Money Dev Kit Lightning checkout in Next.js App Router applications.",
       "tagline": "Add Lightning checkout to a Next.js App Router app.",
-      "example_prompt": "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page.",
+      "example_prompt": "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app.",
       "tool": "@moneydevkit/nextjs",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-nextjs-checkout"
@@ -149,7 +149,7 @@
       "category": "money",
       "summary": "Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.",
       "tagline": "Add Lightning checkout to a Replit Vite + Express app.",
-      "example_prompt": "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app.",
+      "example_prompt": "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit app.",
       "tool": "@moneydevkit/replit",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-replit-checkout"
@@ -160,7 +160,7 @@
       "category": "money",
       "summary": "Query published Bitcoin UTXOs with the native two-server DPF wrapper or the public browser app, with explicit provider dependencies and verification limits.",
       "tagline": "Look up Bitcoin address UTXOs privately and report the dataset height.",
-      "example_prompt": "Look up this Bitcoin address privately and tell me the dataset height and verification status.",
+      "example_prompt": "Look up this Bitcoin address privately and show its unspent outputs.",
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
@@ -171,7 +171,7 @@
       "category": "privacy",
       "summary": "Install, configure, tune, and verify the paired Rampart hooks for reducing sensitive-data exposure in agent workflows.",
       "tagline": "Redact personal data before it reaches the model, restore it after.",
-      "example_prompt": "Set up Rampart so names and emails never reach the model.",
+      "example_prompt": "Set up Rampart to redact names and emails before they reach the model.",
       "tool": "Rampart hooks (this repo)",
       "upstream": "https://github.com/brenorb/freedom-skills/tree/main/hooks/rampart-pre-send",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/rampart-hook-configurator"
@@ -182,7 +182,7 @@
       "category": "privacy",
       "summary": "Cloudflare's multi-phase codebase security audits with independent verification, coverage tracking, and structured findings.",
       "tagline": "Multi-phase security audits with independent verification.",
-      "example_prompt": "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data.",
+      "example_prompt": "Run a full security audit of this repo and write up confirmed findings with evidence.",
       "tool": "Cloudflare security-audit-skill",
       "upstream": "https://github.com/cloudflare/security-audit-skill",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/security-audit"
@@ -204,7 +204,7 @@
       "category": "privacy",
       "summary": "Time-locking, inspecting, and decrypting files with timelock.sh.",
       "tagline": "Encrypt a file so nobody — not even you — can open it before a set time.",
-      "example_prompt": "Lock this letter so it can't be opened for two weeks.",
+      "example_prompt": "Lock this letter so it cannot be opened for two weeks.",
       "tool": "timelock.sh",
       "upstream": "https://timelock.sh",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/timelock-sh"
@@ -215,7 +215,7 @@
       "category": "sharing",
       "summary": "Create and operate Nowhere pages — messages, drops, events, fundraisers, petitions, forums, SVG art — through one app router, with CLI and browser workflows.",
       "tagline": "Publish pages that live in the link itself — no server to seize.",
-      "example_prompt": "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address.",
+      "example_prompt": "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds.",
       "tool": "nowhere-cli",
       "upstream": "https://github.com/brenorb/nowhere-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/hosted-nowhere"
@@ -226,7 +226,7 @@
       "category": "sharing",
       "summary": "Share local files through temporary peer-to-peer links with FilePizza.",
       "tagline": "Send a file browser-to-browser. Nothing is uploaded to a cloud.",
-      "example_prompt": "Give me a peer-to-peer link for this 2 GB video.",
+      "example_prompt": "Give me a peer-to-peer download link for this 2 GB video.",
       "tool": "filepizza-cli",
       "upstream": "https://github.com/brenorb/filepizza-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/p2p-transfer-filepizza"
@@ -237,7 +237,7 @@
       "category": "sharing",
       "summary": "Send and receive files or folders with croc's encrypted live transfer.",
       "tagline": "Send files between two computers with an encrypted transfer and a one-time code.",
-      "example_prompt": "Use croc to send this zip to my other computer.",
+      "example_prompt": "Send backup.zip to my other computer with croc and give me the receive code.",
       "tool": "croc",
       "upstream": "https://github.com/schollz/croc",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/croc"
@@ -248,7 +248,7 @@
       "category": "sharing",
       "summary": "Archiving webpages, checking snapshots, creating stable citation links, and batch archiving URLs.",
       "tagline": "Save a page to the Wayback Machine before it disappears.",
-      "example_prompt": "Archive these 40 links and give me citation URLs.",
+      "example_prompt": "Archive the links in sources.txt and give me stable citation URLs.",
       "tool": "Internet Archive Wayback Machine",
       "upstream": "https://web.archive.org",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/wayback-archive"
@@ -259,7 +259,7 @@
       "category": "sharing",
       "summary": "Timestamp files with OpenTimestamps, generate and upgrade .ots proofs, and verify a file digest was attested in Bitcoin.",
       "tagline": "Prove a file existed at a point in time, anchored in Bitcoin.",
-      "example_prompt": "Timestamp this contract and verify the proof next week.",
+      "example_prompt": "Timestamp contract.pdf and give me the .ots proof.",
       "tool": "OpenTimestamps client",
       "upstream": "https://github.com/opentimestamps/opentimestamps-client",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/opentimestamps"
@@ -303,7 +303,7 @@
       "category": "research",
       "summary": "Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks.",
       "tagline": "Passive domain reconnaissance. No API keys, no noise.",
-      "example_prompt": "Who's behind this phishing domain and what else do they run?",
+      "example_prompt": "Who registered this phishing domain, and what can we learn from its public DNS and certificates?",
       "tool": "Python stdlib",
       "upstream": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel"
@@ -358,7 +358,7 @@
       "category": "developer",
       "summary": "Run packages, search nixpkgs, work with flakes and dev shells, debug expressions, and build NixOS or Home Manager changes before applying them.",
       "tagline": "Run tools without installing them and build reproducible development environments.",
-      "example_prompt": "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions.",
+      "example_prompt": "Create a flake dev shell with Node.js 22 and pnpm for this web app.",
       "tool": "Nix CLI",
       "upstream": "https://github.com/olafkfreund/nix-skills",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nix"
@@ -380,7 +380,7 @@
       "category": "developer",
       "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.",
       "tagline": "Write and test Liquid spending conditions with SimplicityHL and Simplex.",
-      "example_prompt": "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths.",
+      "example_prompt": "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "tool": "Simplex CLI and Rust/Cargo",
       "upstream": "https://github.com/BlockstreamResearch/smplx",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/simplicityhl-simplex"
@@ -402,7 +402,7 @@
       "category": "developer",
       "summary": "Design applet interfaces that work from compact widgets to full panes.",
       "tagline": "Napplet layouts with no title header that work from tiny widget to full screen.",
-      "example_prompt": "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes.",
+      "example_prompt": "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout.",
       "tool": "@napplet/cli",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-ui"
@@ -424,7 +424,7 @@
       "category": "developer",
       "summary": "Reference current `@napplet/sdk` calls, domains, and optional capability handling.",
       "tagline": "The right @napplet/sdk call for each job, with fallbacks when a domain is missing.",
-      "example_prompt": "How do I load a user's last 20 notes in my napplet?",
+      "example_prompt": "Load the logged-in user's last 20 notes in my napplet.",
       "tool": "@napplet/sdk",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-sdk"
@@ -435,7 +435,7 @@
       "category": "developer",
       "summary": "Implement NAP-INC and NAP-INTENT handoff, delivery, and archetype metadata.",
       "tagline": "Let your napplets hand notes, profiles and DMs to each other.",
-      "example_prompt": "Open a profile in another napplet when I click an author.",
+      "example_prompt": "Open the profile napplet when I click an author in my feed.",
       "tool": "@napplet/sdk",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-interop"
@@ -446,7 +446,7 @@
       "category": "developer",
       "summary": "Map an existing Nostr app into napplet boundaries for migration.",
       "tagline": "Turn an existing Nostr web app into focused, sandboxed napplets.",
-      "example_prompt": "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs.",
+      "example_prompt": "Plan how to split my React Nostr client into feed, composer and profile napplets.",
       "tool": "@napplet/cli",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-port"
@@ -479,7 +479,7 @@
       "category": "developer",
       "summary": "Run conformance, UI, and safety checks before shipping a napplet.",
       "tagline": "Conformance, boundary and UI checks before you publish a napplet.",
-      "example_prompt": "Run conformance tests on my napplet before I ship it.",
+      "example_prompt": "Run conformance tests on my reading-list napplet before I publish it.",
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"

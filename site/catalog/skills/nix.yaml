@@ -8,20 +8,23 @@ summary: Run packages, search nixpkgs, work with flakes and dev shells, debug ex
 readme: Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval.
 tool: Nix CLI
 upstream: https://github.com/olafkfreund/nix-skills
-example_prompt: "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions."
+example_prompt: "Create a flake dev shell with Node.js 22 and pnpm for this web app."
 what_for: Use Nix for one-off tools, pinned development environments, package builds, and configuration changes that are built and reviewed before activation.
 needs: Nix with nix-command and flakes enabled; NixOS, nix-darwin, or Home Manager for the corresponding configuration workflows
 prompts:
-- "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions."
+- "Create a flake dev shell with Node.js 22 and pnpm for this web app."
 - "Run jq on response.json to extract .items[].id without installing jq into my profile."
-- "My flake build says a file is missing even though it exists locally. Check whether Git is excluding it from the flake."
+- "Find Electrum in nixpkgs and run it without installing it."
+- "My flake cannot find a file that exists locally. Check what is missing from Git."
+- "Build my NixOS workstation configuration and show the changes before switching."
+- "Build my Home Manager configuration and help me understand any errors."
 caveats:
 - Build configurations first; switching the live system or deleting old generations requires explicit approval.
 - Keep secrets out of flakes and Git; use a dedicated secrets-management workflow.
 - Git-backed flakes omit untracked files; make required files tracked before building.
 - Pin flake inputs in flake.lock for reproducibility, and use impure evaluation only deliberately.
 demo:
-  prompt: Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions.
+  prompt: "Create a flake dev shell with Node.js 22 and pnpm for this web app."
   steps:
   - kind: match
     text: 'Recognized the skill: nix'

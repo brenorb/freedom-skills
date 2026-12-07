@@ -343,7 +343,7 @@ upstream: {upstream}
 example_prompt: ""
 what_for: ""
 needs: ""
-prompts: []             # 4-6 real requests a person would type
+prompts: []             # natural requests covering distinct supported workflows
 caveats: []             # the most important warnings from SKILL.md
 demo: {{}}              # prompt, steps (kind: match|run|check|caveat|confirm, text, cmd, action), result
 music: null

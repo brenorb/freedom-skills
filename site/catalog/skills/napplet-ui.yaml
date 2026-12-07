@@ -8,22 +8,25 @@ summary: Design applet interfaces that work from compact widgets to full panes.
 readme: Design applet interfaces that work from compact widgets to full panes.
 tool: '@napplet/cli'
 upstream: https://github.com/napplet/web
-example_prompt: "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes."
+example_prompt: "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout."
 what_for: 'Lay out a napplet like software, not a website: compact density, a layout that stays good from
   a widget tile to a full-screen pane, and the host theme painted across the whole surface.'
 needs: A napplet project (index.html, src/styles.css); Paja or the browser device toolbar to resize the
   frame
 prompts:
-- "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes."
-- "Remove the duplicate title header from my bookmarks napplet; the shell already shows its name."
-- "My chess board becomes unusable below 280px wide. Add a minimum-size notice for smaller frames."
+- "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout."
+- "Remove the duplicate title header; the shell already shows the napplet name."
+- "Apply the shell theme to the whole napplet, including the background in dark mode."
+- "Make a compact two-pane layout for my bookmarks napplet on wide screens."
+- "My chess board breaks below 280px wide. Add a minimum-size notice."
+- "Review this napplet at widget, phone and desktop sizes in both themes."
 caveats:
 - Never renders the napplet's own name, tagline or masthead; the runtime shows the name.
 - Checked at four frames (200×160, 320×560, 900×600, the largest) in dark and light themes.
 - A minimum size is declared only when the UI truly breaks; feeds, lists and composers have none.
 - Theme colors paint html, body and the app root, not just the panels.
 demo:
-  prompt: "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes."
+  prompt: "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-ui'

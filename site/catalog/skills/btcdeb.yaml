@@ -10,21 +10,24 @@ readme: Write, compile, execute, and debug Bitcoin Script with btcdeb, btcc, and
   tools.
 tool: btcdeb
 upstream: https://github.com/bitcoin-core/btcdeb
-example_prompt: "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item."
+example_prompt: "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files."
 what_for: Write, compile, run and step through Bitcoin Script, check real signatures against transactions,
   and try Taproot constructions. For learning and debugging, not wallets.
 needs: btcdeb (with btcc and tap); Nix can run it one-shot
 prompts:
-- "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item."
+- "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files."
+- "Write a hashlock for the SHA-256 of hello, then compile it to Script hex."
+- "Step through this script and show me the stack after each opcode."
+- "Check this spend's signature against the previous transaction. Is the input amount wrong?"
+- "Build a Taproot example with a key-spend path and two script leaves."
 - "Does OP_3 OP_DUP OP_ADD OP_6 OP_EQUAL leave true on the stack?"
-- "Compile a hashlock for SHA-256 of 'hello' to hex; show the stack when the preimage is 'hello' and when it is 'wrong'."
 caveats:
 - Exit status 0 can still leave false or an empty stack; completion isn't spend validity.
 - --pretend-valid only proves the mocked path, never real signature verification.
 - Won't remove verification flags or enable disabled opcodes just to make a spend pass.
 - btcdeb's copied interpreter is not a current Bitcoin Core consensus oracle.
 demo:
-  prompt: "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item."
+  prompt: "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files."
   steps:
   - kind: match
     text: 'Recognized the skill: btcdeb'

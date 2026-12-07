@@ -477,7 +477,7 @@ button { font: inherit; color: inherit; }
 .sk-what p { margin: 0 0 .8rem; font-size: clamp(1.1rem, 1rem + .35vw, 1.3rem); line-height: 1.5; max-width: 36em; }
 .prompts { list-style: none; margin: 0; padding: 0; }
 .prompts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; align-items: center; border-bottom: 1px solid var(--rule); padding: .75rem 0; }
-.prompts q { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.15rem; line-height: 1.3; }
+.prompts .prompt-text { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.15rem; line-height: 1.3; }
 .caveats { margin: 0; padding: 0; list-style: none; }
 .caveats li { padding: .7rem .9rem; background: var(--tint); border-left: 3px solid var(--accent); margin-bottom: .5rem; font-size: 1.02rem; }
 .sk-side { position: sticky; top: 1rem; display: grid; gap: 2rem; }
