@@ -58,6 +58,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`security-audit`](skills/security-audit/) | Cloudflare’s multi-phase codebase security audits with independent verification, coverage tracking, and structured findings. |
 | [`skillspector`](skills/skillspector/) | Security scans for individual skills or skill repositories before installation. |
 | [`timelock-sh`](skills/timelock-sh/) | Time-locking, inspecting, and decrypting files with `timelock.sh`. |
+| [`stealth`](skills/stealth/) | Auditing a Bitcoin wallet's on-chain privacy (address reuse, change detection, input merging, dust) on your own node. |
 
 ### Sharing, publishing, and preservation
 

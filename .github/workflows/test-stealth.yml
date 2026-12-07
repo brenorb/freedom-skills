@@ -1,0 +1,45 @@
+name: Test Stealth skill
+
+on:
+  pull_request:
+    paths:
+      - "skills/stealth/**"
+      - "tests/stealth/**"
+      - "site/catalog/skills/stealth.yaml"
+      - ".github/workflows/test-stealth.yml"
+
+permissions:
+  contents: read
+
+env:
+  BITCOIN_CORE_VERSION: "29.1"
+  STEALTH_REV: 392c5e62e3c557fd65b3d8b325c0d10631d7b854
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Download and verify Bitcoin Core
+        run: |
+          set -euo pipefail
+          base="https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_CORE_VERSION}"
+          archive="bitcoin-${BITCOIN_CORE_VERSION}-x86_64-linux-gnu.tar.gz"
+          mkdir -p work/bitcoin
+          cd work/bitcoin
+          curl --fail --location --retry 3 -O "$base/$archive" -O "$base/SHA256SUMS"
+          grep " $archive\$" SHA256SUMS | sha256sum --check
+          tar xzf "$archive"
+          echo "$PWD/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_PATH"
+      - name: Install Stealth with the SKILL.md line, pinned to the tested commit
+        run: |
+          set -euo pipefail
+          line=$(sed -n '/^## Install/,/^## /p' skills/stealth/SKILL.md | grep '^cargo install ')
+          test "$(printf '%s\n' "$line" | wc -l)" -eq 1
+          eval "$line --rev $STEALTH_REV"
+      - name: Run SKILL.md commands against a regtest node
+        run: uv run --with pytest python -m pytest tests/stealth -v
