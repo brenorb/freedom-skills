@@ -1229,7 +1229,8 @@ window.FREEDOM_SKILL_DETAILS = {
       "Summarize this YouTube talk.",
       "Find where they mention pricing in this podcast episode.",
       "Give me a plain transcript without timestamps.",
-      "Who said 'we ship on Fridays' in this panel recording?"
+      "Who said 'we ship on Fridays' in this panel recording?",
+      "Make an .srt subtitle file for this video."
     ],
     "demo": {
       "prompt": "Transcribe this interview and label who is speaking.",
@@ -1263,7 +1264,8 @@ window.FREEDOM_SKILL_DETAILS = {
       "Diarization is slower; it's only used when who-said-what matters.",
       "The first run downloads the ASR model automatically.",
       "For links it prefers the platform's manual subtitles; --local transcribes anyway.",
-      "--clean is on by default and compresses repeated words; --raw turns it off."
+      "--clean is on by default and compresses repeated words; --raw turns it off.",
+      "For subtitles it turns diarization off, so cues don't start with speaker labels."
     ],
     "needs": "fscript (Homebrew, uvx or uv tool install); yt-dlp for remote URLs",
     "music": null
