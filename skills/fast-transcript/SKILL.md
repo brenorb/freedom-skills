@@ -1,6 +1,8 @@
 ---
 name: fast-transcript
-description: Use this skill when the user wants to transcribe or inspect audio or video with fast-transcript via `fscript`, including local files and remote URLs such as social media links. It can also do diarization.
+description: Use this skill when the user wants to transcribe or inspect audio or video with fast-transcript via `fscript`, including local files and remote URLs such as social media links. It can also do diarization and write SRT/WebVTT subtitles or JSON with timings.
+metadata:
+  version: "0.2.0"
 ---
 
 # fast-transcript
@@ -85,6 +87,20 @@ Examples:
 - Prefer stdout for quick one-off analysis and a file path for longer transcripts you will revisit.
 - Use `--text=plain` if timestamps are noise.
 - Diarization is slower; only enable it when speaker attribution matters.
+
+## Subtitles and structured output
+
+When the user wants subtitle files or word-level timings, pick the output flag and turn diarization off:
+
+```bash
+fscript "<media-or-url>" "/tmp/captions.srt" --srt -D
+fscript "<media-or-url>" "/tmp/captions.vtt" --vtt -D
+fscript "<media-or-url>" "/tmp/transcript.json" --json -D
+```
+
+- Without `-D`, the default speaker-aware mode prefixes every subtitle cue with a label such as `SPEAKER_01:`, which ends up on screen. Keep diarization only when the user explicitly wants speaker names in the captions.
+- `--srt` and `--vtt` are marked experimental upstream: spot-check the first and last cues before handing the file over.
+- `--json` carries the full result with timings and metadata; use it when another tool needs to cut, align or search by time.
 
 ## Remote media notes
 
