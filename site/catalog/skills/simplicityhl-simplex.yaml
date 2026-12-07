@@ -1,4 +1,10 @@
 # Website and README card; kept outside the installable skill folder.
+# Scenarios adapted from the docs and their linked contract examples:
+# https://docs.simplicity-lang.org/ (allowance)
+# https://docs.simplicity-lang.org/use-cases/
+# https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/escrow_with_delay.simf
+# https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf
+# https://docs.simplicity-lang.org/documentation/timelocks/
 category: developer
 order: 20
 name: SimplicityHL with Simplex
@@ -7,39 +13,37 @@ summary: Write, debug, audit, build, and test modular SimplicityHL contracts for
 readme: Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture.
 tool: Simplex CLI and Rust/Cargo
 upstream: https://github.com/BlockstreamResearch/smplx
-example_prompt: Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.
+example_prompt: "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
 what_for: Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.
 needs: Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline
 prompts:
-- Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.
-- Add a refund path after a 1000-block relative delay and test the sequence flags.
-- Debug this Simplex build and confirm my contract appears in the generated metadata.
-- Audit this SimplicityHL contract against its intended spending policy.
-- Write acceptance and rejection tests for this multisignature contract.
+- "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
+- "Create a Liquid allowance so my daughter can withdraw up to 100,000 sats every 1,440 blocks, returning the rest to the same contract."
+- "Build a Liquid payment Bob can claim by signing and revealing a SHA-256 preimage; let Alice refund it after block 5,000,000."
 caveats:
 - Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.
 - Offline execution tests do not establish blockchain inclusion or consensus validation on a node.
 - Deployment keys must be committed parameters or constants, not unbound witnesses.
 demo:
-  prompt: Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.
+  prompt: "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths."
   steps:
   - kind: match
     text: 'Recognized the skill: simplicityhl-simplex'
   - kind: run
     text: Initializes a Simplex project, installs the standard library, and copies the execution fixture.
-    cmd: simplex init NAME
+    cmd: simplex init purchase_escrow
   - kind: check
-    text: Writes the signature predicate, separating deployment parameters from spend-time witnesses.
+    text: Writes the two-of-three release and delayed buyer-refund branches with committed participant keys.
   - kind: run
     text: Builds the contract and its modules, fixing any compiler diagnostics.
     cmd: simplex build
   - kind: run
-    text: Runs the acceptance and rejection tests in a transaction environment.
+    text: Tests two-party releases, buyer refunds at 1,000 blocks, single-signer releases and early-refund rejection.
     cmd: simplex test --no-simplex --show-output
   - kind: caveat
     text: Passing offline tests does not establish node consensus validation or blockchain inclusion.
   - kind: confirm
     text: Review the contract, generated bindings, test results, and validation limits.
     action: Review
-  result: A contract, generated Rust bindings, and execution test results with the validation limits stated.
+  result: A purchase escrow with both spending paths tested, generated Rust bindings, and validation limits stated.
 music: null

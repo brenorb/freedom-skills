@@ -8,23 +8,21 @@ summary: Money Dev Kit Lightning checkout in Next.js App Router applications.
 readme: Money Dev Kit Lightning checkout in Next.js App Router applications.
 tool: '@moneydevkit/nextjs'
 upstream: https://docs.moneydevkit.com
-example_prompt: Add a Lightning checkout button to my pricing page.
+example_prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
 what_for: 'Add a Lightning checkout to a Next.js App Router app with Money Dev Kit: the /api/mdk route,
   a checkout button, a checkout page and success handling.'
 needs: A Next.js App Router project and a Money Dev Kit account (MDK_ACCESS_TOKEN, MDK_MNEMONIC)
 prompts:
-- Add a Lightning checkout button to my pricing page.
-- Set up Money Dev Kit checkout in my Next.js app.
-- Show a thank-you page only after the payment succeeds.
-- My /api/mdk route is broken. Fix the checkout setup.
-- Use my Money Dev Kit product for the Pro plan checkout.
+- "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
+- "The Buy button gets a 404 from /api/mdk in my Next.js App Router app. Fix the route and checkout wiring."
+- "Wire the Pro button on /pricing to my existing Money Dev Kit Pro product instead of a hard-coded amount."
 caveats:
 - App Router only; Pages Router just when you explicitly ask for legacy support.
 - currency "USD" is in cents; "SAT" is in satoshis.
 - For product checkouts it uses Money Dev Kit product IDs, not hard-coded amounts.
 - Keeps your package manager, routing and styling conventions.
 demo:
-  prompt: Add a Lightning checkout button to my pricing page.
+  prompt: "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page."
   steps:
   - kind: match
     text: 'Recognized the skill: mdk-nextjs-checkout'
