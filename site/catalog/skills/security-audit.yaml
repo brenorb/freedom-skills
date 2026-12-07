@@ -10,21 +10,24 @@ readme: Cloudflare’s multi-phase codebase security audits with independent ver
   and structured findings.
 tool: Cloudflare security-audit-skill
 upstream: https://github.com/cloudflare/security-audit-skill
-example_prompt: "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data."
+example_prompt: "Run a full security audit of this repo and write up confirmed findings with evidence."
 what_for: 'Get a source-first security review of a codebase: real trust-boundary vulnerabilities with
   evidence, priority and the smallest fix, from a quick question to a full report.'
 needs: A local checkout of the code; an OS-enforced sandbox if any target code must run
 prompts:
-- "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data."
-- "Review src/api/webhooks.ts: can a forged payment webhook mark an unpaid order as paid?"
-- "Check whether src/auth/reset.ts lets someone reuse a password-reset token after it has already been consumed."
+- "Run a full security audit of this repo and write up confirmed findings with evidence."
+- "Check whether changing an invoice ID in this Express API exposes another customer's data."
+- "Could a forged payment webhook mark an unpaid order as paid in src/api/webhooks.ts?"
+- "Do a quick security review of src/auth, especially password-reset token reuse."
+- "Re-run the audit after these fixes and carry over findings that are still open."
+- "Explain whether this login handler can be bypassed and what would need to change."
 caveats:
 - Never probes deployed endpoints, production identities or other users' data.
 - Only confirmed findings get a severity; needs_validation records have none.
 - Describes the smallest fix for each finding but doesn't modify your source.
 - A quick or scoped run is reported as partial coverage, never as a clean bill.
 demo:
-  prompt: "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data."
+  prompt: "Run a full security audit of this repo and write up confirmed findings with evidence."
   steps:
   - kind: match
     text: 'Recognized the skill: security-audit'

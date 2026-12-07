@@ -10,21 +10,24 @@ readme: Create and operate Nowhere pages through one app router, with CLI and br
   deprecated Store guidance.
 tool: nowhere-cli
 upstream: https://github.com/brenorb/nowhere-cli
-example_prompt: "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address."
+example_prompt: "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds."
 what_for: Create and update shareable Nowhere pages (messages, text drops, events, fundraisers, petitions,
   forums, SVG art) where the whole site lives in the link.
 needs: Node.js 20+ with npx; network access for relay operations
 prompts:
-- "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address."
-- "Create a Nowhere invite for Saturday's Bitcoin meetup at Cafe Central, 7–9pm, with the agenda: wallet setup and a Lightning demo."
-- "Change the meetup start time from 7pm to 8pm in this Nowhere event link and give me the updated URL."
+- "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds."
+- "Turn this announcement into a Nowhere message page I can share."
+- "Create a Nowhere invite for Saturday's Bitcoin meetup at Cafe Central, 7–9pm."
+- "Start a petition to keep the community library open, then check its signatures."
+- "What kind of Nowhere page is this link, and what data is in it?"
+- "Move this Nowhere event from 7pm to 8pm and give me the new link."
 caveats:
 - 'The site is the full fragment after #; an unencrypted link exposes its content to anyone holding it.'
 - Updates build a new URL; links you already shared don't change.
 - Updates replace whole arrays such as tags and items, so patches are kept narrow.
 - 'Store is deprecated: a buyer can pay without the seller reliably receiving the order.'
 demo:
-  prompt: "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address."
+  prompt: "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds."
   steps:
   - kind: match
     text: 'Recognized the skill: hosted-nowhere'

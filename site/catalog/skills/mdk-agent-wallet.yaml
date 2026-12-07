@@ -8,24 +8,24 @@ summary: Self-custodial agent wallets for Lightning payments, balances, payment 
 readme: Self-custodial agent wallets for Lightning payments, balances, payment history, and L402 access.
 tool: '@moneydevkit/agent-wallet'
 upstream: https://docs.moneydevkit.com
-example_prompt: Pay this L402 endpoint up to 500 sats and show me the receipt.
+example_prompt: "Pay this L402 endpoint up to 500 sats and show me the receipt."
 what_for: 'Give an AI agent its own self-custodial Lightning wallet: receive and send sats, check balance
   and history, and pay L402-protected APIs.'
 needs: npx (Node.js); a wallet created with agent-wallet init
 prompts:
-- Pay this L402 endpoint up to 500 sats and show me the receipt.
-- Set up a Lightning wallet for my agent.
-- What's my agent wallet balance?
-- Create an invoice for 1,000 sats.
-- Send 500 sats to ana@example.com.
-- Show the agent wallet's recent payments.
+- "Pay this L402 endpoint up to 500 sats and show me the receipt."
+- "Set up a Lightning wallet for my agent."
+- "What is my agent wallet balance?"
+- "Create an invoice for 1,000 sats."
+- "Send 500 sats to ana@example.com."
+- "Show my recent payments and check whether the last one went through."
 caveats:
 - The mnemonic (and MDK_WALLET_MNEMONIC) controls funds; keep it secret.
 - Never deletes or reinitializes the wallet unless you confirm the mnemonic is backed up.
 - If commands hang or return no output, restart the wallet daemon.
 - Wallet config lives in ~/.mdk-wallet/config.json unless overridden.
 demo:
-  prompt: Pay this L402 endpoint up to 500 sats and show me the receipt.
+  prompt: "Pay this L402 endpoint up to 500 sats and show me the receipt."
   steps:
   - kind: match
     text: 'Recognized the skill: mdk-agent-wallet'

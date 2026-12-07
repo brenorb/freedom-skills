@@ -8,23 +8,23 @@ summary: Implement NAP-INC and NAP-INTENT handoff, delivery, and archetype metad
 readme: Implement NAP-INC and NAP-INTENT handoff, delivery, and archetype metadata.
 tool: '@napplet/sdk'
 upstream: https://github.com/napplet/web
-example_prompt: Open a profile in another napplet when I click an author.
+example_prompt: "Open the profile napplet when I click an author in my feed."
 what_for: 'Connect napplets: broadcast with NAP-INC topics, ask the shell to route actions with NAP-INTENT,
   and advertise archetype roles such as napplet:note/open in the manifest.'
 needs: A napplet project with @napplet/sdk; a design spec that names the cross-napplet feature
 prompts:
-- Open a profile in another napplet when I click an author.
-- Make my napplet the handler for napplet:note/open.
-- Broadcast the selected profile to sibling napplets.
-- Why does my inc.on subscription never fire?
-- Handle intent deliveries in my profile viewer.
+- "Open the profile napplet when I click an author in my feed."
+- "Make my note viewer handle napplet:note/open."
+- "When I select a profile, broadcast it to the other open napplets."
+- "My inc.on handler never receives the selected profile. Find the mismatch."
+- "Check the payload before my profile viewer handles an incoming intent."
 caveats:
 - Topics and conventions match exactly; subscribe to the queryless identity, never a queried one.
 - Every received payload is untrusted and gets validated before use.
 - An accepted intent means the runtime took the request, not that delivery finished.
 - inc and intent stay optional; the affordance hides when the domain is absent.
 demo:
-  prompt: Open a profile in another napplet when I click an author.
+  prompt: "Open the profile napplet when I click an author in my feed."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-interop'

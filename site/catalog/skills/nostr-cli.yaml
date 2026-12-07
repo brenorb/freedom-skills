@@ -9,18 +9,18 @@ summary: Nostr account setup, relay management, profiles, posts, replies, DMs, f
 readme: Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.
 tool: nostr (xdamman/nostr-cli)
 upstream: https://github.com/xdamman/nostr-cli
-example_prompt: Publish this draft as a long-form Nostr article from my writing account.
+example_prompt: "Publish article.md as a long-form Nostr post from my writing account."
 what_for: Post notes, replies, DMs and long-form articles on Nostr from the terminal, manage follows and
   relays, and stream events as JSON for bots.
 needs: nostr CLI (xdamman/nostr-cli) with at least one local account
 prompts:
-- Publish article.md as a long-form Nostr post from my writing account.
-- Reply 'Nice post' to this note, but show me a dry run first.
-- Post this photo on Nostr with the caption 'Sunset at the beach'.
-- Send a Nostr DM to alice saying the call is at 3pm.
-- Show alice's Nostr profile.
-- Stream new notes from the last hour as JSONL.
-- Which relays is my bot account using?
+- "Publish article.md as a long-form Nostr post from my writing account."
+- "Reply to this note saying I will be at the meetup. Show me the draft first."
+- "Post this video on Nostr with a caption about yesterday's meetup."
+- "DM Alice on Nostr that the call is at 3pm."
+- "Show Alice's profile and follow her from my personal account."
+- "Stream new notes from the last hour as JSONL."
+- "Which relays is my bot account using?"
 caveats:
 - Never put an nsec in shell arguments; prefer interactive nostr login for real keys.
 - Uses --dry-run before publishing when available, then asks before the real send.
@@ -28,7 +28,7 @@ caveats:
 - --watch streams keep running; bound them with --since or stop them.
 - Images and videos are uploaded with the blossom-cli skill first, then attached by URL with an imeta tag.
 demo:
-  prompt: Publish this draft as a long-form Nostr article from my writing account.
+  prompt: "Publish article.md as a long-form Nostr post from my writing account."
   steps:
   - kind: match
     text: 'Recognized the skill: nostr-cli'

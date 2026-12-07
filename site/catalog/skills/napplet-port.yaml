@@ -8,21 +8,24 @@ summary: Map an existing Nostr app into napplet boundaries for migration.
 readme: Map an existing Nostr app into napplet boundaries for migration.
 tool: '@napplet/cli'
 upstream: https://github.com/napplet/web
-example_prompt: "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
+example_prompt: "Plan how to split my React Nostr client into feed, composer and profile napplets."
 what_for: 'Plan how to turn an existing Nostr web app, client or widget into napplets: inventory its relay,
   signing, storage, network and site-chrome code and map each part to a shipped NAP.'
 needs: The source of an existing Nostr web app
 prompts:
-- "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
-- "Inventory direct fetch and WebSocket calls in src/ and list which ones block porting my bookmarks app to a napplet."
-- "My Nostr widget signs with window.nostr and saves bookmarks in localStorage. Map those calls to NAPs and flag missing SDK support."
+- "Plan how to split my React Nostr client into feed, composer and profile napplets."
+- "Find the direct fetch, WebSocket and localStorage calls that need to change for this port."
+- "Replace my feed's relay pool with shell outbox calls."
+- "Remove the website header and page navigation from the ported bookmarks widget."
+- "Map my app's signing and media features to the SDK, and flag anything it cannot support."
+- "Write a port handoff for napplet-design with the remaining gaps."
 caveats:
 - Not done when it compiles; done when the napplet owns no authority that belongs to the shell.
 - Features that need a NAP the SDK doesn't export are listed as blocked or deferred.
 - The site header, nav, footer and page router are deleted; the runtime frames the applet.
 - relay stays only for a named relay-local escape hatch.
 demo:
-  prompt: "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
+  prompt: "Plan how to split my React Nostr client into feed, composer and profile napplets."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-port'
