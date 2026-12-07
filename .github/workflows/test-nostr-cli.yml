@@ -1,0 +1,33 @@
+name: Test nostr-cli skill
+
+on:
+  pull_request:
+    paths:
+      - "skills/nostr-cli/**"
+      - "skills/blossom-cli/**"
+      - "tests/nostr_cli/**"
+      - "tests/blossom_cli/blossom_server.py"
+      - ".github/workflows/test-nostr-cli.yml"
+
+env:
+  NOSTR_VERSION: v1.8.7
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install nostr CLI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nostr" && cd "$RUNNER_TEMP/nostr"
+          gh release download "$NOSTR_VERSION" -R xdamman/nostr-cli -p nostr_linux_amd64.tar.gz -p checksums.txt
+          grep ' nostr_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
+          tar xzf nostr_linux_amd64.tar.gz nostr
+          echo "NOSTR_BIN=$RUNNER_TEMP/nostr/nostr" >> "$GITHUB_ENV"
+      - name: Run SKILL.md media workflow against a local Blossom server
+        run: uv run --with pytest python -m pytest tests/nostr_cli -v

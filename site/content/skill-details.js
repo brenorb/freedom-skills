@@ -62,6 +62,7 @@ window.FREEDOM_SKILL_DETAILS = {
     "prompts": [
       "Publish article.md as a long-form Nostr post from my writing account.",
       "Reply 'Nice post' to this note, but show me a dry run first.",
+      "Post this photo on Nostr with the caption 'Sunset at the beach'.",
       "Send a Nostr DM to alice saying the call is at 3pm.",
       "Show alice's Nostr profile.",
       "Stream new notes from the last hour as JSONL.",
@@ -105,7 +106,8 @@ window.FREEDOM_SKILL_DETAILS = {
       "Never put an nsec in shell arguments; prefer interactive nostr login for real keys.",
       "Uses --dry-run before publishing when available, then asks before the real send.",
       "nostr dm sends NIP-17 gift-wrapped DMs by default; --nip04 only when the other side needs it.",
-      "--watch streams keep running; bound them with --since or stop them."
+      "--watch streams keep running; bound them with --since or stop them.",
+      "Images and videos are uploaded with the blossom-cli skill first, then attached by URL with an imeta tag."
     ],
     "needs": "nostr CLI (xdamman/nostr-cli) with at least one local account",
     "music": null
