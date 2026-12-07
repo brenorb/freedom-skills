@@ -19,6 +19,8 @@ import re
 import socket
 import ssl
 import sys
+import time
+import urllib.error
 import urllib.request
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -33,8 +35,22 @@ def subdomains(domain, include_expired=False, limit=200):
     req = urllib.request.Request(url, headers={
         "User-Agent": "domain-intel-skill/1.0", "Accept": "application/json",
     })
-    with urllib.request.urlopen(req, timeout=15) as r:
-        entries = json.loads(r.read().decode())
+    entries, last_error = None, None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                entries = json.loads(r.read().decode())
+            break
+        except Exception as e:
+            last_error = e
+            if attempt == 0:
+                time.sleep(3)
+    if entries is None:
+        return {
+            "domain": domain,
+            "error": f"crt.sh query failed: {last_error}",
+            "hint": "crt.sh is often overloaded (HTTP 502/503 or timeouts); retry in a minute.",
+        }
 
     seen, results = set(), []
     now = datetime.now(timezone.utc)
@@ -152,12 +168,86 @@ WHOIS_SERVERS = {
 }
 
 
+RDAP_BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json"
+_rdap_cache = {}
+
+
+def _rdap_base(domain):
+    """Return the registry's RDAP base URL for this domain's TLD, from the IANA bootstrap file."""
+    if "map" not in _rdap_cache:
+        try:
+            req = urllib.request.Request(RDAP_BOOTSTRAP_URL, headers={"User-Agent": "domain-intel-skill/1.1"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                data = json.loads(r.read().decode())
+            _rdap_cache["map"] = {t.lower(): urls[0] for tlds, urls in data.get("services", []) for t in tlds}
+        except Exception:
+            _rdap_cache["map"] = {}
+    return _rdap_cache["map"].get(domain.rsplit(".", 1)[-1].lower())
+
+
+def rdap_lookup(domain):
+    """Query the registry's RDAP server. Returns None when the TLD has no RDAP service or RDAP is unreachable."""
+    base = _rdap_base(domain)
+    if not base:
+        return None
+    url = base.rstrip("/") + "/domain/" + urllib.parse.quote(domain)
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "domain-intel-skill/1.1", "Accept": "application/rdap+json",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {"domain": domain, "source": "rdap", "rdap_server": base, "registered": False}
+        return None
+    except Exception:
+        return None
+
+    result = {"domain": domain, "source": "rdap", "rdap_server": base, "registered": True}
+    for ent in data.get("entities", []):
+        if "registrar" in ent.get("roles", []):
+            for item in (ent.get("vcardArray") or [None, []])[1]:
+                if item and item[0] == "fn":
+                    result["registrar"] = item[3]
+    events = {e.get("eventAction"): e.get("eventDate") for e in data.get("events", [])}
+    for field, action in (("creation_date", "registration"), ("expiration_date", "expiration"),
+                          ("updated_date", "last changed")):
+        if events.get(action):
+            result[field] = events[action]
+    ns = [n.get("ldhName", "").lower() for n in data.get("nameservers", []) if n.get("ldhName")]
+    if ns:
+        result["name_servers"] = ns
+    if data.get("status"):
+        result["status"] = data["status"]
+    if "secureDNS" in data:
+        result["dnssec"] = "signed" if data["secureDNS"].get("delegationSigned") else "unsigned"
+    if "expiration_date" in result:
+        try:
+            dt = datetime.fromisoformat(result["expiration_date"].replace("Z", "+00:00"))
+            days = (dt - datetime.now(timezone.utc)).days
+            result["expiration_days_remaining"] = days
+            result["is_expired"] = days < 0
+        except ValueError:
+            pass
+    return result
+
+
+def _whois_server(domain):
+    parts = domain.lower().split(".")
+    return WHOIS_SERVERS.get(".".join(parts[-2:])) or WHOIS_SERVERS.get(parts[-1])
+
+
 def whois_lookup(domain):
-    """Query WHOIS servers for domain registration info."""
+    """Registration info: RDAP first (the registries' current protocol), WHOIS port 43 as fallback."""
+    rdap = rdap_lookup(domain)
+    if rdap is not None:
+        return rdap
+
     parts = domain.split(".")
-    server = WHOIS_SERVERS.get(".".join(parts[-2:])) or WHOIS_SERVERS.get(parts[-1])
+    server = _whois_server(domain)
     if not server:
-        return {"error": f"No WHOIS server for .{parts[-1]}"}
+        return {"error": f"No RDAP or WHOIS server known for .{parts[-1]}"}
 
     try:
         with socket.create_connection((server, 43), timeout=10) as s:
@@ -181,7 +271,7 @@ def whois_lookup(domain):
         "status": r"(?:Domain Status|status):\s*(.+)",
         "dnssec": r"DNSSEC:\s*(.+)",
     }
-    result = {"domain": domain, "whois_server": server}
+    result = {"domain": domain, "source": "whois", "whois_server": server}
     for key, pat in patterns.items():
         matches = re.findall(pat, raw, re.IGNORECASE)
         if matches:
@@ -282,12 +372,15 @@ def check_available(domain):
         pass
     signals["ssl_reachable"] = ssl_up
 
-    # WHOIS (quick check)
-    tld = domain.rsplit(".", 1)[-1]
-    server = WHOIS_SERVERS.get(tld)
+    # Registration: RDAP first, then WHOIS (quick check)
     whois_avail = None
     whois_note = ""
-    if server:
+    rdap = rdap_lookup(domain)
+    server = None if rdap is not None else _whois_server(domain)
+    if rdap is not None:
+        whois_avail = not rdap["registered"]
+        whois_note = "RDAP: not found" if whois_avail else "RDAP: registered"
+    elif server:
         try:
             with socket.create_connection((server, 43), timeout=10) as s:
                 s.sendall((domain + "\r\n").encode())
@@ -384,7 +477,10 @@ def main():
                 i += 1
         result = bulk_check(domains, checks)
     elif command in COMMAND_MAP:
-        result = COMMAND_MAP[command](args[0])
+        try:
+            result = COMMAND_MAP[command](args[0])
+        except Exception as e:
+            result = {"domain": args[0], "error": f"{type(e).__name__}: {e}"}
     else:
         print(f"Unknown command: {command}")
         print(f"Available: {', '.join(COMMAND_MAP.keys())}, bulk")

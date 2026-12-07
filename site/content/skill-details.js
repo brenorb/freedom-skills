@@ -1201,7 +1201,7 @@ window.FREEDOM_SKILL_DETAILS = {
         },
         {
           "kind": "caveat",
-          "text": "Registrant details are often redacted (GDPR), and WHOIS on port 43 may be blocked."
+          "text": "Registrant details are often redacted (GDPR); WHOIS on port 43, used only where RDAP is missing, may be blocked."
         },
         {
           "kind": "confirm",
@@ -1213,7 +1213,7 @@ window.FREEDOM_SKILL_DETAILS = {
     },
     "caveats": [
       "Passive only: no port scans; the SSL check is the one direct connection to the target.",
-      "WHOIS servers often redact registrant info under GDPR.",
+      "Registration data (RDAP or WHOIS) often redacts registrant info under GDPR.",
       "The availability check is a heuristic, not authoritative like a registrar API.",
       "crt.sh can be slow for very popular domains."
     ],

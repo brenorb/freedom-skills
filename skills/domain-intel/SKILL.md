@@ -1,6 +1,8 @@
 ---
 name: domain-intel
-description: Passive domain reconnaissance using Python stdlib. Subdomain discovery, SSL certificate inspection, WHOIS lookups, DNS records, domain availability checks, and bulk multi-domain analysis. No API keys required.
+description: Passive domain reconnaissance using Python stdlib. Subdomain discovery, SSL certificate inspection, RDAP/WHOIS registration lookups, DNS records, domain availability checks, and bulk multi-domain analysis. No API keys required.
+metadata:
+  version: "0.2.0"
 ---
 
 # Domain Intelligence -- Passive OSINT
@@ -19,13 +21,13 @@ python3 SKILL_DIR/scripts/domain_intel.py subdomains example.com
 # SSL certificate inspection (expiry, cipher, SANs, issuer)
 python3 SKILL_DIR/scripts/domain_intel.py ssl example.com
 
-# WHOIS lookup (registrar, dates, name servers -- 100+ TLDs)
+# Registration lookup: RDAP first, WHOIS port 43 fallback (registrar, dates, name servers)
 python3 SKILL_DIR/scripts/domain_intel.py whois example.com
 
 # DNS records (A, AAAA, MX, NS, TXT, CNAME)
 python3 SKILL_DIR/scripts/domain_intel.py dns example.com
 
-# Domain availability check (passive: DNS + WHOIS + SSL signals)
+# Domain availability check (passive: DNS + RDAP/WHOIS + SSL signals)
 python3 SKILL_DIR/scripts/domain_intel.py available coolstartup.io
 
 # Bulk analysis -- multiple domains, multiple checks in parallel
@@ -41,9 +43,9 @@ python3 SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks s
 |---------|-------------|-------------|
 | `subdomains` | Find subdomains from certificate logs | crt.sh (HTTPS) |
 | `ssl` | Inspect TLS certificate details | Direct TCP:443 to target |
-| `whois` | Registration info, registrar, dates | WHOIS servers (TCP:43) |
+| `whois` | Registration info, registrar, dates | Registry RDAP (HTTPS), WHOIS (TCP:43) fallback |
 | `dns` | A, AAAA, MX, NS, TXT, CNAME records | System DNS + Google DoH |
-| `available` | Check if domain is registered | DNS + WHOIS + SSL signals |
+| `available` | Check if domain is registered | DNS + RDAP/WHOIS + SSL signals |
 | `bulk` | Run multiple checks on multiple domains | All of the above |
 
 ## When to use this vs built-in tools
@@ -70,7 +72,8 @@ Pure Python stdlib (`socket`, `ssl`, `urllib`, `json`, `concurrent.futures`).
 Works identically on Linux, macOS, and Windows with no dependencies.
 
 - **crt.sh queries** use HTTPS (port 443) -- works behind most firewalls
-- **WHOIS queries** use TCP port 43 -- may be blocked on restrictive networks
+- **RDAP queries** use HTTPS to the registry listed in IANA's bootstrap file -- works behind most firewalls
+- **WHOIS queries** (fallback for TLDs without RDAP) use TCP port 43 -- may be blocked on restrictive networks
 - **DNS queries** use Google DoH (HTTPS) for MX/NS/TXT -- firewall-friendly
 - **SSL checks** connect to the target on port 443 -- the only "active" operation
 
@@ -79,16 +82,18 @@ Works identically on Linux, macOS, and Windows with no dependencies.
 All queries are **passive** -- no port scanning, no vulnerability testing:
 
 - **crt.sh** -- Certificate Transparency logs (subdomain discovery, HTTPS only)
-- **WHOIS servers** -- Direct TCP to 100+ authoritative TLD registrars
+- **RDAP** -- the registry's own RDAP server, found through IANA's bootstrap file (`data.iana.org/rdap/dns.json`); covers all gTLDs and many ccTLDs. Many gTLD registries have retired port-43 WHOIS, so RDAP is tried first
+- **WHOIS servers** -- Direct TCP to authoritative TLD registries, used when a TLD has no RDAP service (e.g. `.de`, `.io`)
 - **Google DNS-over-HTTPS** -- MX, NS, TXT, CNAME resolution (firewall-friendly)
 - **System DNS** -- A/AAAA record resolution
 - **SSL check** is the only "active" operation (TCP connection to target:443)
 
 ## Notes
 
+- The `whois` output carries `"source": "rdap"` or `"source": "whois"`; field names are the same either way
 - WHOIS queries use TCP port 43 -- may be blocked on restrictive networks
 - Some WHOIS servers redact registrant info (GDPR) -- mention this to the user
-- crt.sh can be slow for very popular domains (thousands of certs) -- set reasonable expectations
+- crt.sh can be slow for very popular domains (thousands of certs) and is often overloaded; the script retries once and returns `{"error", "hint"}` JSON instead of crashing -- retry later rather than guessing
 - The availability check is heuristic-based (3 passive signals) -- not authoritative like a registrar API
 
 ---

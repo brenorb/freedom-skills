@@ -39,9 +39,87 @@ class FakeResponse:
         return None
 
 
-def test_whois_lookup_errors_for_unknown_tld():
+class FakeHTTPError(domain_intel.urllib.error.HTTPError):
+    def __init__(self, code):
+        super().__init__("https://rdap.example/", code, "error", {}, None)
+
+
+RDAP_BOOTSTRAP = {"services": [[["dev", "app"], ["https://rdap.example/"]]]}
+
+RDAP_DOMAIN = {
+    "entities": [
+        {"roles": ["registrar"], "vcardArray": ["vcard", [["version", {}, "text", "4.0"],
+                                                          ["fn", {}, "text", "Example Registrar"]]]}
+    ],
+    "events": [
+        {"eventAction": "registration", "eventDate": "2020-01-01T00:00:00Z"},
+        {"eventAction": "expiration", "eventDate": "2099-01-01T00:00:00Z"},
+    ],
+    "nameservers": [{"ldhName": "NS1.EXAMPLE.NET"}],
+    "status": ["client transfer prohibited"],
+    "secureDNS": {"delegationSigned": False},
+}
+
+
+def fake_rdap(monkeypatch, domain_response):
+    def fake_urlopen(req, *args, **kwargs):
+        url = req.full_url if hasattr(req, "full_url") else req
+        if url == domain_intel.RDAP_BOOTSTRAP_URL:
+            return FakeResponse(RDAP_BOOTSTRAP)
+        if isinstance(domain_response, Exception):
+            raise domain_response
+        return FakeResponse(domain_response)
+
+    monkeypatch.setattr(domain_intel, "_rdap_cache", {})
+    monkeypatch.setattr(domain_intel.urllib.request, "urlopen", fake_urlopen)
+
+
+def test_whois_lookup_errors_for_unknown_tld(monkeypatch):
+    monkeypatch.setattr(domain_intel, "_rdap_base", lambda domain: None)
     result = domain_intel.whois_lookup("example.unknown")
-    assert result == {"error": "No WHOIS server for .unknown"}
+    assert result == {"error": "No RDAP or WHOIS server known for .unknown"}
+
+
+def test_whois_lookup_prefers_rdap(monkeypatch):
+    fake_rdap(monkeypatch, RDAP_DOMAIN)
+
+    result = domain_intel.whois_lookup("example.dev")
+
+    assert result["source"] == "rdap"
+    assert result["registered"] is True
+    assert result["registrar"] == "Example Registrar"
+    assert result["creation_date"] == "2020-01-01T00:00:00Z"
+    assert result["name_servers"] == ["ns1.example.net"]
+    assert result["dnssec"] == "unsigned"
+    assert result["is_expired"] is False
+
+
+def test_rdap_404_means_not_registered(monkeypatch):
+    fake_rdap(monkeypatch, FakeHTTPError(404))
+
+    result = domain_intel.rdap_lookup("free-name.dev")
+
+    assert result["registered"] is False
+
+
+def test_rdap_server_error_falls_back_to_whois(monkeypatch):
+    fake_rdap(monkeypatch, FakeHTTPError(503))
+
+    assert domain_intel.rdap_lookup("example.dev") is None
+
+
+def test_subdomains_returns_json_error_when_crtsh_fails(monkeypatch):
+    def fake_urlopen(*args, **kwargs):
+        raise FakeHTTPError(502)
+
+    monkeypatch.setattr(domain_intel.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(domain_intel.time, "sleep", lambda seconds: None)
+
+    result = domain_intel.subdomains("example.com")
+
+    assert result["domain"] == "example.com"
+    assert "crt.sh query failed" in result["error"]
+    assert "hint" in result
 
 
 def test_dns_records_returns_empty_lists_when_lookups_fail(monkeypatch):
