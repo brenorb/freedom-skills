@@ -216,15 +216,12 @@
     "install": "npx skills add brenorb/freedom-skills -s btcdeb",
     "what_for": "Write, compile, run and step through Bitcoin Script, check real signatures against transactions, and try Taproot constructions. For learning and debugging, not wallets.",
     "prompts": [
-      "Debug why this 2-of-3 multisig script fails verification.",
+      "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item.",
       "Does OP_3 OP_DUP OP_ADD OP_6 OP_EQUAL leave true on the stack?",
-      "Compile this Script to hex.",
-      "Step through this script and show the stack after each opcode.",
-      "Check this spend's signature against the previous transaction.",
-      "Build a Taproot address with two script leaves."
+      "Compile a hashlock for SHA-256 of 'hello' to hex; show the stack when the preimage is 'hello' and when it is 'wrong'."
     ],
     "demo": {
-      "prompt": "Debug why this 2-of-3 multisig script fails verification.",
+      "prompt": "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Use spending.hex and previous.hex to find the failing stack item.",
       "steps": [
         {
           "kind": "match",
@@ -424,14 +421,12 @@
     "install": "npx skills add brenorb/freedom-skills -s mdk-nextjs-checkout",
     "what_for": "Add a Lightning checkout to a Next.js App Router app with Money Dev Kit: the /api/mdk route, a checkout button, a checkout page and success handling.",
     "prompts": [
-      "Add a Lightning checkout button to my pricing page.",
-      "Set up Money Dev Kit checkout in my Next.js app.",
-      "Show a thank-you page only after the payment succeeds.",
-      "My /api/mdk route is broken. Fix the checkout setup.",
-      "Use my Money Dev Kit product for the Pro plan checkout."
+      "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page.",
+      "The Buy button gets a 404 from /api/mdk in my Next.js App Router app. Fix the route and checkout wiring.",
+      "Wire the Pro button on /pricing to my existing Money Dev Kit Pro product instead of a hard-coded amount."
     ],
     "demo": {
-      "prompt": "Add a Lightning checkout button to my pricing page.",
+      "prompt": "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app, with a payment-confirmed thank-you page.",
       "steps": [
         {
           "kind": "match",
@@ -476,14 +471,12 @@
     "install": "npx skills add brenorb/freedom-skills -s mdk-replit-checkout",
     "what_for": "Make a Replit app with a Vite + React client and an Express server accept Lightning payments through Money Dev Kit checkout.",
     "prompts": [
-      "Make my Replit app accept Lightning payments.",
-      "Add a Lightning checkout button to my Replit store page.",
-      "Mount the Money Dev Kit route in my Express server.",
-      "My Replit build drops @moneydevkit. Fix the bundler allowlist.",
-      "Show a success screen after a Lightning payment in my Replit app."
+      "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app.",
+      "Checkout works in Replit preview, but the production build drops @moneydevkit/replit. Fix script/build.ts.",
+      "My Replit thank-you page shows success even for an unpaid checkout. Verify payment before showing confirmation."
     ],
     "demo": {
-      "prompt": "Make my Replit app accept Lightning payments.",
+      "prompt": "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app.",
       "steps": [
         {
           "kind": "match",
@@ -633,14 +626,12 @@
     "install": "npx skills add brenorb/freedom-skills -s security-audit",
     "what_for": "Get a source-first security review of a codebase: real trust-boundary vulnerabilities with evidence, priority and the smallest fix, from a quick question to a full report.",
     "prompts": [
-      "Run a full security audit of this repo and write up the findings.",
-      "Is this login handler vulnerable to an auth bypass?",
-      "Do a quick-profile audit of just the src/api folder.",
-      "Review this webhook endpoint for cross-tenant data leaks.",
-      "Re-run the audit and carry over last run's findings."
+      "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data.",
+      "Review src/api/webhooks.ts: can a forged payment webhook mark an unpaid order as paid?",
+      "Check whether src/auth/reset.ts lets someone reuse a password-reset token after it has already been consumed."
     ],
     "demo": {
-      "prompt": "Run a full security audit of this repo and write up the findings.",
+      "prompt": "Audit this multi-tenant Express API for security issues, especially whether changing an invoice ID exposes another customer's data.",
       "steps": [
         {
           "kind": "match",
@@ -776,15 +767,12 @@
     "install": "npx skills add brenorb/freedom-skills -s hosted-nowhere",
     "what_for": "Create and update shareable Nowhere pages (messages, text drops, events, fundraisers, petitions, forums, SVG art) where the whole site lives in the link.",
     "prompts": [
-      "Make a Nowhere fundraiser page for the community garden.",
-      "Turn this announcement into a Nowhere message page.",
-      "Create an event invite for Saturday's meetup.",
-      "Start a petition and tell me how many people signed.",
-      "What kind of Nowhere page is this link?",
-      "Update the event link with the new start time."
+      "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address.",
+      "Create a Nowhere invite for Saturday's Bitcoin meetup at Cafe Central, 7–9pm, with the agenda: wallet setup and a Lightning demo.",
+      "Change the meetup start time from 7pm to 8pm in this Nowhere event link and give me the updated URL."
     ],
     "demo": {
-      "prompt": "Make a Nowhere fundraiser page for the community garden.",
+      "prompt": "Make a Nowhere fundraiser for the community garden: 500,000 sats for tools and seeds, using my Lightning address.",
       "steps": [
         {
           "kind": "match",
@@ -1421,15 +1409,12 @@
     "install": "npx skills add brenorb/freedom-skills -s nix",
     "what_for": "Use Nix for one-off tools, pinned development environments, package builds, and configuration changes that are built and reviewed before activation.",
     "prompts": [
-      "Run jq once without installing it into my profile.",
-      "Find Electrum in nixpkgs.",
-      "Create a flake with a development shell for my project.",
-      "Debug this Nix build error with a full trace.",
-      "Build my NixOS flake configuration and show me what to review before switching.",
-      "Build my Home Manager configuration before applying it."
+      "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions.",
+      "Run jq on response.json to extract .items[].id without installing jq into my profile.",
+      "My flake build says a file is missing even though it exists locally. Check whether Git is excluding it from the flake."
     ],
     "demo": {
-      "prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "prompt": "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions.",
       "steps": [
         {
           "kind": "match",
@@ -1437,28 +1422,28 @@
         },
         {
           "kind": "check",
-          "text": "Identifies the intended flake configuration and host before building."
+          "text": "Reads the app's package manager settings and any existing flake."
         },
         {
           "kind": "run",
-          "text": "Builds the selected configuration without activating it; replace myhost with the intended host.",
-          "cmd": "nixos-rebuild build --flake .#myhost"
+          "text": "Adds Node.js 22 and a compatible pnpm to devShells, then pins nixpkgs in flake.lock."
         },
         {
-          "kind": "check",
-          "text": "Checks the build result and reports errors or changes that need review."
+          "kind": "run",
+          "text": "Enters the development shell and checks both tool versions.",
+          "cmd": "nix develop -c sh -c 'node --version && pnpm --version'"
         },
         {
           "kind": "caveat",
-          "text": "Secrets stay outside the flake, and activation requires explicit approval."
+          "text": "Keeps secrets out of the flake and includes new flake files in Git before evaluation."
         },
         {
           "kind": "confirm",
-          "text": "Apply the reviewed configuration to the live system?",
-          "action": "Apply"
+          "text": "Review the flake, lock file and verified tool versions?",
+          "action": "Review"
         }
       ],
-      "result": "A built configuration and review notes, with activation awaiting explicit approval."
+      "result": "A pinned development shell that provides Node.js 22 and pnpm without changing the user's profile."
     },
     "caveats": [
       "Build configurations first; switching the live system or deleting old generations requires explicit approval.",
@@ -1532,14 +1517,12 @@
     "install": "npx skills add brenorb/freedom-skills -s simplicityhl-simplex",
     "what_for": "Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.",
     "prompts": [
-      "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
-      "Add a refund path after a 1000-block relative delay and test the sequence flags.",
-      "Debug this Simplex build and confirm my contract appears in the generated metadata.",
-      "Audit this SimplicityHL contract against its intended spending policy.",
-      "Write acceptance and rejection tests for this multisignature contract."
+      "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths.",
+      "Create a Liquid allowance so my daughter can withdraw up to 100,000 sats every 1,440 blocks, returning the rest to the same contract.",
+      "Build a Liquid payment Bob can claim by signing and revealing a SHA-256 preimage; let Alice refund it after block 5,000,000."
     ],
     "demo": {
-      "prompt": "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
+      "prompt": "Create a Liquid escrow where any two of buyer, seller and mediator can release funds, and the buyer alone can refund after 1,000 blocks. Test both paths.",
       "steps": [
         {
           "kind": "match",
@@ -1548,11 +1531,11 @@
         {
           "kind": "run",
           "text": "Initializes a Simplex project, installs the standard library, and copies the execution fixture.",
-          "cmd": "simplex init NAME"
+          "cmd": "simplex init purchase_escrow"
         },
         {
           "kind": "check",
-          "text": "Writes the signature predicate, separating deployment parameters from spend-time witnesses."
+          "text": "Writes the two-of-three release and delayed buyer-refund branches with committed participant keys."
         },
         {
           "kind": "run",
@@ -1561,7 +1544,7 @@
         },
         {
           "kind": "run",
-          "text": "Runs the acceptance and rejection tests in a transaction environment.",
+          "text": "Tests two-party releases, buyer refunds at 1,000 blocks, single-signer releases and early-refund rejection.",
           "cmd": "simplex test --no-simplex --show-output"
         },
         {
@@ -1574,7 +1557,7 @@
           "action": "Review"
         }
       ],
-      "result": "A contract, generated Rust bindings, and execution test results with the validation limits stated."
+      "result": "A purchase escrow with both spending paths tested, generated Rust bindings, and validation limits stated."
     },
     "caveats": [
       "Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.",
@@ -1640,15 +1623,12 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-ui",
     "what_for": "Lay out a napplet like software, not a website: compact density, a layout that stays good from a widget tile to a full-screen pane, and the host theme painted across the whole surface.",
     "prompts": [
-      "Make my napplet look right at any size.",
-      "Remove the title header and website layout from my napplet.",
-      "Make my napplet usable as a 200×160 widget.",
-      "My napplet is a narrow column on wide screens; use the space.",
-      "Apply the host theme to my napplet in dark and light.",
-      "Add a minimum-size notice to my chess board napplet."
+      "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes.",
+      "Remove the duplicate title header from my bookmarks napplet; the shell already shows its name.",
+      "My chess board becomes unusable below 280px wide. Add a minimum-size notice for smaller frames."
     ],
     "demo": {
-      "prompt": "Make my napplet look right at any size.",
+      "prompt": "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix both layouts in light and dark themes.",
       "steps": [
         {
           "kind": "match",
@@ -1854,14 +1834,12 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-port",
     "what_for": "Plan how to turn an existing Nostr web app, client or widget into napplets: inventory its relay, signing, storage, network and site-chrome code and map each part to a shipped NAP.",
     "prompts": [
-      "Port my Nostr client into a napplet.",
-      "Which parts of this app use window.nostr or localStorage?",
-      "Split my Nostr app into focused napplets.",
-      "Replace my relay pool with outbox calls.",
-      "Write a port handoff for napplet-design."
+      "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs.",
+      "Inventory direct fetch and WebSocket calls in src/ and list which ones block porting my bookmarks app to a napplet.",
+      "My Nostr widget signs with window.nostr and saves bookmarks in localStorage. Map those calls to NAPs and flag missing SDK support."
     ],
     "demo": {
-      "prompt": "Port my Nostr client into a napplet.",
+      "prompt": "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs.",
       "steps": [
         {
           "kind": "match",
@@ -1877,7 +1855,7 @@
         },
         {
           "kind": "run",
-          "text": "Splits the monolith into focused napplets: feed, composer, profile, DMs"
+          "text": "Maps the client into three focused napplets: feed, composer and profile"
         },
         {
           "kind": "caveat",

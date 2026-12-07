@@ -8,23 +8,21 @@ summary: Money Dev Kit Lightning checkout in Replit Vite, React, and Express app
 readme: Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.
 tool: '@moneydevkit/replit'
 upstream: https://docs.moneydevkit.com
-example_prompt: Make my Replit app accept Lightning payments.
+example_prompt: "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app."
 what_for: Make a Replit app with a Vite + React client and an Express server accept Lightning payments
   through Money Dev Kit checkout.
 needs: A Replit app with Vite + React and Express; a Money Dev Kit account
 prompts:
-- Make my Replit app accept Lightning payments.
-- Add a Lightning checkout button to my Replit store page.
-- Mount the Money Dev Kit route in my Express server.
-- My Replit build drops @moneydevkit. Fix the bundler allowlist.
-- Show a success screen after a Lightning payment in my Replit app.
+- "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app."
+- "Checkout works in Replit preview, but the production build drops @moneydevkit/replit. Fix script/build.ts."
+- "My Replit thank-you page shows success even for an unpaid checkout. Verify payment before showing confirmation."
 caveats:
 - Uses @moneydevkit/replit, not @moneydevkit/nextjs.
 - Both MDK_ACCESS_TOKEN and MDK_MNEMONIC are required and are never hard-coded.
 - Adds @moneydevkit/core and @moneydevkit/replit to the bundler allowlist if script/build.ts exists.
 - Not for static, design-only Replit projects.
 demo:
-  prompt: Make my Replit app accept Lightning payments.
+  prompt: "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit React + Express app."
   steps:
   - kind: match
     text: 'Recognized the skill: mdk-replit-checkout'

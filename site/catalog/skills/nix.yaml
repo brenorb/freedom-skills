@@ -8,37 +8,34 @@ summary: Run packages, search nixpkgs, work with flakes and dev shells, debug ex
 readme: Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval.
 tool: Nix CLI
 upstream: https://github.com/olafkfreund/nix-skills
-example_prompt: Build my NixOS flake configuration and show me what to review before switching.
+example_prompt: "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions."
 what_for: Use Nix for one-off tools, pinned development environments, package builds, and configuration changes that are built and reviewed before activation.
 needs: Nix with nix-command and flakes enabled; NixOS, nix-darwin, or Home Manager for the corresponding configuration workflows
 prompts:
-- Run jq once without installing it into my profile.
-- Find Electrum in nixpkgs.
-- Create a flake with a development shell for my project.
-- Debug this Nix build error with a full trace.
-- Build my NixOS flake configuration and show me what to review before switching.
-- Build my Home Manager configuration before applying it.
+- "Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions."
+- "Run jq on response.json to extract .items[].id without installing jq into my profile."
+- "My flake build says a file is missing even though it exists locally. Check whether Git is excluding it from the flake."
 caveats:
 - Build configurations first; switching the live system or deleting old generations requires explicit approval.
 - Keep secrets out of flakes and Git; use a dedicated secrets-management workflow.
 - Git-backed flakes omit untracked files; make required files tracked before building.
 - Pin flake inputs in flake.lock for reproducibility, and use impure evaluation only deliberately.
 demo:
-  prompt: Build my NixOS flake configuration and show me what to review before switching.
+  prompt: Create a flake dev shell with Node.js 22 and pnpm so everyone on this web app uses the same tool versions.
   steps:
   - kind: match
     text: 'Recognized the skill: nix'
   - kind: check
-    text: Identifies the intended flake configuration and host before building.
+    text: Reads the app's package manager settings and any existing flake.
   - kind: run
-    text: Builds the selected configuration without activating it; replace myhost with the intended host.
-    cmd: nixos-rebuild build --flake .#myhost
-  - kind: check
-    text: Checks the build result and reports errors or changes that need review.
+    text: Adds Node.js 22 and a compatible pnpm to devShells, then pins nixpkgs in flake.lock.
+  - kind: run
+    text: Enters the development shell and checks both tool versions.
+    cmd: nix develop -c sh -c 'node --version && pnpm --version'
   - kind: caveat
-    text: Secrets stay outside the flake, and activation requires explicit approval.
+    text: Keeps secrets out of the flake and includes new flake files in Git before evaluation.
   - kind: confirm
-    text: Apply the reviewed configuration to the live system?
-    action: Apply
-  result: A built configuration and review notes, with activation awaiting explicit approval.
+    text: Review the flake, lock file and verified tool versions?
+    action: Review
+  result: A pinned development shell that provides Node.js 22 and pnpm without changing the user's profile.
 music: null

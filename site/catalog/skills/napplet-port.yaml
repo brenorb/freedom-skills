@@ -8,23 +8,21 @@ summary: Map an existing Nostr app into napplet boundaries for migration.
 readme: Map an existing Nostr app into napplet boundaries for migration.
 tool: '@napplet/cli'
 upstream: https://github.com/napplet/web
-example_prompt: Port my Nostr client into a napplet.
+example_prompt: "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
 what_for: 'Plan how to turn an existing Nostr web app, client or widget into napplets: inventory its relay,
   signing, storage, network and site-chrome code and map each part to a shipped NAP.'
 needs: The source of an existing Nostr web app
 prompts:
-- Port my Nostr client into a napplet.
-- Which parts of this app use window.nostr or localStorage?
-- Split my Nostr app into focused napplets.
-- Replace my relay pool with outbox calls.
-- Write a port handoff for napplet-design.
+- "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
+- "Inventory direct fetch and WebSocket calls in src/ and list which ones block porting my bookmarks app to a napplet."
+- "My Nostr widget signs with window.nostr and saves bookmarks in localStorage. Map those calls to NAPs and flag missing SDK support."
 caveats:
 - Not done when it compiles; done when the napplet owns no authority that belongs to the shell.
 - Features that need a NAP the SDK doesn't export are listed as blocked or deferred.
 - The site header, nav, footer and page router are deleted; the runtime frames the applet.
 - relay stays only for a named relay-local escape hatch.
 demo:
-  prompt: Port my Nostr client into a napplet.
+  prompt: "Plan the port of my React Nostr client into feed, composer and profile napplets; map its relay pool, window.nostr and localStorage to shell APIs."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-port'
@@ -33,7 +31,7 @@ demo:
   - kind: check
     text: Maps relay pools to outbox, window.nostr signing to shell publishes, localStorage to storage
   - kind: run
-    text: 'Splits the monolith into focused napplets: feed, composer, profile, DMs'
+    text: 'Maps the client into three focused napplets: feed, composer and profile'
   - kind: caveat
     text: A leftover relay client, signer, direct network layer or site header means the boundary is still
       wrong.
