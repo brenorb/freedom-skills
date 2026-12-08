@@ -1172,6 +1172,54 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "An existing nsyte project, a NIP-46 signer app that stays online during runs, and a CI secret for the nbunksec credential",
     "music": null
   },
+  "pubky-infra": {
+    "slug": "pubky-infra",
+    "install": "npx skills add brenorb/freedom-skills -s pubky-infra",
+    "what_for": "Run the backend that holds Pubky users' data yourself instead of relying on a hosted one, and operate it day to day. The skill reads Pubky's maintained references, so its setup steps stay current.",
+    "prompts": [
+      "Set up my own Pubky homeserver with Docker and give me an invite code for a friend.",
+      "Make my homeserver reachable from the internet through a Cloudflare tunnel.",
+      "Run the full Pubky stack locally with pubky-docker.",
+      "Raise one user's storage quota on my homeserver to 2 GB.",
+      "Run my own pkdns resolver so my browser can open Pubky domains."
+    ],
+    "demo": {
+      "prompt": "Set up my own Pubky homeserver with Docker and give me an invite code for a friend.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: pubky-infra"
+        },
+        {
+          "kind": "run",
+          "text": "Reads the homeserver guide from Pubky's maintained references",
+          "cmd": "curl -fsSL https://raw.githubusercontent.com/pubky/agent-skills/main/skills/pubky-infra/references/homeserver.md"
+        },
+        {
+          "kind": "check",
+          "text": "Sets up PostgreSQL and config.toml, and changes the default admin password before going further"
+        },
+        {
+          "kind": "caveat",
+          "text": "The admin API stays on localhost; it is never exposed publicly."
+        },
+        {
+          "kind": "confirm",
+          "text": "Generate a signup token for your friend?",
+          "action": "Generate"
+        }
+      ],
+      "result": "A running homeserver you control, and a one-time signup token to share."
+    },
+    "caveats": [
+      "Never expose the admin, metrics or ICANN HTTP ports to the internet; only Pubky TLS is public.",
+      "The default admin password is admin; change it before the server is reachable.",
+      "Asks before disabling users, deleting data, changing quotas or resetting Nexus.",
+      "References are read live from upstream, so they need network access."
+    ],
+    "needs": "Docker or Rust, PostgreSQL; a domain or tunnel to reach it from outside; network access to read the references",
+    "music": null
+  },
   "domain-intel": {
     "slug": "domain-intel",
     "install": "npx skills add brenorb/freedom-skills -s domain-intel",

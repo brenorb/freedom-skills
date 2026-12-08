@@ -30,7 +30,7 @@ window.FREEDOM_SKILLS = {
       "id": "sharing",
       "name": "Sharing, publishing, and preservation",
       "blurb": "Publish without a host, share without a cloud, keep proof it existed.",
-      "count": 8
+      "count": 9
     },
     {
       "id": "research",
@@ -298,6 +298,17 @@ window.FREEDOM_SKILLS = {
       "tool": "nsyte",
       "upstream": "https://github.com/sandwichfarm/nsyte",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nsyte-ci"
+    },
+    {
+      "slug": "pubky-infra",
+      "name": "Pubky infrastructure",
+      "category": "sharing",
+      "summary": "Run and operate Pubky infrastructure, including a self-hosted homeserver and its admin API, the Nexus indexer, the pubky-docker stack, Homegate signup gating, pkdns, pkarr-relay and http-relay.",
+      "tagline": "Self-host your own Pubky homeserver, indexer, DNS and relays.",
+      "example_prompt": "Set up my own Pubky homeserver with Docker and give me an invite code for a friend.",
+      "tool": "pubky-homeserver, homeservercli, Docker",
+      "upstream": "https://github.com/pubky/agent-skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/pubky-infra"
     },
     {
       "slug": "domain-intel",

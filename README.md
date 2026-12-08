@@ -71,6 +71,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`blossom-cli`](skills/blossom-cli/) | Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers. |
 | [`nsyte`](skills/nsyte/) | Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers. |
 | [`nsyte-ci`](skills/nsyte-ci/) | Deploying nsites from GitHub Actions, GitLab CI, or other pipelines with revocable credentials and pinned nsyte releases. |
+| [`pubky-infra`](skills/pubky-infra/) | Self-host and operate a Pubky homeserver, Nexus indexer, signup gating, pkdns, and relays, with admin tasks through homeservercli. |
 
 ### Research and media
 
