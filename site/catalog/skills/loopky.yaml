@@ -20,25 +20,24 @@ prompts:
 - Reorder my deck so the easier cards come first.
 caveats:
 - Published decks and their tags are public; there are no private decks.
-- Sign-in is approved in the Loopky app or Pubky Ring, and a CLI session lasts about an hour.
-- Data is stored on a Pubky homeserver, which is a third party's unless you run your own.
-- Pictures are https URLs the phone fetches, so only freely licensed images are used.
+- Sign-in is approved in the Loopky app or Pubky Ring on your phone, and a CLI session lasts about an hour.
+- Decks are stored on your Pubky homeserver, run by a third party unless you host your own.
+- Pictures are https URLs the phone fetches, so only freely licensed ones are used.
 demo:
   prompt: Make me a 30-card deck on the bones of the hand and put it on my phone.
   steps:
   - kind: match
     text: 'Recognized the skill: loopky'
   - kind: run
-    text: Checks the CLI is installed
-    cmd: loopky --version
-  - kind: run
-    text: Signs in; you approve on your phone
-    cmd: loopky login --json --timeout 300
+    text: Reads Loopky's current workflow, published with each release
+    cmd: curl -fsSL https://raw.githubusercontent.com/jvsena42/loopky/plugin/plugins/loopky/skills/loopky/SKILL.md
+  - kind: check
+    text: Checks the CLI with loopky --version, then signs in; you approve on your phone
   - kind: check
     text: Writes one fact per card to a file and shows you the list
   - kind: run
     text: Dry-runs the deck and fixes the card advice it returns
-    cmd: loopky deck create --title "Bones of the Hand" --from-file cards.tsv --dry-run --json
+    cmd: loopky deck create --title "<Title>" --from-file cards.tsv --dry-run --json
   - kind: caveat
     text: Published decks are public.
   - kind: confirm
