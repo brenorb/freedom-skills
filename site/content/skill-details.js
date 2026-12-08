@@ -1197,7 +1197,7 @@ window.FREEDOM_SKILL_DETAILS = {
         },
         {
           "kind": "check",
-          "text": "Sets up PostgreSQL and config.toml, and changes the default admin password"
+          "text": "Sets up PostgreSQL and config.toml, and changes the default admin password before going further"
         },
         {
           "kind": "caveat",
@@ -1212,9 +1212,9 @@ window.FREEDOM_SKILL_DETAILS = {
       "result": "A running homeserver you control, and a one-time signup token to share."
     },
     "caveats": [
-      "Never expose the admin, metrics or dashboard ports to the public internet.",
+      "Never expose the admin, metrics or ICANN HTTP ports to the internet; only Pubky TLS is public.",
       "The default admin password is admin; change it before the server is reachable.",
-      "Disabling users, deleting data and Nexus database resets are hard to undo.",
+      "Asks before disabling users, deleting data, changing quotas or resetting Nexus.",
       "References are read live from upstream, so they need network access."
     ],
     "needs": "Docker or Rust, PostgreSQL; a domain or tunnel to reach it from outside; network access to read the references",

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs network access to read the reference files from github.com/pubky/agent-skills.
 metadata:
   author: "pubky"
-  version: "0.1.0"
+  version: "0.2.0"
   repository: "https://github.com/pubky/agent-skills"
   upstream_source: "https://github.com/pubky/agent-skills/tree/main/skills/pubky-infra"
 ---
@@ -25,6 +25,17 @@ DNS), so this is **one** skill with per-component reference files.
 - **Homegate** — signup gating (SMS/Lightning/IP) in front of homeserver registration.
 - **DNS/relays** — `pkdns` (resolver + DoH), `pkarr-relay` (so browsers/WASM can publish &
   resolve), `http-relay` (store-and-forward / auth flows), `mainline` (the DHT).
+
+## Operator safety (always apply)
+
+- **Never expose the admin (6288), metrics (6289) or ICANN HTTP (6286) socket to the internet**,
+  and never bind them to `0.0.0.0`. Only the Pubky TLS socket (6287) is meant to be public; put a
+  reverse proxy or tunnel in front of the rest.
+- **Change the default admin password (`admin`)** before the homeserver is reachable from
+  anywhere else, and keep it out of command lines and logs.
+- **Confirm with the user before anything hard to undo**: disabling users, deleting their data
+  through the admin API, changing quotas, or resetting Nexus with `nexusd db clear --yes` or
+  `db mock`. A wrong `--config-dir` makes those two wipe whatever databases run on localhost.
 
 ## Reading the references
 
