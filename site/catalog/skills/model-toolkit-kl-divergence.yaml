@@ -1,0 +1,32 @@
+category: developer
+order: 206
+name: Model KL divergence
+tagline: Measure fidelity changes with aligned full-vocabulary logits.
+summary: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
+readme: Measure model fidelity changes using aligned full-vocabulary logits and forward KL divergence.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence
+example_prompt: Measure the fidelity change between these original and quantized model captures.
+what_for: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
+needs: Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture
+prompts:
+- Measure the fidelity change between these original and quantized model captures.
+- Check whether these two capture manifests are aligned before comparison.
+caveats:
+- Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Measure the fidelity change between these original and quantized model captures.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-kl-divergence'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: uv run --with numpy python "$SKILL_DIR/scripts/kl-divergence/compare.py" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

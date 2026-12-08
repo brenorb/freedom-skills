@@ -1,0 +1,32 @@
+category: developer
+order: 210
+name: Model runtime checks
+tagline: Check model identity, completions and structured JSON on your endpoint.
+summary: Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.
+readme: Check model identity, real completions, structured JSON output and current runtime logs.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks
+example_prompt: Check whether my local model serves the expected model and valid structured JSON.
+what_for: Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.
+needs: Python 3.10+; a user-selected OpenAI-compatible endpoint or server log
+prompts:
+- Check whether my local model serves the expected model and valid structured JSON.
+- Inspect this server log for graph initialization and eager fallback.
+caveats:
+- A model listing is not weight identity. JSON support failure is a feature failure; a smoke pass does not establish task quality, long-context stability, tool use or live CUDA graph execution. Use logs from the current server process.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Check whether my local model serves the expected model and valid structured JSON.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-runtime-checks'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: python3 "$SKILL_DIR/scripts/runtime-checks/smoke.py" --base-url "$MODEL_BASE_URL" --model "$MODEL_ID" --output runs/runtime-smoke.json
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

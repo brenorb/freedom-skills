@@ -1,0 +1,6 @@
+{
+  "lm-evaluation-harness": {
+    "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+    "commit": "b954108c9baaaa934b4ad842033b31a97ee30816"
+  }
+}

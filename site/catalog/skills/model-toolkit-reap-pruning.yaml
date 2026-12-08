@@ -1,0 +1,32 @@
+category: developer
+order: 209
+name: REAP expert keep plans
+tagline: Build expert keep plans that preserve coverage across workload domains.
+summary: Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.
+readme: Build deterministic global, balanced or massmax expert keep plans from domain observations.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning
+example_prompt: Build a massmax expert keep plan from these domain observations.
+what_for: Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.
+needs: Python 3.10+ and NumPy; PyTorch only for observer-state export
+prompts:
+- Build a massmax expert keep plan from these domain observations.
+- Compare global and balanced keep plans from the same observations.
+caveats:
+- Use finite nonnegative raw summed mass, with positive coverage in every domain/layer. A keep plan does not alter weights. Applying arbitrary plans to packed formats needs architecture-specific surgery. Keep torch.load(weights_only=True) when exporting observer states.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Build a massmax expert keep plan from these domain observations.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-reap-pruning'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: uv run --with numpy python "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz --keep 192 --criterion massmax --output runs/keep192.json
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

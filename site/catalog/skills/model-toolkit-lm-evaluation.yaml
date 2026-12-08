@@ -1,0 +1,32 @@
+category: developer
+order: 207
+name: Language model evaluation
+tagline: Run named reasoning and knowledge benchmarks with explicit settings.
+summary: Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.
+readme: Run named reasoning, knowledge and instruction-following benchmarks with EleutherAI lm-eval.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation
+example_prompt: Evaluate this model on GSM8K with a small smoke run first.
+what_for: Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.
+needs: Python 3.10+ for the wrapper; pinned lm-evaluation-harness and dependencies for the chosen backend
+prompts:
+- Evaluate this model on GSM8K with a small smoke run first.
+- Check whether my chat-only endpoint supports the selected evaluation tasks.
+caveats:
+- Select tasks from the installed pinned harness. Record few-shot settings, seeds, templates and output budgets. A chat-only API may not support log-likelihood tasks. Put credentials in environment variables, never --model-args. A subset is a smoke run.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Evaluate this model on GSM8K with a small smoke run first.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-lm-evaluation'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: python3 "$SKILL_DIR/scripts/lm-evaluation/run.py" --tasks gsm8k --model hf --model-args "pretrained=$MODEL_ID" --output runs/lm-eval-smoke --limit 2 --dry-run
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

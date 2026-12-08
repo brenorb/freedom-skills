@@ -42,7 +42,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 28
     }
   ],
   "skills": [
@@ -485,6 +485,160 @@ window.FREEDOM_SKILLS = {
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"
+    },
+    {
+      "slug": "dgx-spark-fleet",
+      "name": "DGX Spark fleet",
+      "category": "developer",
+      "summary": "Operate DGX Spark model servers with topology-specific networking, NCCL tests and current recipe selection.",
+      "tagline": "Set up, serve and troubleshoot local models on one to four DGX Sparks.",
+      "example_prompt": "My two DGX Sparks can SSH to each other, but the model launch hangs. Diagnose it.",
+      "tool": "SSH, Docker and NCCL",
+      "upstream": "https://github.com/0xSero/dgx-spark-fleet",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/dgx-spark-fleet"
+    },
+    {
+      "slug": "model-toolkit-calibration",
+      "name": "Model calibration checks",
+      "category": "developer",
+      "summary": "Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.",
+      "tagline": "Check calibration corpus identity and missing expert coverage.",
+      "example_prompt": "Check this calibration corpus and identify experts with insufficient route coverage.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-calibration"
+    },
+    {
+      "slug": "model-toolkit-deep-swe",
+      "name": "DeepSWE evaluation",
+      "category": "developer",
+      "summary": "Evaluate coding agents on the pinned official DeepSWE task set through Pier, preserving trajectories and separate verifier evidence for long software engineering tasks.",
+      "tagline": "Evaluate long coding tasks with official DeepSWE tasks and Pier verifiers.",
+      "example_prompt": "Evaluate one DeepSWE task against my model and retain the verifier artifacts.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-deep-swe"
+    },
+    {
+      "slug": "model-toolkit-evidence",
+      "name": "Model evaluation evidence",
+      "category": "developer",
+      "summary": "Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.",
+      "tagline": "Seal and verify evaluation artifacts with SHA-256 manifests.",
+      "example_prompt": "Verify this evaluation evidence directory against its SHA-256 manifest.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-evidence"
+    },
+    {
+      "slug": "model-toolkit-exl3-quantization",
+      "name": "EXL3 model quantization",
+      "category": "developer",
+      "summary": "Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.",
+      "tagline": "Convert supported checkpoints to EXL3 with explicit precision policies.",
+      "example_prompt": "Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-exl3-quantization"
+    },
+    {
+      "slug": "model-toolkit-gpqa-diamond",
+      "name": "GPQA Diamond evaluation",
+      "category": "developer",
+      "summary": "Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.",
+      "tagline": "Evaluate science reasoning with shuffled choices and complete API evidence.",
+      "example_prompt": "Run a two-question GPQA smoke test against my local model.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-gpqa-diamond"
+    },
+    {
+      "slug": "model-toolkit-kl-divergence",
+      "name": "Model KL divergence",
+      "category": "developer",
+      "summary": "Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.",
+      "tagline": "Measure fidelity changes with aligned full-vocabulary logits.",
+      "example_prompt": "Measure the fidelity change between these original and quantized model captures.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-kl-divergence"
+    },
+    {
+      "slug": "model-toolkit-lm-evaluation",
+      "name": "Language model evaluation",
+      "category": "developer",
+      "summary": "Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.",
+      "tagline": "Run named reasoning and knowledge benchmarks with explicit settings.",
+      "example_prompt": "Evaluate this model on GSM8K with a small smoke run first.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-lm-evaluation"
+    },
+    {
+      "slug": "model-toolkit-reap-observation",
+      "name": "REAP expert observation",
+      "category": "developer",
+      "summary": "Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.",
+      "tagline": "Collect expert routing statistics before changing a MoE model.",
+      "example_prompt": "Collect a small observation-only REAP sample for this model and dataset.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-reap-observation"
+    },
+    {
+      "slug": "model-toolkit-reap-pruning",
+      "name": "REAP expert keep plans",
+      "category": "developer",
+      "summary": "Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.",
+      "tagline": "Build expert keep plans that preserve coverage across workload domains.",
+      "example_prompt": "Build a massmax expert keep plan from these domain observations.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-reap-pruning"
+    },
+    {
+      "slug": "model-toolkit-runtime-checks",
+      "name": "Model runtime checks",
+      "category": "developer",
+      "summary": "Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.",
+      "tagline": "Check model identity, completions and structured JSON on your endpoint.",
+      "example_prompt": "Check whether my local model serves the expected model and valid structured JSON.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-runtime-checks"
+    },
+    {
+      "slug": "model-toolkit-scicode",
+      "name": "SciCode evaluation",
+      "category": "developer",
+      "summary": "Evaluate scientific code generation through the official SciCode Inspect evaluator, preserving executable-test artifacts and separate subproblem and fully solved problem scores.",
+      "tagline": "Evaluate scientific code with the official SciCode executable tests.",
+      "example_prompt": "Run a one-problem SciCode validation smoke test against my model.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-scicode"
+    },
+    {
+      "slug": "model-toolkit-terminal-bench",
+      "name": "Terminal-Bench evaluation",
+      "category": "developer",
+      "summary": "Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.",
+      "tagline": "Evaluate coding models on Terminal-Bench with retained verifier evidence.",
+      "example_prompt": "Run a one-task Terminal-Bench smoke test against my local model.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-terminal-bench"
+    },
+    {
+      "slug": "model-toolkit-throughput",
+      "name": "Model throughput analysis",
+      "category": "developer",
+      "summary": "Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.",
+      "tagline": "Compare model speed using exact tokens and a shared concurrency window.",
+      "example_prompt": "Compare these baseline and candidate token traces at the same concurrency.",
+      "tool": "Python",
+      "upstream": "https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/model-toolkit-throughput"
     }
   ],
   "connectors": [

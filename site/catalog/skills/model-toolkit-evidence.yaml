@@ -1,0 +1,32 @@
+category: developer
+order: 203
+name: Model evaluation evidence
+tagline: Seal and verify evaluation artifacts with SHA-256 manifests.
+summary: Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.
+readme: Seal or verify evaluation artifact directories with deterministic SHA-256 manifests.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence
+example_prompt: Verify this evaluation evidence directory against its SHA-256 manifest.
+what_for: Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.
+needs: Python 3.10+; a completed artifact directory
+prompts:
+- Verify this evaluation evidence directory against its SHA-256 manifest.
+- Create a manifest for this completed evaluation directory.
+caveats:
+- Stop writers before sealing. Verification detects changes, not scientific validity or run completeness. Symlinks and newline-containing filenames are rejected. Sanitize a separate copy before publication and seal that copy independently; never edit an already sealed result silently.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Verify this evaluation evidence directory against its SHA-256 manifest.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-evidence'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: python3 "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job --verify
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

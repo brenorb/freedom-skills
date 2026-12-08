@@ -1,0 +1,33 @@
+category: developer
+order: 204
+name: EXL3 model quantization
+tagline: Convert supported checkpoints to EXL3 with explicit precision policies.
+summary: Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.
+readme: Convert supported checkpoints to EXL3, resume conversions and validate selective MoE campaigns.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization
+example_prompt: Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.
+what_for: Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.
+needs: Python 3.10+ for the wrapper; a supported CUDA host and the pinned ExLlamaV3 dependencies for conversion
+prompts:
+- Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.
+- Resume this interrupted EXL3 conversion using its original work directory.
+- Validate this selective MoE conversion campaign before starting GPU work.
+caveats:
+- Input, output and work paths must be separate and non-nested. Resume restores original settings. --hq does not guarantee BF16 preservation; audit actual tensors. Conversion is lossy, and a valid campaign configuration is not evidence of completed conversion or preserved quality.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-exl3-quantization'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: python3 "$SKILL_DIR/scripts/exl3-quantization/run.py" --input models/source --output models/exl3-4bpw --work runs/exl3-work --bits 4 --dry-run
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

@@ -2074,5 +2074,554 @@ window.FREEDOM_SKILL_DETAILS = {
     ],
     "needs": "A built napplet project with pnpm; napplet-conformance runs headless Chromium",
     "music": null
+  },
+  "dgx-spark-fleet": {
+    "slug": "dgx-spark-fleet",
+    "install": "npx skills add brenorb/freedom-skills -s dgx-spark-fleet",
+    "what_for": "Operate an existing Spark service or prepare a fleet for local model serving using the matching topology reference.",
+    "prompts": [
+      "My two DGX Sparks can SSH to each other, but the model launch hangs. Diagnose it.",
+      "Help me choose a model recipe for my single DGX Spark.",
+      "Plan a four-Spark deployment using my existing switch."
+    ],
+    "demo": {
+      "prompt": "Check the current model endpoint on my DGX Spark.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: dgx-spark-fleet"
+        },
+        {
+          "kind": "run",
+          "text": "Query the user-selected model endpoint.",
+          "cmd": "curl --fail --silent --show-error \"$MODEL_BASE_URL/models\""
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the served identity and current service logs, then validate a real completion."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use this verified endpoint for the selected client?",
+          "action": "Use"
+        }
+      ],
+      "result": "A topology-aware diagnosis or deployment plan with verified model identity and explicit limitations."
+    },
+    "caveats": [
+      "Recipes must support the exact model, TP degree and fabric; three-node splits are not universal.",
+      "Preserve management access and backups before network changes; do not reboot or stop unrelated services for diagnostics.",
+      "A public recipe does not guarantee public weights or a measured speed on your fleet."
+    ],
+    "needs": "One to four DGX Sparks running DGX OS, SSH access, and supported QSFP cabling for multi-node workloads",
+    "music": null
+  },
+  "model-toolkit-calibration": {
+    "slug": "model-toolkit-calibration",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-calibration",
+    "what_for": "Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.",
+    "prompts": [
+      "Check this calibration corpus and identify experts with insufficient route coverage.",
+      "Validate the row IDs and domain counts in this calibration JSONL."
+    ],
+    "demo": {
+      "prompt": "Check this calibration corpus and identify experts with insufficient route coverage.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-calibration"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/calibration/check.py\" --corpus data/calibration.jsonl --output runs/calibration.json"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Choose architecture dimensions and route floor from the target model. Corpus-only checks leave expert coverage unchecked. Structural validity and aggregate coverage do not establish semantic quality, balanced deployment domains or absence of benchmark contamination.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ and NumPy; JSONL corpus and optional route-count NPZ",
+    "music": null
+  },
+  "model-toolkit-deep-swe": {
+    "slug": "model-toolkit-deep-swe",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-deep-swe",
+    "what_for": "Evaluate coding agents on the pinned official DeepSWE task set through Pier, preserving trajectories and separate verifier evidence for long software engineering tasks.",
+    "prompts": [
+      "Evaluate one DeepSWE task against my model and retain the verifier artifacts.",
+      "Inspect this DeepSWE run and separate verifier failures from model failures."
+    ],
+    "demo": {
+      "prompt": "Evaluate one DeepSWE task against my model and retain the verifier artifacts.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-deep-swe"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/deep-swe/run.py\" --model \"openai/$MODEL_ID\" --jobs-dir runs/deepswe-smoke --limit 1 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Use Pier with the DeepSWE verifier environment, not a substitute scorer. Fix subset seeds and retain complete attempts, reward.json, ctrf.json and logs. Environment setup failure is not a failed software solution. Generated code belongs in the evaluation sandbox.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ for the wrapper; pinned DeepSWE and Pier dependencies with Docker or a supported sandbox",
+    "music": null
+  },
+  "model-toolkit-evidence": {
+    "slug": "model-toolkit-evidence",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-evidence",
+    "what_for": "Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.",
+    "prompts": [
+      "Verify this evaluation evidence directory against its SHA-256 manifest.",
+      "Create a manifest for this completed evaluation directory."
+    ],
+    "demo": {
+      "prompt": "Verify this evaluation evidence directory against its SHA-256 manifest.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-evidence"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/evidence/seal_evidence.py\" runs/finished-job --verify"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Stop writers before sealing. Verification detects changes, not scientific validity or run completeness. Symlinks and newline-containing filenames are rejected. Sanitize a separate copy before publication and seal that copy independently; never edit an already sealed result silently.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+; a completed artifact directory",
+    "music": null
+  },
+  "model-toolkit-exl3-quantization": {
+    "slug": "model-toolkit-exl3-quantization",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-exl3-quantization",
+    "what_for": "Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.",
+    "prompts": [
+      "Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.",
+      "Resume this interrupted EXL3 conversion using its original work directory.",
+      "Validate this selective MoE conversion campaign before starting GPU work."
+    ],
+    "demo": {
+      "prompt": "Prepare a 4-bit EXL3 conversion of this checkpoint into a separate output folder.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-exl3-quantization"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/exl3-quantization/run.py\" --input models/source --output models/exl3-4bpw --work runs/exl3-work --bits 4 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Input, output and work paths must be separate and non-nested. Resume restores original settings. --hq does not guarantee BF16 preservation; audit actual tensors. Conversion is lossy, and a valid campaign configuration is not evidence of completed conversion or preserved quality.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ for the wrapper; a supported CUDA host and the pinned ExLlamaV3 dependencies for conversion",
+    "music": null
+  },
+  "model-toolkit-gpqa-diamond": {
+    "slug": "model-toolkit-gpqa-diamond",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-gpqa-diamond",
+    "what_for": "Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.",
+    "prompts": [
+      "Run a two-question GPQA smoke test against my local model.",
+      "Inspect this GPQA run for missing requests and truncated responses."
+    ],
+    "demo": {
+      "prompt": "Run a two-question GPQA smoke test against my local model.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-gpqa-diamond"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/gpqa-diamond/run.py\" --csv data/gpqa_diamond.csv --base-url \"$MODEL_BASE_URL\" --model \"$MODEL_ID\" --limit 2 --output runs/gpqa-smoke"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Obtain the gated dataset under its terms. Full Diamond requires all 198 rows without --limit. Request errors withhold the score; truncations remain visible. The strict final Answer parser differs from some older protocols. Preserve returned reasoning privately and do not publish gated questions or answers.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+; authorized GPQA Diamond CSV and an OpenAI-compatible endpoint",
+    "music": null
+  },
+  "model-toolkit-kl-divergence": {
+    "slug": "model-toolkit-kl-divergence",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-kl-divergence",
+    "what_for": "Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.",
+    "prompts": [
+      "Measure the fidelity change between these original and quantized model captures.",
+      "Check whether these two capture manifests are aligned before comparison."
+    ],
+    "demo": {
+      "prompt": "Measure the fidelity change between these original and quantized model captures.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-kl-divergence"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/kl-divergence/compare.py\" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture",
+    "music": null
+  },
+  "model-toolkit-lm-evaluation": {
+    "slug": "model-toolkit-lm-evaluation",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-lm-evaluation",
+    "what_for": "Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.",
+    "prompts": [
+      "Evaluate this model on GSM8K with a small smoke run first.",
+      "Check whether my chat-only endpoint supports the selected evaluation tasks."
+    ],
+    "demo": {
+      "prompt": "Evaluate this model on GSM8K with a small smoke run first.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-lm-evaluation"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/lm-evaluation/run.py\" --tasks gsm8k --model hf --model-args \"pretrained=$MODEL_ID\" --output runs/lm-eval-smoke --limit 2 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Select tasks from the installed pinned harness. Record few-shot settings, seeds, templates and output budgets. A chat-only API may not support log-likelihood tasks. Put credentials in environment variables, never --model-args. A subset is a smoke run.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ for the wrapper; pinned lm-evaluation-harness and dependencies for the chosen backend",
+    "music": null
+  },
+  "model-toolkit-reap-observation": {
+    "slug": "model-toolkit-reap-observation",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-reap-observation",
+    "what_for": "Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.",
+    "prompts": [
+      "Collect a small observation-only REAP sample for this model and dataset.",
+      "Capture observations separately for my code and prose calibration domains."
+    ],
+    "demo": {
+      "prompt": "Collect a small observation-only REAP sample for this model and dataset.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-reap-observation"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/reap-observation/run.py\" --model \"$MODEL_ID\" --dataset \"$DATASET_ID\" --name pilot.pt --batches 2 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Observation-only is the default. --batches is per category. Use locally downloaded weights at a recorded revision and a unique observation name; cached artifacts do not prove completeness. --prune-ratio also changes weights and belongs only in a requested pruning run.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights",
+    "music": null
+  },
+  "model-toolkit-reap-pruning": {
+    "slug": "model-toolkit-reap-pruning",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-reap-pruning",
+    "what_for": "Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.",
+    "prompts": [
+      "Build a massmax expert keep plan from these domain observations.",
+      "Compare global and balanced keep plans from the same observations."
+    ],
+    "demo": {
+      "prompt": "Build a massmax expert keep plan from these domain observations.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-reap-pruning"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/reap-pruning/plan.py\" --observations runs/domains.npz --keep 192 --criterion massmax --output runs/keep192.json"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Use finite nonnegative raw summed mass, with positive coverage in every domain/layer. A keep plan does not alter weights. Applying arbitrary plans to packed formats needs architecture-specific surgery. Keep torch.load(weights_only=True) when exporting observer states.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ and NumPy; PyTorch only for observer-state export",
+    "music": null
+  },
+  "model-toolkit-runtime-checks": {
+    "slug": "model-toolkit-runtime-checks",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-runtime-checks",
+    "what_for": "Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.",
+    "prompts": [
+      "Check whether my local model serves the expected model and valid structured JSON.",
+      "Inspect this server log for graph initialization and eager fallback."
+    ],
+    "demo": {
+      "prompt": "Check whether my local model serves the expected model and valid structured JSON.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-runtime-checks"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/runtime-checks/smoke.py\" --base-url \"$MODEL_BASE_URL\" --model \"$MODEL_ID\" --output runs/runtime-smoke.json"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "A model listing is not weight identity. JSON support failure is a feature failure; a smoke pass does not establish task quality, long-context stability, tool use or live CUDA graph execution. Use logs from the current server process.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+; a user-selected OpenAI-compatible endpoint or server log",
+    "music": null
+  },
+  "model-toolkit-scicode": {
+    "slug": "model-toolkit-scicode",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-scicode",
+    "what_for": "Evaluate scientific code generation through the official SciCode Inspect evaluator, preserving executable-test artifacts and separate subproblem and fully solved problem scores.",
+    "prompts": [
+      "Run a one-problem SciCode validation smoke test against my model.",
+      "Explain the subproblem and fully solved problem scores from this SciCode run."
+    ],
+    "demo": {
+      "prompt": "Run a one-problem SciCode validation smoke test against my model.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-scicode"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/scicode/run.py\" --model \"openai/$MODEL_ID\" --test-data data/test_data.h5 --output runs/scicode-smoke --split validation --limit 1 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "The evaluator executes generated scientific code: use a disposable environment without personal credentials. Obtain the official HDF5 test data. Subproblem and fully solved problem rates have different denominators. Keep background, sampling and token budget matched across models.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ for the wrapper; pinned SciCode, Inspect and scientific dependencies in a disposable environment",
+    "music": null
+  },
+  "model-toolkit-terminal-bench": {
+    "slug": "model-toolkit-terminal-bench",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-terminal-bench",
+    "what_for": "Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.",
+    "prompts": [
+      "Run a one-task Terminal-Bench smoke test against my local model.",
+      "Validate the Harbor setup with one oracle task before scoring the model."
+    ],
+    "demo": {
+      "prompt": "Run a one-task Terminal-Bench smoke test against my local model.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-terminal-bench"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/terminal-bench/run.py\" --model \"openai/$MODEL_ID\" --jobs-dir runs/terminal-smoke --limit 1 --attempts 1 --dry-run"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "The default dataset is Terminal-Bench 2.1; pin the registry snapshot as well as the harness. Container localhost is not the host endpoint. Retain every attempt and separate infrastructure failures from model failures. Run generated commands in the task sandbox.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+ for the wrapper; Harbor dependencies, Docker or a supported sandbox, and a container-reachable endpoint",
+    "music": null
+  },
+  "model-toolkit-throughput": {
+    "slug": "model-toolkit-throughput",
+    "install": "npx skills add brenorb/freedom-skills -s model-toolkit-throughput",
+    "what_for": "Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.",
+    "prompts": [
+      "Compare these baseline and candidate token traces at the same concurrency.",
+      "Render a C1/C2/C4 throughput comparison from these measured results."
+    ],
+    "demo": {
+      "prompt": "Compare these baseline and candidate token traces at the same concurrency.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: model-toolkit-throughput"
+        },
+        {
+          "kind": "run",
+          "text": "Run the requested action with user-selected inputs and output paths.",
+          "cmd": "python3 \"$SKILL_DIR/scripts/throughput/analyze.py\" --trace trace.json --output runs/throughput.json"
+        },
+        {
+          "kind": "check",
+          "text": "Inspect the generated artifacts, completion status and documented limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Use the inspected result for the requested comparison or next step?",
+          "action": "Use"
+        }
+      ],
+      "result": "An explicit result with source identities, retained evidence and scope limitations."
+    },
+    "caveats": [
+      "Use committed target tokens, one clock domain and matched sampling, context, cache and thinking settings. SSE chunks and character counts are not token events. A speedup needs separate quality and stability evidence.",
+      "Report only the evidence and properties this tool checks; retain its documented limitations."
+    ],
+    "needs": "Python 3.10+; exact token IDs and timestamps from the serving runtime",
+    "music": null
   }
 };

@@ -1,0 +1,10 @@
+{
+  "deep-swe": {
+    "url": "https://github.com/datacurve-ai/deep-swe",
+    "commit": "0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea"
+  },
+  "pier": {
+    "url": "https://github.com/datacurve-ai/pier",
+    "commit": "0c802fc067a425345b24d1c69411aa98acf61a1d"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "harbor": {
+    "url": "https://github.com/laude-institute/harbor",
+    "commit": "191d1b989bbba1d77c2db23e17aec308d7c08046"
+  }
+}

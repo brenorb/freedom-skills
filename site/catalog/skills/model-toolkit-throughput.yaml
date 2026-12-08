@@ -1,0 +1,32 @@
+category: developer
+order: 213
+name: Model throughput analysis
+tagline: Compare model speed using exact tokens and a shared concurrency window.
+summary: Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.
+readme: Compare model throughput and time to first token from exact committed-token traces.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput
+example_prompt: Compare these baseline and candidate token traces at the same concurrency.
+what_for: Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.
+needs: Python 3.10+; exact token IDs and timestamps from the serving runtime
+prompts:
+- Compare these baseline and candidate token traces at the same concurrency.
+- Render a C1/C2/C4 throughput comparison from these measured results.
+caveats:
+- Use committed target tokens, one clock domain and matched sampling, context, cache and thinking settings. SSE chunks and character counts are not token events. A speedup needs separate quality and stability evidence.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Compare these baseline and candidate token traces at the same concurrency.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-throughput'
+  - kind: run
+    text: Run the requested action with user-selected inputs and output paths.
+    cmd: python3 "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null
