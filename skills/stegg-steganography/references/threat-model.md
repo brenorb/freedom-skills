@@ -20,9 +20,9 @@ Read this file before using steganography in high-risk contexts involving device
 
 1. Create the sensitive content locally.
 2. Encrypt it first with a separate tool and store the ciphertext as a file.
-3. Embed the ciphertext file in a fresh PNG carrier with `uvx stegg encode-cmd`.
-4. Verify decode locally before sending anything onward.
-5. Send only through a path that preserves the file byte-for-byte.
+3. Embed the ciphertext file in a fresh PNG carrier with `uvx --from stegg==3.0.0 stegg encode-cmd -s interleaved`.
+4. Decode to a separate file and compare its bytes with the embedded ciphertext before sending anything onward. Keep originals when verification fails.
+5. Use a path that preserves the image byte-for-byte, compare image digests at both ends, and verify recovery from the received copy.
 6. Keep plaintext and stego outputs compartmentalized.
 
 ## Transfer channels to avoid

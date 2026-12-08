@@ -1,0 +1,30 @@
+name: Test Stegg workflows
+
+on:
+  pull_request:
+    paths:
+      - "skills/stegg-steganography/**"
+      - "tests/stegg/**"
+      - ".github/workflows/test-stegg.yml"
+  workflow_dispatch:
+
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install published CLI and test dependencies
+        run: |
+          uv venv --python 3.13 .venv-stegg
+          uv pip install --python .venv-stegg/bin/python stegg==3.0.0 pytest
+      - name: Install optional pinned source CLI separately
+        run: |
+          uv venv --python 3.13 .venv-stegg-source
+          uv pip install --python .venv-stegg-source/bin/python \
+            'git+https://github.com/elder-plinius/ST3GG.git@35f8b2b8529a74091c97ce622ee0cbf1ae3bd260'
+      - name: Verify supported strategies and optional workflows
+        env:
+          STEGG_SOURCE_CLI: ${{ github.workspace }}/.venv-stegg-source/bin/stegg-cli
+        run: .venv-stegg/bin/python -m pytest -q tests/stegg
