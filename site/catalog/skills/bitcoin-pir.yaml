@@ -1,0 +1,44 @@
+# Website and README card for skills/bitcoin-pir/. Kept out of the skill folder so it isn't installed into agents.
+# scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+category: money
+order: 60
+name: Bitcoin PIR
+tagline: Look up Bitcoin address UTXOs privately and report the dataset height.
+summary: Query published Bitcoin UTXOs with the native two-server DPF wrapper or the public browser app, with explicit provider dependencies and verification limits.
+readme: Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
+tool: Bitcoin PIR native client or browser app
+upstream: https://github.com/Bitcoin-PIR/Bitcoin-PIR
+example_prompt: "Look up this Bitcoin address privately and show its unspent outputs."
+what_for: Inspect address UTXOs without disclosing the selected record to each PIR server under the chosen backend's assumptions.
+needs: Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers
+prompts:
+- "Look up this Bitcoin address privately and show its unspent outputs."
+- "Query the addresses in addresses.txt with the native client and save the results as JSON."
+- "How old is this result, and did its Merkle proof verify?"
+- "The Bitcoin PIR query keeps timing out. Check which providers are reachable."
+- "What privacy tradeoffs do DPF and OnionPIR have?"
+- "Use the browser app to look up this address with OnionPIR."
+caveats:
+- The native DPF wrapper needs both configured servers and assumes non-collusion; verify operator independence when required.
+- Results describe the published dataset height, which may lag Bitcoin; not-found is not proof of no current funds.
+- Native Merkle verification checks consistency with server-provided roots, not independently authenticated Bitcoin state.
+- Addresses remain visible to the agent; backend changes and any paid access must be explicit.
+demo:
+  prompt: Look up this public example address and report the dataset height and verification status.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: bitcoin-pir'
+  - kind: check
+    text: Chooses the native DPF wrapper, which depends on the public Hetzner and MacBook servers.
+  - kind: run
+    text: Runs from the installed skill directory and captures structured results.
+    cmd: python3 scripts/query_addresses.py 1D4HSHPJxoPLqiBNFNarz34dcWPLvpiaeb
+  - kind: check
+    text: Reports the returned dataset height, each UTXO and its Merkle-verification flag.
+  - kind: caveat
+    text: A Merkle-verified result is relative to the returned database root and height.
+  - kind: confirm
+    text: Query the selected public providers with this address?
+    action: Query
+  result: Address UTXOs with the observed dataset height and verification scope, or an explicit provider/build error.
+music: null

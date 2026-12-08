@@ -1,6 +1,10 @@
 ---
 name: nostr-cli
-description: "Use this skill when Codex needs to work with the local `nostr` command from xdamman/nostr-cli for non-interactive Nostr social and bot workflows: account setup, relay management, profile lookup, note posting, replies, DMs, follow graph changes, long-form NIP-23 publishing, or JSON/JSONL streaming for automations."
+description: "Use this skill when Codex needs to work with the local `nostr` command from xdamman/nostr-cli for non-interactive Nostr social and bot workflows: account setup, relay management, profile lookup, note posting, replies, DMs, follow graph changes, long-form NIP-23 publishing, posts with images or video (uploaded through the blossom-cli skill), or JSON/JSONL streaming for automations."
+metadata:
+  version: "0.2.0"
+  upstream_source: "https://github.com/xdamman/nostr-cli"
+  upstream_cli: "1.8.7"
 ---
 
 # nostr-cli
@@ -44,6 +48,28 @@ nostr follow alice --account bot-account --json
 
 6. If the user needs raw command patterns beyond the defaults here, read `references/commands.md`.
 
+## Images and video
+
+`nostr` cannot upload media. When a post, reply, or article needs an image or video from a local file, upload it with the `blossom-cli` skill first, then reference the returned blob. Do not paste media into relays, base64-encode it into content, or upload it to a non-Blossom host.
+
+1. Upload with the `blossom-cli` skill's Upload workflow (it keeps `--no-publish` and verifies the local SHA-256 against the descriptor). Blossom blobs are public to anyone with the URL, so confirm the file and server first, the same way as a post.
+2. From the returned descriptor, keep `url`, `sha256`, `size`, and `type` as `MEDIA_URL`, `MEDIA_SHA256`, `MEDIA_SIZE`, and `MEDIA_TYPE`.
+3. Put the URL in the note text so every client shows it, and add a NIP-92 `imeta` tag so clients know the media type and hash:
+
+```bash
+nostr post "Sunset at the beach $MEDIA_URL" \
+  --tag imeta="url $MEDIA_URL;m $MEDIA_TYPE;x $MEDIA_SHA256;size $MEDIA_SIZE" \
+  --account bot-account --dry-run --json
+```
+
+4. Check the dry-run event: the content contains `MEDIA_URL`, and the `imeta` tag's `url` and `x` match the descriptor. Then confirm and send without `--dry-run`.
+
+- For replies, pass the same `--tag imeta=...` to `nostr reply`.
+- For several files, upload each one, put each URL in the text, and add one `--tag imeta=...` per URL.
+- For a long-form header image, upload it the same way and pass `--image "$MEDIA_URL"` to `nostr post -f ...`.
+- Video works the same way (`MEDIA_TYPE` is for example `video/mp4`). Large videos can hit `413` limits; follow the blossom-cli skill's failure rules instead of retrying.
+- When the user gives an existing `http(s)` media URL, skip the upload and use that URL; add `imeta` only with fields you actually know.
+
 ## Defaults
 
 - Prefer `nostr-cli` when the task is non-interactive Nostr usage: posts, replies, DMs, follows, profiles, account inspection, relay management, or bot-style streaming.
@@ -53,6 +79,7 @@ nostr follow alice --account bot-account --json
 - Prefer an explicit `--account` for automation and agent-initiated writes so they do not depend on the active account.
 - Prefer `nostr reply` over hand-assembling reply tags with `nostr event new` when replying to an existing note.
 - Prefer `nostr post -f ...` or `nostr post --title ... --slug ...` for long-form content instead of building kind `30023` manually.
+- Prefer the `blossom-cli` skill for every image or video upload, then attach the returned URL with an `imeta` tag.
 
 ## Safety rules
 

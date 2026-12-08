@@ -1,0 +1,52 @@
+# Website and README card; kept outside the installable skill folder.
+# Scenarios adapted from the docs and their linked contract examples:
+# https://docs.simplicity-lang.org/ (allowance)
+# https://docs.simplicity-lang.org/use-cases/
+# https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/escrow_with_delay.simf
+# https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf
+# https://docs.simplicity-lang.org/documentation/timelocks/
+category: developer
+order: 20
+name: SimplicityHL with Simplex
+tagline: Write and test Liquid spending conditions with SimplicityHL and Simplex.
+summary: Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.
+readme: Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture.
+tool: Simplex CLI and Rust/Cargo
+upstream: https://github.com/BlockstreamResearch/smplx
+example_prompt: "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
+what_for: Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.
+needs: Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline
+prompts:
+- "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
+- "Add a 100,000-sat withdrawal limit every 1,440 blocks to this allowance contract."
+- "Audit this escrow: can the mediator spend alone, or can the buyer refund before 1,000 blocks?"
+- "Write acceptance and rejection tests for this 2-of-3 contract, including invalid and extra signatures."
+- "This Simplex project builds, but my escrow is missing from the generated bindings. Find out why."
+- "Fuzz this allowance contract for spends that withdraw more than allowed or change the asset."
+caveats:
+- Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.
+- Offline execution tests do not establish blockchain inclusion or consensus validation on a node.
+- Deployment keys must be committed parameters or constants, not unbound witnesses.
+demo:
+  prompt: "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
+  steps:
+  - kind: match
+    text: 'Recognized the skill: simplicityhl-simplex'
+  - kind: run
+    text: Initializes a Simplex project, installs the standard library, and copies the execution fixture.
+    cmd: simplex init purchase_escrow
+  - kind: check
+    text: Writes the two-of-three release and delayed buyer-refund branches with committed participant keys.
+  - kind: run
+    text: Builds the contract and its modules, fixing any compiler diagnostics.
+    cmd: simplex build
+  - kind: run
+    text: Tests two-party releases, buyer refunds at 1,000 blocks, single-signer releases and early-refund rejection.
+    cmd: simplex test --no-simplex --show-output
+  - kind: caveat
+    text: Passing offline tests does not establish node consensus validation or blockchain inclusion.
+  - kind: confirm
+    text: Review the contract, generated bindings, test results, and validation limits.
+    action: Review
+  result: A purchase escrow with both spending paths tested, generated Rust bindings, and validation limits stated.
+music: null

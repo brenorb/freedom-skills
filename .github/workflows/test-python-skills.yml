@@ -1,0 +1,40 @@
+name: Python skill unit tests
+
+# Offline unit tests for skills whose helpers are plain Python scripts.
+# Network calls are mocked, so these run fast on every relevant change.
+on:
+  pull_request:
+    paths:
+      - "skills/domain-intel/**"
+      - "skills/timelock-sh/**"
+      - "skills/wayback-archive/**"
+      - "tests/domain_intel/**"
+      - "tests/timelock_sh/**"
+      - "tests/wayback_archive/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/test-python-skills.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/domain-intel/**"
+      - "skills/timelock-sh/**"
+      - "skills/wayback-archive/**"
+      - "tests/domain_intel/**"
+      - "tests/timelock_sh/**"
+      - "tests/wayback_archive/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/test-python-skills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run domain-intel, timelock-sh and wayback-archive tests
+        run: uv run --with pytest python -m pytest tests/domain_intel tests/timelock_sh tests/wayback_archive -q
