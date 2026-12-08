@@ -10,7 +10,7 @@ What it checks
 - Every skills/<slug>/SKILL.md is listed in that catalog and in README.md.
 - Every skill in the catalog has demo/prompt data in site/content/skill-details.json.
 - Every connectors/<slug>/PROMPT.md is in the catalog and the README, and nothing else is.
-- Every link to this repository on GitHub (github.com/brenorb/freedom-skills/tree|blob/main/...)
+- Every link to this repository on GitHub (including raw.githubusercontent.com)
   in README.md, the site's data and its live pages points at a path that exists in this checkout.
   (Live pages are those in site/ that scripts/build_site_data.py regenerates.)
 - Every relative link in README.md points at a path that exists.
@@ -29,10 +29,11 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin
 
 REPO_URL = re.compile(
-    r"https://github\.com/brenorb/freedom-skills/(?:tree|blob)/main/([^\s\"'<>)\]`#?]*)"
+    r"https://(?:github\.com/brenorb/freedom-skills/(?:tree|blob)/main/"
+    r"|raw\.githubusercontent\.com/brenorb/freedom-skills/main/)([^\s\"'<>)\]`#?]*)"
 )
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 COUNT_CLAIM = re.compile(r"(?i)\b(?:all|the) (\d+) (?:open )?skills\b")
@@ -147,6 +148,8 @@ def web_files(root: Path) -> list[Path]:
     site = root / "site"
     if not site.is_dir():
         return files
+    if (site / "llms.txt").is_file():
+        files.append(site / "llms.txt")
     content = site / "content"
     if content.is_dir():
         files += [p for p in sorted(content.iterdir()) if p.suffix in WEB_SUFFIXES]
@@ -160,6 +163,10 @@ def check_repo_urls(root: Path) -> list[Problem]:
     problems: list[Problem] = []
     for f in web_files(root):
         text = f.read_text(errors="replace")
+        if f.name == "llms.txt":
+            base = re.search(r"^Base URL:\s*(\S+)", text, re.M)
+            if base:
+                text = MD_LINK.sub(lambda m: f"]({urljoin(base.group(1).rstrip('/') + '/', m.group(1))})", text)
         rel = f.relative_to(root)
         for m in REPO_URL.finditer(text):
             target = unquote(m.group(1)).rstrip(".,;:")
