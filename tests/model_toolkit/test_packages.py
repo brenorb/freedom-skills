@@ -31,7 +31,7 @@ def test_installed_bundle_has_local_resources_and_valid_metadata(package, tmp_pa
     assert header["license"] == "MIT"
     assert isinstance(header["metadata"]["version"], str)
     assert all(isinstance(k, str) and isinstance(v, str) and v for k, v in header["metadata"].items())
-    assert re.fullmatch(r"[0-9a-f]{40}", header["metadata"]["upstream-commit"])
+    assert re.fullmatch(r"https://github\.com/[^/]+/[^/]+", header["metadata"]["repository"])
     for doc in installed.rglob("*.md"):
         for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
             if re.match(r"\w+://|#", target):

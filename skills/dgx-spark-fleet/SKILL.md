@@ -3,16 +3,13 @@ name: dgx-spark-fleet
 description: Set up, serve models on, monitor and troubleshoot one to four NVIDIA DGX Sparks, including QSFP links, NCCL tests and model recipes matched to the fleet topology.
 license: MIT
 metadata:
-  compatibility: "NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools."
-  version: "0.1.0"
-  author: "0xSero"
+  version: "0.1.1"
   repository: "https://github.com/0xSero/dgx-spark-fleet"
-  upstream-commit: "cae95bd0df457da512e8f8e26c38f967fca3e236"
-  upstream-path: "skills/dgx-spark-fleet"
-  tags: "dgx-spark, gb10, local-ai, nccl"
 ---
 
 # DGX Spark fleet
+
+NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools.
 
 Start with the requested action: for a running endpoint, query its model list; for
 a serving failure, inspect the current container log. Set `MODEL_BASE_URL` and

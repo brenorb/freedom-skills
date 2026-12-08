@@ -3,12 +3,8 @@ name: model-toolkit-runtime-checks
 description: Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; a user-selected OpenAI-compatible endpoint or server log."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "runtime-checks"
 ---
 
 # Model runtime checks
@@ -37,4 +33,4 @@ A model listing is not weight identity. JSON support failure is a feature failur
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks). Bundled code and adapted text retain the [MIT notice](LICENSE).

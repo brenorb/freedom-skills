@@ -11585,16 +11585,13 @@ name: dgx-spark-fleet
 description: Set up, serve models on, monitor and troubleshoot one to four NVIDIA DGX Sparks, including QSFP links, NCCL tests and model recipes matched to the fleet topology.
 license: MIT
 metadata:
-  compatibility: "NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools."
-  version: "0.1.0"
-  author: "0xSero"
+  version: "0.1.1"
   repository: "https://github.com/0xSero/dgx-spark-fleet"
-  upstream-commit: "cae95bd0df457da512e8f8e26c38f967fca3e236"
-  upstream-path: "skills/dgx-spark-fleet"
-  tags: "dgx-spark, gb10, local-ai, nccl"
 ---
 
 # DGX Spark fleet
+
+NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools.
 
 Start with the requested action: for a running endpoint, query its model list; for
 a serving failure, inspect the current container log. Set `MODEL_BASE_URL` and
@@ -11831,12 +11828,8 @@ name: model-toolkit-calibration
 description: Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ and NumPy; JSONL corpus and optional route-count NPZ."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "calibration"
 ---
 
 # Model calibration checks
@@ -11863,7 +11856,7 @@ Python 3.10+ and NumPy; JSONL corpus and optional route-count NPZ.
 
 Choose architecture dimensions and route floor from the target model. Corpus-only checks leave expert coverage unchecked. Structural validity and aggregate coverage do not establish semantic quality, balanced deployment domains or absence of benchmark contamination.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -11899,12 +11892,8 @@ name: model-toolkit-deep-swe
 description: Evaluate coding agents on the pinned official DeepSWE task set through Pier, preserving trajectories and separate verifier evidence for long software engineering tasks.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; pinned DeepSWE and Pier dependencies with Docker or a supported sandbox."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "deep-swe"
 ---
 
 # DeepSWE evaluation
@@ -11949,7 +11938,7 @@ python3 "$SKILL_DIR/scripts/fetch_upstream.py" pier
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -11988,12 +11977,8 @@ name: model-toolkit-evidence
 description: Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; a completed artifact directory."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "evidence"
 ---
 
 # Model evaluation evidence
@@ -12022,7 +12007,7 @@ Python 3.10+; a completed artifact directory.
 
 Stop writers before sealing. Verification detects changes, not scientific validity or run completeness. Symlinks and newline-containing filenames are rejected. Sanitize a separate copy before publication and seal that copy independently; never edit an already sealed result silently.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12056,12 +12041,8 @@ name: model-toolkit-exl3-quantization
 description: Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; a supported CUDA host and the pinned ExLlamaV3 dependencies for conversion."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "exl3-quantization"
 ---
 
 # EXL3 model quantization
@@ -12103,7 +12084,7 @@ installed skill package.
 python3 "$SKILL_DIR/scripts/fetch_upstream.py" exllamav3
 ```
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12278,12 +12259,8 @@ name: model-toolkit-gpqa-diamond
 description: Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; authorized GPQA Diamond CSV and an OpenAI-compatible endpoint."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "gpqa-diamond"
 ---
 
 # GPQA Diamond evaluation
@@ -12312,7 +12289,7 @@ Obtain the gated dataset under its terms. Full Diamond requires all 198 rows wit
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12364,12 +12341,8 @@ name: model-toolkit-kl-divergence
 description: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "kl-divergence"
 ---
 
 # Model KL divergence
@@ -12396,7 +12369,7 @@ Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and saf
 
 Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12472,12 +12445,8 @@ name: model-toolkit-lm-evaluation
 description: Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; pinned lm-evaluation-harness and dependencies for the chosen backend."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "lm-evaluation"
 ---
 
 # Language model evaluation
@@ -12521,7 +12490,7 @@ python3 "$SKILL_DIR/scripts/fetch_upstream.py" lm-evaluation-harness
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12562,12 +12531,8 @@ name: model-toolkit-reap-observation
 description: Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.
 license: MIT
 metadata:
-  compatibility: "Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "reap-observation"
 ---
 
 # REAP expert observation
@@ -12609,7 +12574,7 @@ installed skill package.
 python3 "$SKILL_DIR/scripts/fetch_upstream.py" reap
 ```
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12680,12 +12645,8 @@ name: model-toolkit-reap-pruning
 description: Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ and NumPy; PyTorch only for observer-state export."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "reap-pruning"
 ---
 
 # REAP expert keep plans
@@ -12712,7 +12673,7 @@ Python 3.10+ and NumPy; PyTorch only for observer-state export.
 
 Use finite nonnegative raw summed mass, with positive coverage in every domain/layer. A keep plan does not alter weights. Applying arbitrary plans to packed formats needs architecture-specific surgery. Keep torch.load(weights_only=True) when exporting observer states.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12773,12 +12734,8 @@ name: model-toolkit-runtime-checks
 description: Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; a user-selected OpenAI-compatible endpoint or server log."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "runtime-checks"
 ---
 
 # Model runtime checks
@@ -12807,7 +12764,7 @@ A model listing is not weight identity. JSON support failure is a feature failur
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12849,12 +12806,8 @@ name: model-toolkit-scicode
 description: Evaluate scientific code generation through the official SciCode Inspect evaluator, preserving executable-test artifacts and separate subproblem and fully solved problem scores.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; pinned SciCode, Inspect and scientific dependencies in a disposable environment."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "scicode"
 ---
 
 # SciCode evaluation
@@ -12898,7 +12851,7 @@ python3 "$SKILL_DIR/scripts/fetch_upstream.py" scicode
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -12945,12 +12898,8 @@ name: model-toolkit-terminal-bench
 description: Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; Harbor dependencies, Docker or a supported sandbox, and a container-reachable endpoint."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "terminal-bench"
 ---
 
 # Terminal-Bench evaluation
@@ -12994,7 +12943,7 @@ python3 "$SKILL_DIR/scripts/fetch_upstream.py" harbor
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 
@@ -13058,12 +13007,8 @@ name: model-toolkit-throughput
 description: Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; exact token IDs and timestamps from the serving runtime."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "throughput"
 ---
 
 # Model throughput analysis
@@ -13090,7 +13035,7 @@ Python 3.10+; exact token IDs and timestamps from the serving runtime.
 
 Use committed target tokens, one clock domain and matched sampling, context, cache and thinking settings. SSE chunks and character counts are not token events. A speedup needs separate quality and stability evidence.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput). Bundled code and adapted text retain the [MIT notice](LICENSE).
 
 ---
 

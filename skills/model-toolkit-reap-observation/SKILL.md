@@ -3,12 +3,8 @@ name: model-toolkit-reap-observation
 description: Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.
 license: MIT
 metadata:
-  compatibility: "Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "reap-observation"
 ---
 
 # REAP expert observation
@@ -50,4 +46,4 @@ installed skill package.
 python3 "$SKILL_DIR/scripts/fetch_upstream.py" reap
 ```
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation). Bundled code and adapted text retain the [MIT notice](LICENSE).

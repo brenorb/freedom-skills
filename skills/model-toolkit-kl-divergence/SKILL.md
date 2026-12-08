@@ -3,12 +3,8 @@ name: model-toolkit-kl-divergence
 description: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "kl-divergence"
 ---
 
 # Model KL divergence
@@ -35,4 +31,4 @@ Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and saf
 
 Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence). Bundled code and adapted text retain the [MIT notice](LICENSE).

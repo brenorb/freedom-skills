@@ -3,12 +3,8 @@ name: model-toolkit-evidence
 description: Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+; a completed artifact directory."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "evidence"
 ---
 
 # Model evaluation evidence
@@ -37,4 +33,4 @@ Python 3.10+; a completed artifact directory.
 
 Stop writers before sealing. Verification detects changes, not scientific validity or run completeness. Symlinks and newline-containing filenames are rejected. Sanitize a separate copy before publication and seal that copy independently; never edit an already sealed result silently.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence). Bundled code and adapted text retain the [MIT notice](LICENSE).

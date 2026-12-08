@@ -3,12 +3,8 @@ name: model-toolkit-scicode
 description: Evaluate scientific code generation through the official SciCode Inspect evaluator, preserving executable-test artifacts and separate subproblem and fully solved problem scores.
 license: MIT
 metadata:
-  compatibility: "Python 3.10+ for the wrapper; pinned SciCode, Inspect and scientific dependencies in a disposable environment."
-  version: "0.1.1"
-  author: "0xSero"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/model-toolkit"
-  upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
-  upstream-path: "scicode"
 ---
 
 # SciCode evaluation
@@ -52,4 +48,4 @@ python3 "$SKILL_DIR/scripts/fetch_upstream.py" scicode
 
 Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
 
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode) at the recorded commit. Bundled code and adapted text retain the [MIT notice](LICENSE).
+Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode). Bundled code and adapted text retain the [MIT notice](LICENSE).
