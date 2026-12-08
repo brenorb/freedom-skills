@@ -13,10 +13,10 @@ Ties resolve by original expert index. The script preserves the actual layer IDs
 Install PyTorch for exporting trusted upstream states. The planner itself only needs NumPy.
 
 ```bash
-python3 "$SKILL_DIR/scripts/reap-pruning/export.py" \
+python "$SKILL_DIR/scripts/reap-pruning/export.py" \
   --domain code=data/code-observer.pt --domain prose=data/prose-observer.pt \
   --metric weighted_expert_frequency_sum --output runs/domains.npz
-python3 "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz \
+python "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz \
   --keep 192 --criterion massmax --output runs/keep192.json
 ```
 
@@ -32,10 +32,17 @@ All domains/layers must have positive total observations. The output includes th
 
 ## Apply the plan
 
+For the cross-tool command below, set `REAP_OBSERVATION_SKILL_DIR` to the installed `model-toolkit-reap-observation` skill directory.
+
 A keep plan **does not change weights**. For upstream REAP's own criterion and supported architectures, observation and pruning can be run together:
 
-Use the separately installed model-toolkit-reap-observation skill for that operation, or follow the linked upstream observation documentation.
+```bash
+python "$REAP_OBSERVATION_SKILL_DIR/scripts/reap-observation/run.py" --model Qwen/Qwen3-30B-A3B \
+  --name release-seed42.pt --batches 1024 --prune-ratio 0.25
+```
 
 `--prune-ratio` uses the upstream REAP algorithm, **not** this folder's massmax plan. Applying arbitrary keep lists to packed EXL3/FP4 requires architecture-specific surgery: drop expert tensors, renumber remaining experts, slice matching router rows/biases, update config and tensor manifests, and handle shared experts/MTP explicitly. Existing GLM-5.3 plans and models are linked in the fidelity study; that surgery is not claimed as a generic operation here.
 
 Validate against both original BF16 and pruned BF16 before concluding that a criterion or bit rate preserves quality. Frequency counts alone are not evidence that a rarely routed expert is dispensable.
+
+**Test status:** deterministic selection, domain normalization, malformed dimensions, non-finite inputs and empty coverage tested with synthetic arrays.

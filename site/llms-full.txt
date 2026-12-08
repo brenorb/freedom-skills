@@ -11582,55 +11582,45 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx
 
 ---
 name: dgx-spark-fleet
-description: Set up, serve models on, monitor and troubleshoot one to four NVIDIA DGX Sparks, including QSFP links, NCCL tests and model recipes matched to the fleet topology.
+description: "Set up and run 1 to 4 NVIDIA DGX Sparks (GB10) for local AI. Covers first boot, linking Sparks (cable, 3-Spark ring, 4-Spark switch or ring), picking and serving the best models per fleet size, monitoring, and fixes. Use when someone owns or is buying DGX Sparks, asks what model to run on N Sparks, or needs to link, serve, or debug them."
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/dgx-spark-fleet"
 ---
+# DGX Spark fleet (1 to 4 Sparks)
 
-# DGX Spark fleet
+## Step 1: find the fleet size, then read ONE file
 
-NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools.
+Ask how many Sparks the user has (or check: `ssh <host> nvidia-smi -L` on each). Then read only the matching file:
 
-Start with the requested action: for a running endpoint, query its model list; for
-a serving failure, inspect the current container log. Set `MODEL_BASE_URL` and
-`SPARK_HOST` from the user's endpoint and SSH configuration.
+| Sparks | Read | What it covers |
+|---|---|---|
+| 1 | `references/1-spark.md` | first boot, remote access, first model, one-Spark recipes |
+| 2 | `references/2-sparks.md` | the cable, linking two, passwordless SSH, NCCL test, two-Spark recipes |
+| 3 | `references/3-sparks.md` | three-cable ring, three-Spark recipes |
+| 4 | `references/4-sparks.md` | switch or switchless ring, four-Spark recipes |
 
-```bash
-curl --fail --silent --show-error "$MODEL_BASE_URL/models"
-ssh "$SPARK_HOST" nvidia-smi
-```
+Every multi-Spark file assumes each Spark already passed the 1-Spark setup. For 2+ Sparks, read `1-spark.md` sections 1 to 3 first if the boxes are new.
 
-Use the known fleet size and read the matching reference. Ask for the size only if
-it is missing and changes the action. New fleets need the initial setup sections
-in [one Spark](references/1-spark.md) before multi-node setup.
+## Step 2: shared references, only when needed
 
-| Fleet | Reference |
-| --- | --- |
-| One | [First boot, serving and monitoring](references/1-spark.md) |
-| Two | [Direct link and NCCL](references/2-sparks.md) |
-| Three | [Three-node ring](references/3-sparks.md) |
-| Four | [Switch or experimental ring](references/4-sparks.md) |
+- `references/models.md`: the model index. Best model per fleet size, build, size, recipe link, measured speed.
+- `references/troubleshooting.md`: fixes for the common failures (won't load, OOM, NCCL hangs, slow link, sm_121 errors).
 
-Read [model selection](references/models.md) for a new deployment and
-[troubleshooting](references/troubleshooting.md) for failures. Recipe links are
-starting points: verify current architecture support, immutable model/image
-revisions and requirements before selecting one. Do not reuse a historical
-speed claim as a measurement of this fleet.
+## Facts to keep straight
 
-One Spark has 128 GB shared CPU/GPU memory; usable capacity depends on the OS,
-model, KV cache and other processes. Cluster memory is distributed, not one
-shared GPU allocation. TP3 requires model dimensions that split into three.
+- One Spark: GB10 chip, 128 GB shared LPDDR5X (about 120 GB usable for models), 273 GB/s, ConnectX-7 with two QSFP ports (200 Gb/s total), 10 GbE, 240 W power brick, DGX OS (Ubuntu 24.04, arm64). GPU is compute capability 12.1 (`sm_121`).
+- Decode speed is bound by memory bandwidth, so pick mixture-of-experts models with few active parameters, 4-bit weights (NVFP4 or EXL3), and a speculative decoder (MTP, DSpark, DFlash2) where the recipe offers one.
+- Linking Sparks with tensor parallelism adds memory and bandwidth: 2 = 256 GB / 546 GB/s, 3 = 384 GB / 819 GB/s, 4 = 512 GB / 1,092 GB/s. NVIDIA measured decode at 2.0x on two and 3.7x on four.
+- Speeds with speculative decoding depend on the task. Always report tok/s with the task (prose, code, JSON) and the prompt length.
 
-Keep management networking separate from the model fabric. Substitute discovered
-interface names and user-chosen non-conflicting subnets in network templates.
-For network changes, retain a backup and use a recoverable apply procedure before
-committing it. Restrict model APIs to loopback, authenticated trusted networks or
-an SSH tunnel; local inference is private only when inputs remain on trusted
-hosts. Do not stop unrelated containers or reboot machines for a diagnostic task.
+## Rules
 
-Adapted from [0xSero/dgx-spark-fleet](https://github.com/0xSero/dgx-spark-fleet/tree/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet), under the [MIT license](LICENSE).
+- Use the recipe repos linked in the reference files. Don't invent flags, images or model repos; if something isn't covered, say so and check the recipe README.
+- Check free memory and disk before loading: `free -g`, `df -h`. One large model per Spark at a time.
+- Never put Hugging Face tokens in commands or repos; use a `.env` file.
+- The QSFP link needs a QSFP cable. USB-C and the 10 GbE port can't carry multi-Spark inference.
 
 ---
 
@@ -11638,41 +11628,74 @@ Adapted from [0xSero/dgx-spark-fleet](https://github.com/0xSero/dgx-spark-fleet/
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/1-spark.md
 
-# One Spark
+# 1 Spark
 
-For an existing deployment, use its documented start/stop command and current logs.
-For first boot, complete NVIDIA's setup wizard and use the DGX Dashboard for updates.
-Schedule upgrades and reboots with the user; they are not prerequisites for an unrelated query.
+## 1. First boot
 
-## First setup
+1. Plug in the 240 W USB-C power brick from the box and connect the 10 GbE port to your router. Stand the Spark on its side with space around the mesh; it runs cooler.
+2. Finish the first-boot setup wizard, following the quick-start guide in the box.
+3. Update: open the DGX Dashboard (`http://localhost:11000` on the Spark, or through NVIDIA Sync) and install system updates, then reboot. Or: `sudo apt update && sudo apt full-upgrade -y && sudo reboot`.
+4. Check the GPU and memory:
 
-Follow [NVIDIA's Spark connection guide](https://build.nvidia.com/spark/connect-to-your-spark).
-NVIDIA Sync supports remote access from macOS, Windows and Linux; plain SSH works too.
-On the Spark, inspect `nvidia-smi`, `free -g`, `df -h` and `docker info` if setup is uncertain.
-Use only the container toolkit and image required by the selected recipe. Docker group
-membership grants root-equivalent access; change it only when needed for the chosen setup.
-Obtain gated-model credentials through the user's credential store or interactive login,
-not an echoed token or a committed `.env` file.
+```bash
+nvidia-smi            # GPU: NVIDIA GB10
+free -g               # ~119 GiB total
+df -h /               # keep 150+ GB free for models
+docker run --rm --gpus all nvidia/cuda:13.0.0-base-ubuntu24.04 nvidia-smi   # GPU works in Docker
+```
 
-## Serve
+## 2. Reach it from your laptop
 
-Choose a supported recipe using [model selection](models.md). Read its requirements,
-pin the source commit and image digest, configure paths and bind address for this host,
-download the recorded model revision, then run its documented launch command. LM Studio
-is an alternative for interactive local chat: [NVIDIA playbook](https://build.nvidia.com/spark/lm-studio).
-The host must have room for weights, startup buffers, KV cache and system memory.
+- **NVIDIA Sync** (macOS, Windows, Linux): one-click SSH, DGX Dashboard and playbooks. See [connect-to-your-spark](https://build.nvidia.com/spark/connect-to-your-spark).
+- **Plain SSH**: `ssh <user>@<spark-hostname>.local`, then copy a key with `ssh-copy-id`.
+- **From outside the house**: Tailscale, per the [Tailscale playbook](https://build.nvidia.com/spark/tailscale).
 
-Use the exact served ID from `/models` for a real completion. A successful health
-endpoint alone does not prove model correctness. Point clients at the endpoint only
-after verifying its address, authentication and intended network exposure. Inside a
-container, `localhost` refers to that container, not the host.
+## 3. Prepare for models
 
-## Operate
+```bash
+# Hugging Face token for gated/large downloads, kept out of shell history and repos
+mkdir -p ~/.config && echo 'HF_TOKEN=hf_...' > ~/.config/hf.env && chmod 600 ~/.config/hf.env
+sudo usermod -aG docker $USER      # then log out and back in
+```
 
-Use `nvidia-smi`, `docker ps` and `docker logs <container>` for the selected service.
-Stop only the identified recipe when freeing memory. Keep its launch command, model
-revision, image digest, context limit and representative workload with the results.
-Read [two Sparks](2-sparks.md) only when a multi-node workload is requested.
+Docker and the NVIDIA Container Toolkit ship with DGX OS. Recipes run in containers, so there's nothing else to install.
+
+## 4. First model (15 minutes)
+
+Easiest: LM Studio ([playbook](https://build.nvidia.com/spark/lm-studio)). Download Qwen3.6-35B-A3B and chat. This proves the box works.
+
+## 5. The one-Spark recipes
+
+Pick from `models.md` (1 Spark table). The fastest good default:
+
+```bash
+git clone https://github.com/MiaAI-Lab/Unsloth-Qwen3.6-35b-NVFP4-DGX-Spark.git
+cd Unsloth-Qwen3.6-35b-NVFP4-DGX-Spark
+./start.sh          # stop: ./stop.sh
+```
+
+Other one-Spark recipes follow the same shape: clone, `cp .env.sample .env` (or `.env.example`), `./download.sh` if present, `./start.sh`. Read the README's disk and time notes first; Qwen3.8-Flash-Next needs ~130 GiB free and 10 to 12 minutes to start.
+
+All recipes expose an OpenAI-compatible API. Test it:
+
+```bash
+curl -s http://<spark>:<port>/v1/models
+curl -s http://<spark>:<port>/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"<id from /v1/models>","messages":[{"role":"user","content":"Say hi"}],"max_tokens":32}'
+```
+
+Point any agent (opencode, Pi, Claude Code via a proxy, Open WebUI) at `http://<spark>:<port>/v1`.
+
+## 6. Running it day to day
+
+- **One big model at a time.** Stop one recipe before starting another (`./stop.sh`, or `docker ps` then `docker stop <name>`).
+- **Many agents at once is the Spark's strength.** Qwen3.6-35B serves 8 users at ~41 tok/s each (317 total).
+- **Watch it**: `nvidia-smi`, `free -g`, `docker logs -f <name>`, or [sparkDash](https://github.com/MiaAI-Lab/sparkDash) for a web dashboard across several Sparks.
+- **Power**: ~22 to 25 W idle, 60 to 90 W serving (ServeTheHome), 240 W brick limit. About $12 a month flat out at 18 cents per kWh.
+
+## 7. When to add a second Spark
+
+When you want GLM-5.3-Flash at 4 bits, DeepSeek-V4.1-Flash, or much longer context. Read `2-sparks.md`.
 
 ---
 
@@ -11680,31 +11703,109 @@ Read [two Sparks](2-sparks.md) only when a multi-node workload is requested.
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/2-sparks.md
 
-# Two Sparks: direct QSFP link
+# 2 Sparks
 
-Follow NVIDIA's [two-Spark](https://build.nvidia.com/spark/connect-two-sparks) and
-[NCCL](https://build.nvidia.com/spark/nccl) playbooks for the installed DGX OS release.
-Use a supported QSFP cable and keep management access on Ethernet/Wi-Fi.
+Two Sparks, one cable: 256 GB and 546 GB/s. This is the setup most people should stop at. Do `1-spark.md` sections 1 to 3 on both boxes first.
 
-1. Read the known topology, then run `ibdev2netdev` on both nodes if link state is
-   uncertain. Each physical QSFP port exposes two logical interfaces; use the names
-   actually reported rather than assuming the names from another host.
-2. Choose non-conflicting private subnets. Both cable ends of each logical link
-   need addresses in the same subnet, with the two logical links on different subnets.
-3. Back up the existing Netplan configuration. Write only the required interface
-   changes; validate with `sudo netplan generate` and use `sudo netplan try` with
-   console/management access available. Retain the backup for rollback.
-4. Establish SSH using user-selected accounts and keys. Fetch NVIDIA helper scripts
-   at a reviewed commit and inspect their effects before running them; do not pipe
-   a mutable download into a shell.
-5. Run the playbook's NCCL setup and direct-topology test using management IPs.
-   Interpret bandwidth in the context of link speed and the exact collective test.
-6. Select a TP2 recipe, configure head/worker addresses and model paths, then start
-   it using its documented commands. Retain NCCL logs and validate real completions.
+Source for every command here: NVIDIA's [Connect Two Sparks](https://build.nvidia.com/spark/connect-two-sparks) and [NCCL](https://build.nvidia.com/spark/nccl) playbooks.
 
-Recipe-specific NCCL/HCA variables must match `ibdev2netdev` and the running stack.
-Do not copy fixed `NCCL_IB_GID_INDEX`, HCA names or CUDA architecture strings from
-another fleet without checking the recipe and current device support.
+## 1. Buy the cable
+
+One short QSFP cable. The link runs at 200 Gb/s with any of these:
+
+- NVIDIA "QSFP Cable 0.4m for DGX Spark" (MPN 930-51986-0000-000), $99.99 on [NVIDIA Marketplace](https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/qsfp-cable-0-4m-for-dgx-spark/)
+- Amphenol NJAAKK-N911 or Luxshare LMTQF022-SD-R, 0.5 m QSFP112 400G passive DAC
+- NVIDIA MCP1650-V00AE30 (200G QSFP56), cheapest
+
+## 2. Same username on both
+
+```bash
+whoami   # must match on both Sparks; if not, create the same user on both
+```
+
+## 3. Plug in and check the link
+
+Use the same physical QSFP port on both Sparks. Then on each:
+
+```bash
+ibdev2netdev
+# rocep1s0f1 port 1 ==> enp1s0f1np1 (Up)
+# roceP2p1s0f1 port 1 ==> enP2p1s0f1np1 (Up)
+```
+
+Each physical port shows as two logical interfaces (`enp1s0f1np1` and `enP2p1s0f1np1` are the same port). Nothing `Up`: reseat the cable, reboot both.
+
+## 4. Give the link addresses (netplan, survives reboot)
+
+Node 1 (node 2 uses `.11` instead of `.10`):
+
+```bash
+sudo tee /etc/netplan/40-cx7.yaml > /dev/null <<EOF
+network:
+  version: 2
+  ethernets:
+    enp1s0f1np1:
+      addresses:
+        - 192.168.100.10/24
+      dhcp4: no
+    enP2p1s0f1np1:
+      addresses:
+        - 192.168.101.10/24
+      dhcp4: no
+EOF
+sudo chmod 600 /etc/netplan/40-cx7.yaml
+sudo netplan apply
+```
+
+Use the interface names that showed `Up` in step 3. The two logical interfaces must be on different subnets.
+
+## 5. Passwordless SSH both ways
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/NVIDIA/dgx-spark-playbooks/main/nvidia/connect-two-sparks/assets/discover-sparks
+bash ./discover-sparks        # prompts for each node's password once
+ssh 192.168.100.11 hostname   # must work with no password, from both sides
+```
+
+## 6. Prove the link with NCCL
+
+From node 1, using each node's management IP (the 10 GbE address you SSH to, interface `enP7s7`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/NVIDIA/dgx-spark-playbooks/refs/heads/main/nvidia/nccl/assets/setup.sh -o setup.sh
+curl -fsSL https://raw.githubusercontent.com/NVIDIA/dgx-spark-playbooks/refs/heads/main/nvidia/nccl/assets/launch.sh -o launch.sh
+bash setup.sh <NODE_2_IP>                              # builds NCCL 2.30.7 + nccl-tests on both
+bash launch.sh --topology direct <NODE_1_IP> <NODE_2_IP>
+```
+
+Bus bandwidth should approach the link rate (200 Gb/s is 25 GB/s). Far lower usually means one logical interface has no IP, or the wrong interface is named.
+
+## 7. Serve a model across both
+
+Pick a two-Spark recipe from `models.md`. They share one pattern: settings in `.env` (head IP, worker IP, interface), download on the head, start from the head.
+
+```bash
+git clone https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks.git
+cd GLM-5.3-Flash-EXL3-2x-DGX-Sparks
+cp .env.example .env      # set HEAD_IP, WORKER_IP, WORKER_USER
+./download.sh
+./start.sh                # TP=2; API on the head
+```
+
+The recipes set the NCCL environment for you. If you write your own launch, the pieces that matter on Sparks are (from a working fleet; HCA names from `ibdev2netdev`):
+
+```bash
+NCCL_NET=IB NCCL_IB_DISABLE=0 NCCL_IB_HCA=rocep1s0f1,roceP2p1s0f1 NCCL_IB_GID_INDEX=3 \
+NCCL_IB_ROCE_VERSION_NUM=2 NCCL_SOCKET_IFNAME=enp1s0f1np1 GLOO_SOCKET_IFNAME=enp1s0f1np1 \
+TORCH_CUDA_ARCH_LIST=12.1a
+# docker: --network host --ipc host --device /dev/infiniband --ulimit memlock=-1:-1 --cap-add IPC_LOCK
+```
+
+## 8. Rollback
+
+```bash
+sudo rm /etc/netplan/40-cx7.yaml && sudo netplan apply
+```
 
 ---
 
@@ -11712,27 +11813,77 @@ another fleet without checking the recipe and current device support.
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/3-sparks.md
 
-# Three Sparks: ring
+# 3 Sparks
 
-Use NVIDIA's [three-Spark](https://build.nvidia.com/spark/connect-three-sparks) and
-[NCCL](https://build.nvidia.com/spark/nccl) playbooks. Complete initial setup per node
-and the SSH/network precautions in [two Sparks](2-sparks.md).
+Three Sparks in a ring: 384 GB and 819 GB/s, no switch. Do `1-spark.md` sections 1 to 3 on every box, and read `2-sparks.md` once for the cable, username and SSH steps; they're the same here.
 
-Cable node 1 port 0 to node 2 port 1, node 2 port 0 to node 3 port 1, and node 3
-port 0 to node 1 port 1, after confirming the playbook's physical port labels for
-this hardware. Inspect `ibdev2netdev` on every node; the ring needs both ports.
-Each directly cabled logical pair needs matching subnet endpoints without overlaps.
+Source: NVIDIA's [Connect Three Sparks](https://build.nvidia.com/spark/connect-three-sparks) and [NCCL](https://build.nvidia.com/spark/nccl) playbooks.
 
-For NVIDIA's cluster helper, create the node configuration from its current schema
-using actual management addresses, accounts and interface names. Protect any file
-containing credentials with owner-only permissions; remove temporary secrets with
-the user's normal credential-handling procedure. Pin and inspect helper scripts.
-Keep management access available and use the recoverable Netplan procedure.
+## 1. Cable the ring (3 cables)
 
-Run the ring-topology NCCL test before starting a distributed model. Use only a
-recipe explicitly supporting TP3; many attention/head dimensions split by two or
-four but not three. Derive ring-routing NCCL options from the recipe and installed
-NCCL version. Validate each worker's checkpoint access and the head's real output.
+Port0 is the QSFP port next to the Ethernet port; Port1 is the one further away.
+
+1. Node1 Port0 to Node2 Port1
+2. Node2 Port0 to Node3 Port1
+3. Node3 Port0 to Node1 Port1
+
+Then `ibdev2netdev` on every node must show all four interfaces `Up`. Wrong wiring breaks the network config.
+
+## 2. Addresses
+
+Easiest: NVIDIA's cluster script configures IPs, SSH and runs the NCCL test.
+
+```bash
+git clone https://github.com/NVIDIA/dgx-spark-playbooks
+cd dgx-spark-playbooks/nvidia/multi-sparks-through-switch/assets/spark_cluster_setup
+# write config/<name>.json with each node's ip_address, port, user, password (see its README)
+bash spark_cluster_setup.sh -c config/<name>.json --run-setup
+```
+
+Manual alternative: each node gets all four interfaces on four /24 subnets, and each cable's two ends share a subnet. Node 1 `/etc/netplan/40-cx7.yaml`:
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp1s0f0np0:   {dhcp4: false, addresses: [192.168.0.1/24]}
+    enP2p1s0f0np0: {dhcp4: false, addresses: [192.168.1.1/24]}
+    enp1s0f1np1:   {dhcp4: false, addresses: [192.168.2.1/24]}
+    enP2p1s0f1np1: {dhcp4: false, addresses: [192.168.3.1/24]}
+```
+
+Node 2: `enp1s0f0np0` 192.168.4.1, `enP2p1s0f0np0` 192.168.5.1, `enp1s0f1np1` 192.168.0.2, `enP2p1s0f1np1` 192.168.1.2.
+Node 3: `enp1s0f0np0` 192.168.2.2, `enP2p1s0f0np0` 192.168.3.2, `enp1s0f1np1` 192.168.4.2, `enP2p1s0f1np1` 192.168.5.2.
+Then `sudo chmod 600 /etc/netplan/40-cx7.yaml && sudo netplan apply` on each, and set up SSH with `discover-sparks` as in `2-sparks.md`.
+
+## 3. Prove it
+
+```bash
+bash setup.sh <NODE_2_IP> <NODE_3_IP>
+bash launch.sh --topology ring <NODE_1_IP> <NODE_2_IP> <NODE_3_IP>
+```
+
+(`setup.sh` and `launch.sh` download as in `2-sparks.md`. `--topology ring` adds `NCCL_IB_SUBNET_AWARE_ROUTING=1` and `NCCL_NET_PLUGIN=none`; custom launches need those too.)
+
+## 4. Serve
+
+- **DeepSeek-V4.1-Flash, native precision** ([recipe](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks)). Needs ~476 GiB free on the head, NFS share of the checkpoint, ~63 GiB NVMe per node for Engram tables.
+
+```bash
+cp -n .env.example .env
+./start.sh doctor    # ssh, docker, IB, shards, image arch, busy GPU
+./start.sh build
+./start.sh share     # NFSv4 export + docker volumes on workers
+./start.sh pack      # Engram shards to NVMe (~10 min, once)
+./start.sh serve     # workers first, then head; API :8888
+```
+
+- **GLM-5.3-Flash EXL3 4-bit**: the two-Spark recipe's `./start-tp3.sh`.
+- **GLM-5.3 unpruned, 293 GB**: [EXL3 3 bpw](https://huggingface.co/0xSero/GLM-5.3-EXL3-3.0bpw) via ExLlamaV3 tensor split. No measured Spark speed yet.
+
+## 5. Watch out
+
+Tensor parallelism needs the model's attention heads and hidden sizes to split evenly. Many models split by 2 or 4 but not 3. Only run recipes that say "3x" or "TP3".
 
 ---
 
@@ -11740,25 +11891,66 @@ NCCL version. Validate each worker's checkpoint access and the head's real outpu
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/4-sparks.md
 
-# Four Sparks
+# 4 Sparks
 
-Prefer NVIDIA's [switch topology](https://build.nvidia.com/spark/multi-sparks-through-switch)
-when the selected deployment supports it. Connect each node to the switch, check
-negotiated link speeds and use the current playbook's configuration for the two
-logical interfaces. Keep management traffic on its own Ethernet/Wi-Fi path.
-Apply the SSH, configuration backup and recoverable Netplan procedure from
-[two Sparks](2-sparks.md). Run the switch-topology NCCL test using management IPs.
+Four Sparks: 512 GB and 1,092 GB/s. Do `1-spark.md` sections 1 to 3 on every box, and read `2-sparks.md` once for username and SSH. Two ways to connect.
 
-A four-node switchless ring is a separate, experimental deployment. Follow a
-recipe that explicitly supports that fabric, such as
-[SparkRing](https://github.com/MiaAI-Lab/sparkring), and pin its commit and transport
-dependencies. Do not treat a direct-link or switch recipe as ring-compatible.
+Source: NVIDIA's [Multi Sparks through Switch](https://build.nvidia.com/spark/multi-sparks-through-switch) and [NCCL](https://build.nvidia.com/spark/nccl) playbooks.
 
-For a large model, check TP4 support and per-node memory before downloading or
-starting workers. Alternatively run four independent one-node models or two TP2
-pairs when that better fits the user's concurrency and isolation requirements.
-Measure the actual workload and power requirements; aggregate memory, bandwidth
-and vendor performance figures do not predict end-to-end speed by themselves.
+## Option A: a 200 GbE switch (supported, simplest to run)
+
+### Hardware
+
+- A switch with QSFP56 / QSFP56-DD ports that can give each Spark 200 Gb/s. Used by Spark owners: MikroTik [CRS812-8DS-2DQ-2DDQ-RM](https://www.servethehome.com/mikrotik-achieves-400gbe-in-our-mikrotik-crs812-8ds-2dq-2ddq-rm-review-keysight-cyperf-arm-marvell/) (400G ports split to 2x200G) and MikroTik CRS804-4DDQ-hRM. Shopping list: [Exxact's four-Spark guide](https://www.exxactcorp.com/blog/deep-learning/what-you-need-to-build-a-4x-nvidia-dgx-spark-cluster-switch-cabling-power).
+- Four QSFP cables, one per Spark, all into the same Spark port (NVIDIA uses the port further from Ethernet).
+
+### Switch
+
+1. Enable the ports and put all four in one bridge (one layer-2 domain).
+2. Check the speed on every Spark; auto-negotiation often lands at 100G:
+
+```bash
+sudo ethtool enp1s0f1np1 | grep Speed      # want 200000Mb/s
+sudo ethtool enP2p1s0f1np1 | grep Speed
+```
+
+If it says 100000Mb/s, disable auto-negotiation on the switch port and force 200G (e.g. 200G-baseCR4).
+
+### Addresses, SSH, NCCL test
+
+Run NVIDIA's cluster script (does IPs, SSH and the NCCL test):
+
+```bash
+git clone https://github.com/NVIDIA/dgx-spark-playbooks
+cd dgx-spark-playbooks/nvidia/multi-sparks-through-switch/assets/spark_cluster_setup
+bash spark_cluster_setup.sh -c config/<name>.json --run-setup
+```
+
+Or by hand: DHCP from the switch (`dhcp4: true` on `enp1s0f1np1` and `enP2p1s0f1np1` in `/etc/netplan/40-cx7.yaml`), or static IPs with `enp1s0f1np1` on 192.168.100.x/24 and `enP2p1s0f1np1` on 192.168.101.x/24. The two logical interfaces must be on different subnets. Then:
+
+```bash
+bash setup.sh <NODE_2_IP> <NODE_3_IP> <NODE_4_IP>
+bash launch.sh --topology switch <NODE_1_IP> <NODE_2_IP> <NODE_3_IP> <NODE_4_IP>
+```
+
+Keep management and internet on the 10 GbE / Wi-Fi network, not the QSFP fabric.
+
+## Option B: no switch, a four-Spark ring
+
+Each Spark is cabled to its two neighbours; non-neighbours relay through one in between. Saves the switch, harder to run, not an NVIDIA-supported layout.
+
+- [SparkRing](https://github.com/MiaAI-Lab/sparkring): collective transport and vLLM stack for switchless pairs and four-Spark rings (alpha; pin a commit).
+- [glm-5.3-flash-4x-dgx-spark-switchless](https://github.com/MiaAI-Lab/glm-5.3-flash-4x-dgx-spark-switchless): working ring with four 0.4 to 0.5 m 100G QSFP28 DACs, `scripts/fabric-setup.sh` for routes, and a patched NCCL 2.30.7.
+
+## Serve
+
+- **DeepSeek-V4.1-Flash, TP4** ([recipe](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks)): same steps as `3-sparks.md`, then `./start-tp4.sh`. 1M context.
+- **GLM-5.3-Flash NVFP4, TP4**: the switchless recipe above, or adapt its launch to switch IPs.
+- **Four models at once instead of one big one**: each Spark can run its own one-Spark recipe, or two pairs can each run a two-Spark recipe. This often beats one TP4 model for a household or team.
+
+## Power
+
+Four Sparks running one model drew about 500 W together in my fleet, so all four plus a switch fit on one 15 A US circuit (1,440 W continuous limit).
 
 ---
 
@@ -11766,31 +11958,64 @@ and vendor performance figures do not predict end-to-end speed by themselves.
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/models.md
 
-# Choose a model and recipe
+# Model index
 
-Start from the user's task, fleet, context length, concurrency, quality needs and
-disk/memory budget. Inspect the current [local AI registry](https://github.com/sybil-solutions/local-ai-registry)
-for exact hardware evidence and follow the selected recipe's current README.
-Record immutable weight revisions, container digests, runtime commits and license
-terms. Private or gated artifacts require the user's existing access; a public
-recipe does not guarantee an anonymously downloadable model.
+Best models per fleet size, as of September 2026. Speeds are single-user decode, measured on Sparks, with the task named. "Usable" memory is about 120 GB per Spark.
 
-Useful recipe entry points, to verify before use:
+## Pick by fleet size
 
-- [One-Spark DeepSeek recipe](https://github.com/0xSero/deepseek-v4-flash-0731-spark-sparkinfer).
-- [One-Spark GLM recipe](https://github.com/0xSero/GLM-5.3-Flash-DGX-Spark).
-- [Two-Spark GLM recipe](https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks).
-- [Multi-Spark DeepSeek recipe](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks).
+| Sparks | Best pick | Why |
+|---|---|---|
+| 1 | Qwen3.6-35B-A3B (NVFP4) | fastest useful model, 95 tok/s, vision, tools |
+| 1 | Qwen3.8-Flash-Next (NVFP4) | smartest model that fits one Spark |
+| 2 | GLM-5.3-Flash (EXL3 4-bit) | best all-rounder; the setup most people should stop at |
+| 3 | DeepSeek-V4.1-Flash (native MXFP4) | best for building apps and games |
+| 4 | DeepSeek-V4.1-Flash (native, TP4) | same model, faster, 1M context |
 
-These links describe deployment families, not a ranking or a promise of availability.
-Check architecture, TP degree, supported quantization and actual free memory. Some
-recipes trade expert count or precision for fit; expose those tradeoffs explicitly.
+## 1 Spark
 
-NVFP4 requires a supporting GPU/runtime path. EXL3 requires its native runtime or
-an explicit serving-engine integration. GGUF uses a different ecosystem, including
-llama.cpp and related applications. Format alone does not establish speed or quality.
-Compare real completions, the user's task accuracy, matched context/concurrency
-throughput and long-context stability before recommending a deployment.
+| Model | Build | Size | Measured | Recipe |
+|---|---|---|---|---|
+| Qwen3.6-35B-A3B | NVFP4 + MTP, vLLM | ~24 GB | 95.1 tok/s (short prompt, 500-token answers); 317 total at 8 users | [MiaAI-Lab/Unsloth-Qwen3.6-35b-NVFP4-DGX-Spark](https://github.com/MiaAI-Lab/Unsloth-Qwen3.6-35b-NVFP4-DGX-Spark) |
+| Qwen3.8-27B (dense, vision) | NVFP4 + DSpark, SGLang | ~24 GB disk | 51.5 code, 23 chat, 18 essay | [MiaAI-Lab/Qwen3.8-27B-SGLang-DGX-Spark](https://github.com/MiaAI-Lab/Qwen3.8-27B-SGLang-DGX-Spark) |
+| Qwen3.8-Flash-Next (180B-A6B) | NVFP4 + MTP, vLLM | 99 GiB | 48.7 prose; 162.9 total at 8 users | [MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark](https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark) |
+| GLM-5.3-Flash (320B-A18B) | EXL3 2.05 bpw, SGLang | 85 GB | 10 to 25 in agent use; 262K context | [0xSero/GLM-5.3-Flash-DGX-Spark](https://github.com/0xSero/GLM-5.3-Flash-DGX-Spark) |
+| DeepSeek-V4-Flash (REAP-pruned) | EXL3 3 bpw, SparkInfer/b12x | ~107 GB download | 47 peak, 630 prefill at 320K | [0xSero/deepseek-v4-flash-0731-spark-sparkinfer](https://github.com/0xSero/deepseek-v4-flash-0731-spark-sparkinfer) |
+
+## 2 Sparks
+
+| Model | Build | Size | Measured | Recipe |
+|---|---|---|---|---|
+| GLM-5.3-Flash | EXL3 4 bpw + DFlash2, vLLM TP2 | ~164 GiB | 27 prose, 65 JSON; 146.5 total at 4 users; 850K context | [MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks) |
+| Qwen3.8-Flash-Next | NVFP4 + MTP3, vLLM TP2 | ~126 GiB per node | 52.1 (greedy, task not stated); up to 1M context | [MiaAI-Lab/Qwen3.8-Flash-Next-Dual-DGX-Sparks](https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Dual-DGX-Sparks) |
+| DeepSeek-V4.1-Flash | EXL3 2.9 bpw + DSpark, vLLM TP2 | 196 GiB | 38.8 to 43.0 code; 1,138 prefill at 32K; 600K context | [MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks) |
+| GLM-5.3 (753B, pruned to 168 experts) | EXL3 3 bpw, exllamav3 | 197 GB | not measured; KL 0.511 | [0xSero/GLM-5.3-500B-EXL3-3.0bpw](https://huggingface.co/0xSero/GLM-5.3-500B-EXL3-3.0bpw) |
+
+## 3 Sparks
+
+| Model | Build | Size | Measured | Recipe |
+|---|---|---|---|---|
+| DeepSeek-V4.1-Flash | native MXFP4 experts + FP8, SGLang TP3 + DSpark | 476 GiB on disk, ~305 GiB in memory | 51.0 prose; 85.4 total at 4 users; 256K context | [MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks) |
+| GLM-5.3-Flash | EXL3 4 bpw, vLLM TP3 (`start-tp3.sh`) | ~164 GiB | more context headroom than TP2 | [MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks) |
+| GLM-5.3 (unpruned) | EXL3 3 bpw, exllamav3 | 293 GB | not measured; KL 0.089 | [0xSero/GLM-5.3-EXL3-3.0bpw](https://huggingface.co/0xSero/GLM-5.3-EXL3-3.0bpw) |
+
+## 4 Sparks
+
+| Model | Build | Size | Measured | Recipe |
+|---|---|---|---|---|
+| DeepSeek-V4.1-Flash | native, SGLang TP4 + DSpark | as 3 Sparks | 59 prose, 110 code, 121 JSON (short prompt); 47 at 32K; 134 total at 16 users; 1M context | [MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks) (`start-tp4.sh`) |
+| GLM-5.3-Flash | NVFP4 + DFlash2, vLLM TP4 | ~335 GiB loaded | ~45 typical, up to ~100 warm (switchless ring); 112 JSON at 8K prompt on a switch fleet with a private build | [MiaAI-Lab/glm-5.3-flash-4x-dgx-spark-switchless](https://github.com/MiaAI-Lab/glm-5.3-flash-4x-dgx-spark-switchless) |
+
+## Formats in one line each
+
+- **NVFP4**: NVIDIA 4-bit, 16-value blocks with an FP8 scale; the GB10 runs it natively. Best speed per GB.
+- **EXL3**: any bit width (2 to 8 bpw), best quality below 4 bits; runs via ExLlamaV3 or the EXL3 vLLM/SGLang overlays in the recipes.
+- **GGUF**: llama.cpp / LM Studio / Ollama. Easiest, slower than vLLM for many users.
+- Quality check: look for KL divergence (lower is better) and top-1 agreement (higher is better) on the model card. 4-bit is the sweet spot; go lower only to make a bigger model fit.
+
+## Sources
+
+Recipe READMEs above; speed tests in [0xSero/local-ai-registry](https://github.com/0xSero/local-ai-registry); NVIDIA scaling numbers from [NVIDIA's DGX Spark scaling blog](https://developer.nvidia.com/blog/scaling-autonomous-ai-agents-and-workloads-with-nvidia-dgx-spark/).
 
 ---
 
@@ -11798,24 +12023,33 @@ throughput and long-context stability before recommending a deployment.
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dgx-spark-fleet/references/troubleshooting.md
 
-# Troubleshoot the selected service
+# Troubleshooting
 
-| Symptom | Inspect | Response |
-| --- | --- | --- |
-| Out of memory | GPU processes, `free -g`, container logs, KV/context budget | Stop only an identified stale service with authorization; lower context/concurrency if acceptable. Do not drop host caches or stop every container as a default fix. |
-| Unsupported CUDA kernel | Device architecture, image architecture and recipe requirements | Use a compatible pinned runtime; do not assume a generic wheel supports GB10. |
-| QSFP link down | `ibdev2netdev`, cable and physical port | Check the cable and documented topology; schedule any reboot explicitly. |
-| NCCL hang | SSH prompts, management/fabric routes, HCA selection, firewall | Reproduce the official topology test; retain logs rather than widening firewall rules indiscriminately. |
-| Low fabric bandwidth | Negotiated speed and both logical interfaces | Compare the same collective workload and repair only the misconfigured link. |
-| Worker cannot find weights | Recipe's rsync/NFS/local-download model | Verify the expected path on each worker without changing unrelated mounts. |
-| TP3 fails | Model dimensions and recipe support | Choose a TP3-supported model or use another topology. |
-| Slow first request | Compile/graph logs, cache mounts and health | Distinguish startup from sustained serving speed. |
-| Slow steady state | Prompt length, sampling, cache, concurrency and other clients | Match the workload before comparing measurements. |
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Model won't load, CUDA out of memory | Another model or container still holds memory; the page cache holds shared memory | `docker ps` and stop old containers; `free -g`; `sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'`; lower `--gpu-memory-utilization` or context length |
+| `no kernel image is available`, FP4 "feature not supported", Triton/FlashAttention errors | Generic wheels don't target `sm_121` | Use the recipe's container image; for custom builds set `TORCH_CUDA_ARCH_LIST=12.1a`; kernels for GB10 come from [b12x](https://github.com/local-inference-lab/b12x) (formerly SparkInfer) |
+| `ibdev2netdev` shows no `Up` interface | Cable seated badly or not detected | Reseat, reboot both ends; use a QSFP cable, not USB-C |
+| "Network unreachable" between Sparks | Netplan not applied or wrong interface names | `ip addr show enp1s0f1np1`; `sudo netplan apply`; names must match `ibdev2netdev` |
+| NCCL test or `mpirun` hangs | SSH prompts, wrong management interface, or firewall | `ssh <ip> hostname` must not prompt; `mpirun -np 2 -H <ip1>:1,<ip2>:1 hostname`; all nodes use the same management interface |
+| NCCL bandwidth far below 25 GB/s | Only one logical interface has an IP, or switch port at 100G | Give both logical interfaces addresses on different subnets; `sudo ethtool <iface> \| grep Speed` shows 200000Mb/s |
+| Multi-Spark launch fails on 3 nodes | Model doesn't split by 3, or ring env missing | Use a TP3 recipe; add `NCCL_IB_SUBNET_AWARE_ROUTING=1 NCCL_NET_PLUGIN=none` |
+| Workers can't find the model | Weights only on the head | Recipes either rsync to workers or NFS-share from the head; check which one yours expects |
+| Slow first request | CUDA graphs and kernels compile on first start | Wait for `/health`; later starts reuse the cache if the recipe mounts it |
+| Speed lower than a README | Different task or prompt length; speculative decoding favours code and JSON | Compare on the same task, prompt size and concurrency |
+| Box runs hot | Lying flat in a tight space | Stand it on its side with space around the mesh |
 
-Use `docker logs <container>` for the current instance, `nvidia-smi` for GPU
-processes and `ip address`/`ip route` for the selected interfaces. A healthy
-endpoint or a log regex is not proof of task accuracy or full-context stability.
-Official reference: [NVIDIA DGX Spark playbooks](https://build.nvidia.com/spark).
+## Useful commands
+
+```bash
+nvidia-smi                     # GPU state, processes
+free -g ; df -h                # memory and disk
+ibdev2netdev                   # which QSFP interfaces are up
+docker ps ; docker logs -f <name>
+curl -s localhost:<port>/health ; curl -s localhost:<port>/v1/models
+```
+
+For a dashboard across all Sparks: [sparkDash](https://github.com/MiaAI-Lab/sparkDash). Official guides: [build.nvidia.com/spark](https://build.nvidia.com/spark).
 
 ---
 
@@ -11825,38 +12059,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-calibration
-description: Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.
+description: "Check corpus identity and per-expert route coverage."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# calibration
 
-# Model calibration checks
+Use this tool when the user asks to check corpus identity and per-expert route coverage.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/calibration/check.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-uv run --with 'numpy>=1.26,<3' python "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl --output runs/calibration.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ and NumPy; JSONL corpus and optional route-count NPZ.
-
-Choose architecture dimensions and route floor from the target model. Corpus-only checks leave expert coverage unchecked. Structural validity and aggregate coverage do not establish semantic quality, balanced deployment domains or absence of benchmark contamination.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -11869,8 +12089,8 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 Check JSONL identity, row IDs, domain counts, and optional complete per-expert route coverage. The checker does not tokenize text or claim semantic/benchmark contamination detection.
 
 ```bash
-python3 "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl --output runs/corpus-check.json
-python3 "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl \
+python "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl --output runs/corpus-check.json
+python "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl \
   --routes runs/domains.npz --expected-layers 75 --expected-experts 256 \
   --route-floor 1024 --output runs/coverage-check.json
 ```
@@ -11881,6 +12101,8 @@ Missing experts, non-finite values or below-floor counts fail with exit code 1. 
 
 Use the [existing calibration dataset](https://huggingface.co/datasets/0xSero/reap-calibration-data-v1) as a traceable source, while auditing the constituent datasets and licenses against your evaluation holdouts. Keep natural routing; forcing experts during capture changes the experiment. Preserve source/model/corpus hashes before any pruning or encoding.
 
+**Test status:** malformed corpus and incomplete route matrices tested locally.
+
 ---
 
 ## DeepSWE evaluation
@@ -11889,56 +12111,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-deep-swe
-description: Evaluate coding agents on the pinned official DeepSWE task set through Pier, preserving trajectories and separate verifier evidence for long software engineering tasks.
+description: "Long-horizon software engineering through Pier."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# deep-swe
 
-# DeepSWE evaluation
+Use this tool when the user asks to long-horizon software engineering through Pier.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/deep-swe/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/deep-swe/run.py" --model "openai/$MODEL_ID" --jobs-dir runs/deepswe-smoke --limit 1 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ for the wrapper; pinned DeepSWE and Pier dependencies with Docker or a supported sandbox.
-
-Use Pier with the DeepSWE verifier environment, not a substitute scorer. Fix subset seeds and retain complete attempts, reward.json, ctrf.json and logs. Environment setup failure is not a failed software solution. Generated code belongs in the evaluation sandbox.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" deep-swe
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" pier
-```
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -11946,25 +12136,25 @@ Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-deep-swe/references/usage.md
 
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
-
 # DeepSWE
 
-Runs Datacurve's original software engineering tasks using **Pier**, the harness recommended by DeepSWE.
+Runs Datacurve's original software engineering tasks using **Pier**, the harness recommended by DeepSWE. This is the DeepSWE checkout found in the earlier benchmark workspace.
 
 ```bash
-DEEP_SWE_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" deep-swe)"
-PIER_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" pier)"
-pip install -e "${PIER_DIR}"
+DEEP_SWE_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" deep-swe)"
+PIER_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" pier)"
+pip install -e "$PIER_DIR"
 pier run --help
 export OPENAI_API_KEY='your-key'
-python3 "$SKILL_DIR/scripts/deep-swe/run.py" --model openai/your-model \
+python "$SKILL_DIR/scripts/deep-swe/run.py" --model openai/your-model \
   --limit 1 --jobs-dir runs/deepswe-smoke --dry-run
 ```
 
-Remove `--dry-run` after configuring Docker or your Pier sandbox provider. Remove `--limit` for the full pinned task set. `--seed` fixes subset selection. Extra Pier flags go after `--`; provider credentials remain environment variables. See the [official instructions](https://github.com/datacurve-ai/deep-swe) for agent network access and separate verifier environments. Use a Pier version supporting those verifiers; the pinned source is recorded in `scripts/upstreams.json`.
+Remove `--dry-run` after configuring Docker or your Pier sandbox provider. Remove `--limit` for the full pinned task set. `--seed` fixes subset selection. Extra Pier flags go after `--`; provider credentials remain environment variables. See the [official instructions](https://github.com/datacurve-ai/deep-swe) for agent network access and separate verifier environments. Use a Pier version supporting those verifiers; the pinned source is recorded in [upstreams.json](../scripts/upstreams.json).
 
 Keep `verifier/reward.json`, `ctrf.json`, test stdout, full run logs, trajectories and every failed attempt. A failed environment setup is not a failed software solution. Dataset and upstream project licenses remain with their owners; this toolkit fetches rather than republishes task code.
+
+**Test status:** launcher dry-run tested; no new DeepSWE score claimed.
 
 ---
 
@@ -11974,40 +12164,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-evidence
-description: Seal or verify a model evaluation artifact directory with a deterministic SHA-256 manifest, detecting changed, missing or extra files before sharing results.
+description: "Seal or verify a SHA-256 evidence inventory."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# evidence
 
-# Model evaluation evidence
+Use this tool when the user asks to seal or verify a SHA-256 evidence inventory.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/evidence/seal_evidence.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job --verify
-```
-
-To create a new manifest, omit `--verify`. Use the same directory to verify it later.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+; a completed artifact directory.
-
-Stop writers before sealing. Verification detects changes, not scientific validity or run completeness. Symlinks and newline-containing filenames are rejected. Sanitize a separate copy before publication and seal that copy independently; never edit an already sealed result silently.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12020,8 +12194,8 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 Create or verify a deterministic SHA-256 inventory using the script extracted from the EXL3 runtime/Terminal-Bench evidence skill:
 
 ```bash
-python3 "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job
-python3 "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job --verify
+python "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job
+python "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job --verify
 ```
 
 Stop writers before sealing. `SHA256SUMS` lists every file except the root manifest itself. Verification fails for changed, missing, or extra files; symlinks are rejected. Nested files named `SHA256SUMS` are included. File names containing newlines are rejected.
@@ -12029,6 +12203,8 @@ Stop writers before sealing. `SHA256SUMS` lists every file except the root manif
 Seal commands, model/runtime/dataset identities, sampling, task sets, complete attempts, verifier outputs, server logs and summaries. Retain interrupted/failed evidence separately. A matching digest proves bytes have not changed, **not** that the run was complete or the science correct.
 
 Before publishing, produce a separate sanitized copy: remove credentials, private host paths and personal traces, and honor gated benchmark licenses. Seal the sanitized copy independently and state what was removed; never silently edit an already sealed result.
+
+**Test status:** round-trip verification, tampering, extra/missing files, symlinks and nested manifests tested locally.
 
 ---
 
@@ -12038,61 +12214,30 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-exl3-quantization
-description: Convert supported local model checkpoints to EXL3 with a pinned ExLlamaV3 converter, resume interrupted conversions, and validate selective MoE campaign configurations.
+description: "Convert supported HF checkpoints with ExLlamaV3."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# exl3-quantization
 
-# EXL3 model quantization
+Use this tool when the user asks to convert supported HF checkpoints with ExLlamaV3.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/exl3-quantization/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/exl3-quantization/run.py" --input models/source --output models/exl3-4bpw --work runs/exl3-work --bits 4 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ for the wrapper; a supported CUDA host and the pinned ExLlamaV3 dependencies for conversion.
-
-Input, output and work paths must be separate and non-nested. Resume restores original settings. --hq does not guarantee BF16 preservation; audit actual tensors. Conversion is lossy, and a valid campaign configuration is not evidence of completed conversion or preserved quality.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" exllamav3
-```
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
 ## skills/model-toolkit-exl3-quantization/references/usage.md
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-exl3-quantization/references/usage.md
-
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
 
 # EXL3 quantization
 
@@ -12103,10 +12248,10 @@ A runnable wrapper around the pinned [ExLlamaV3 converter](https://github.com/tu
 On a supported CUDA host, install PyTorch and the compiler stack required by ExLlamaV3, then:
 
 ```bash
-EXLLAMAV3_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" exllamav3)"
-pip install -e "${EXLLAMAV3_DIR}"
-python3 "$EXLLAMAV3_DIR/convert.py" --help
-python3 "$SKILL_DIR/scripts/exl3-quantization/run.py" --input models/source \
+EXLLAMAV3_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" exllamav3)"
+pip install -e "$EXLLAMAV3_DIR"
+python "$EXLLAMAV3_DIR/convert.py" --help
+python "$SKILL_DIR/scripts/exl3-quantization/run.py" --input models/source \
   --output models/exl3-4bpw --work runs/exl3-4bpw-work \
   --bits 4 --devices 0 --hq --dry-run
 ```
@@ -12116,7 +12261,7 @@ Remove `--dry-run` after checking the source architecture, dtype, model license 
 Resume an interrupted conversion with its original work directory:
 
 ```bash
-python3 "$SKILL_DIR/scripts/exl3-quantization/run.py" --work runs/exl3-4bpw-work --resume
+python "$SKILL_DIR/scripts/exl3-quantization/run.py" --work runs/exl3-4bpw-work --resume
 ```
 
 The source must be a format supported by the pinned converter. BF16/FP16 conversion and FP4-to-EXL3 transcoding have different starting fidelity; a higher output bit rate cannot recover lost source precision. Unsupported architectures and custom rank-sliced runtimes need their own adapters.
@@ -12134,12 +12279,14 @@ Do not label a model “experts 4bpw, everything else BF16” from a flag alone.
 For supported stock conversions, run each requested bit rate into distinct output/work directories using the same pinned corpus. The wrapper does not claim cross-conversion capture reuse. Selective MoE campaigns can reuse one capture and integer caches, but need the architecture-specific pipeline described in [campaign contract](../scripts/exl3-quantization/campaign-contract.md).
 
 ```bash
-python3 "$SKILL_DIR/scripts/exl3-quantization/validate_campaign.py" campaign.json --require-infrastructure
+python "$SKILL_DIR/scripts/exl3-quantization/validate_campaign.py" campaign.json --require-infrastructure
 ```
 
 The validator describes the **selective routed-MoE campaign contract**, not every valid dense stock conversion. It validates configuration, not tensors or completed work. It no longer requires a public/ungated release or automatic publication to make a local campaign valid.
 
 After conversion: verify shard/index structure, retained precision, runtime graph initialization, real generation, KL, and task quality. [Runtime checks](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/) and [evidence sealing](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence/) cover parts of that sequence.
+
+**Test status:** fresh/resume CLI validation and campaign checks tested locally. No GPU conversion or universal architecture support claimed by this release.
 
 ---
 
@@ -12161,11 +12308,11 @@ Make the controller fail before expensive GPU work when source, calibration, sto
 | `scope` | Routed layers, experts/layer, quantized projections, retained components |
 | `calibration` | Token budget, real-text floor, axes, route floor, natural routing, reports, one-capture reuse |
 | `integer_caches` | Integer encodings needed to compose all requested variants |
-| `variants` | Exact requested target ladder |
+| `variants` | Exact public target ladder |
 | `fractional_allocation` | Whole allocation unit, lower/upper counts or rule, measured ranking metric |
 | `runtime` | Initial TP, graph requirement, delegated formats, forbidden fallbacks, known blockers |
 | `infrastructure` | Minimum free bytes, allowed worker counts, GPU class, compute deadline |
-| `publication` | Optional destination and visibility, upload gates, requested scheduling order |
+| `publication` | Namespace, suite, public/ungated state, upload gates, auto-next order |
 
 ## Minimal example
 
@@ -12221,16 +12368,14 @@ Make the controller fail before expensive GPU work when source, calibration, sto
   "publication": {
     "namespace": "owner",
     "suite_repo": "owner/model-EXL3",
-    "public": false,
-    "gated": true,
+    "public": true,
+    "gated": false,
     "upload_only_after_manifest_pass": true,
-    "auto_start_next_variant": false,
+    "auto_start_next_variant": true,
     "incremental_assemble_upload_order": ["3.0", "4.0", "2.5", "3.5", "4.5", "5.0", "2.0"]
   }
 }
 ```
-
-Publication fields describe an optional later release. A valid configuration does not authorize uploads, public visibility or automatic continuation. Keep artifacts local unless the user requests a named destination. Replace the sample infrastructure and tensor policy with the actual campaign requirements.
 
 ## Controller invariants
 
@@ -12241,12 +12386,12 @@ Publication fields describe an optional later release. A valid configuration doe
 - Run a watchdog that appends GPU utilization, memory, power, temperature, and disk free space.
 - Preserve `FAILED` state and logs on interruption. Do not erase partial caches.
 - A resume may trust only checksum-verified capture, chunks, shards, and remote commits.
-- When uploads are explicitly requested, upload only a completed, verified variant to the selected destination; otherwise retain local artifacts.
-- For an explicitly requested remote release, finalize only after all required remote snapshots pass.
+- Upload one completed variant before assembling the next when storage is constrained.
+- Finalize suite and collection only after all required remote snapshots pass.
 
 ## Time-budget policy
 
-After the first deterministic chunk, calculate measured throughput and ETA. If the complete ladder exceeds the remaining budget, finish the current priority artifact, preserve the shared capture and caches, and exit resumably. This changes scheduling, not the requested end state.
+After the first deterministic chunk, calculate measured throughput and ETA. If the complete ladder exceeds the remaining budget, finish the current priority artifact, upload it, preserve the shared capture and caches, and exit resumably. This changes scheduling, not the requested end state.
 
 ---
 
@@ -12256,40 +12401,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-gpqa-diamond
-description: Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.
+description: "198-question science reasoning evaluation."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# gpqa-diamond
 
-# GPQA Diamond evaluation
+Use this tool when the user asks to 198-question science reasoning evaluation.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv --base-url "$MODEL_BASE_URL" --model "$MODEL_ID" --limit 2 --output runs/gpqa-smoke
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+; authorized GPQA Diamond CSV and an OpenAI-compatible endpoint.
-
-Obtain the gated dataset under its terms. Full Diamond requires all 198 rows without --limit. Request errors withhold the score; truncations remain visible. The strict final Answer parser differs from some older protocols. Preserve returned reasoning privately and do not publish gated questions or answers.
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12309,10 +12438,10 @@ Accept the terms of [Idavidrein/gpqa](https://huggingface.co/datasets/Idavidrein
 
 ```bash
 export OPENAI_API_KEY='your-key'
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
+python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
   --base-url http://localhost:8000/v1 --model your-model \
   --limit 2 --output runs/gpqa-smoke
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
+python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
   --base-url http://localhost:8000/v1 --model your-model \
   --attempts 2 --concurrency 1 --seed 0 \
   --temperature 1 --top-p 0.95 --output runs/gpqa-full
@@ -12330,6 +12459,8 @@ A new output directory is required. Interrupted files remain available for diagn
 
 This explicit-final-answer parser is stricter than the historical fallback parser, so these results are not silently interchangeable with older runs or vendor leaderboard protocols. Record that distinction. Do not publish gated questions or raw answers without checking the dataset terms.
 
+**Test status:** parsing, request failures, truncation reporting, and a mock-server CLI run tested locally.
+
 ---
 
 ## Model KL divergence
@@ -12338,38 +12469,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-kl-divergence
-description: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
+description: "Full-vocabulary forward KL with aligned capture checks."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# kl-divergence
 
-# Model KL divergence
+Use this tool when the user asks to full-vocabulary forward KL with aligned capture checks.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/kl-divergence/compare.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-uv run --with 'numpy>=1.26,<3' python "$SKILL_DIR/scripts/kl-divergence/compare.py" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture.
-
-Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12396,13 +12513,13 @@ Prepare one frozen JSONL panel, using a single tokenizer for both candidates:
 Use real, licensed held-out text tokenized with the reference tokenizer. The toy IDs above describe the schema only. `input_ids` must include at least two tokens. The capture scores positions predicting tokens 1 through N−1; it never compares independently generated continuations.
 
 ```bash
-python3 "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/reference \
+python "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/reference \
   --revision YOUR_40_CHARACTER_SOURCE_COMMIT --panel data/panel.jsonl \
   --output runs/reference
-python3 "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/candidate \
+python "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/candidate \
   --revision YOUR_40_CHARACTER_CANDIDATE_COMMIT --panel data/panel.jsonl \
   --output runs/candidate
-python3 "$SKILL_DIR/scripts/kl-divergence/compare.py" \
+python "$SKILL_DIR/scripts/kl-divergence/compare.py" \
   --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json \
   --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json \
   --output runs/kld.json
@@ -12434,6 +12551,8 @@ The illustrative lengths must be replaced by the exact counts covering every row
 
 For a strong study use diverse held-out domains, enough sequences, and repeated captures. The earlier parity specification requested at least 100 sequences / 100,000 scored positions and two complete captures per sample; the comparator deliberately imposes no universal quality threshold. One sequence cannot yield a meaningful sequence-bootstrap interval, so its interval is null.
 
+**Test status:** known-distribution math, identity, alignment and malformed captures tested with synthetic data; GPU capture not executed in this release.
+
 ---
 
 ## Language model evaluation
@@ -12442,55 +12561,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-lm-evaluation
-description: Run named reasoning, knowledge and instruction-following benchmarks through EleutherAI lm-evaluation-harness, using explicit task definitions and backend settings.
+description: "Task-based reasoning/knowledge evaluation through lm-eval."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# lm-evaluation
 
-# Language model evaluation
+Use this tool when the user asks to task-based reasoning/knowledge evaluation through lm-eval.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/lm-evaluation/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/lm-evaluation/run.py" --tasks gsm8k --model hf --model-args "pretrained=$MODEL_ID" --output runs/lm-eval-smoke --limit 2 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ for the wrapper; pinned lm-evaluation-harness and dependencies for the chosen backend.
-
-Select tasks from the installed pinned harness. Record few-shot settings, seeds, templates and output budgets. A chat-only API may not support log-likelihood tasks. Put credentials in environment variables, never --model-args. A subset is a smoke run.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" lm-evaluation-harness
-```
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12498,18 +12586,16 @@ Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-lm-evaluation/references/usage.md
 
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
-
 # Broader reasoning and knowledge evaluations
 
 Use EleutherAI's task registry for named benchmarks rather than treating “intelligence” as one number. This folder provides a thin command wrapper; benchmark definitions and scoring stay upstream.
 
 ```bash
-LM_EVALUATION_HARNESS_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" lm-evaluation-harness)"
+LM_EVALUATION_HARNESS_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" lm-evaluation-harness)"
 pip install -e "${LM_EVALUATION_HARNESS_DIR}[hf]"
 lm_eval --help
 lm_eval ls tasks
-python3 "$SKILL_DIR/scripts/lm-evaluation/run.py" --tasks gsm8k \
+python "$SKILL_DIR/scripts/lm-evaluation/run.py" --tasks gsm8k \
   --model hf --model-args pretrained=your-org/your-model \
   --limit 2 --output runs/gsm8k-smoke --dry-run
 ```
@@ -12518,7 +12604,9 @@ Remove `--dry-run` when the required backend and model are installed. Remove `--
 
 For API models, follow the upstream [API model guide](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/docs/API_guide.md). Task requirements vary: log-likelihood tasks cannot automatically run against a chat-only endpoint. An API adapter that runs is not proof that it measures the same task protocol.
 
-Benchmark definitions and scoring remain upstream.
+This replaces no official score definitions. It supplies a reusable entry point for the broad benchmark coverage described by the earlier `ai-benchmarks` skill, while keeping maintained task implementations upstream. The old internal harness had some stub tasks; those are not exported as functioning tools.
+
+**Test status:** wrapper dry-run tested; no new benchmark scores claimed.
 
 ---
 
@@ -12528,61 +12616,30 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-reap-observation
-description: Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.
+description: "Collect expert statistics with pinned Cerebras REAP."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# reap-observation
 
-# REAP expert observation
+Use this tool when the user asks to collect expert statistics with pinned Cerebras REAP.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/reap-observation/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/reap-observation/run.py" --model "$MODEL_ID" --dataset "$DATASET_ID" --name pilot.pt --batches 2 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights.
-
-Observation-only is the default. --batches is per category. Use locally downloaded weights at a recorded revision and a unique observation name; cached artifacts do not prove completeness. --prune-ratio also changes weights and belongs only in a requested pruning run.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" reap
-```
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
 ## skills/model-toolkit-reap-observation/references/usage.md
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-reap-observation/references/usage.md
-
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
 
 # REAP observation pipeline
 
@@ -12593,13 +12650,13 @@ Collect expert routing/activation statistics using the **pinned Cerebras REAP im
 The pinned upstream requires **Python 3.12+**, its specific CUDA/PyTorch stack, and local third-party dependencies. Use a separate Linux GPU environment:
 
 ```bash
-REAP_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" reap)"
+REAP_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" reap)"
 git -C "$REAP_DIR" submodule update --init --recursive
 (cd "$REAP_DIR" && bash scripts/build.sh)
 source "$REAP_DIR/.venv/bin/activate"
 # Download the model at an explicit immutable revision first (hf CLI or snapshot_download).
 # The pinned upstream loader uses local_files_only=True for weights.
-CUDA_VISIBLE_DEVICES=0 python3 "$SKILL_DIR/scripts/reap-observation/run.py" \
+CUDA_VISIBLE_DEVICES=0 python "$SKILL_DIR/scripts/reap-observation/run.py" \
   --model Qwen/Qwen3-30B-A3B \
   --dataset theblackcat102/evol-codealpaca-v1 \
   --batches 2 --batch-size 1 --context 2048 \
@@ -12611,7 +12668,7 @@ Remove `--dry-run` only when that model fits the selected hardware and its archi
 For a larger observation pass choose a **new name**, an explicit corpus/sample budget, and context suitable for the workload:
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1 python3 "$SKILL_DIR/scripts/reap-observation/run.py" \
+CUDA_VISIBLE_DEVICES=0,1 python "$SKILL_DIR/scripts/reap-observation/run.py" \
   --model Qwen/Qwen3-30B-A3B \
   --dataset theblackcat102/evol-codealpaca-v1 \
   --batches 1024 --batch-size 1 --context 2048 \
@@ -12620,7 +12677,7 @@ CUDA_VISIBLE_DEVICES=0,1 python3 "$SKILL_DIR/scripts/reap-observation/run.py" \
 
 Upstream writes under `${REAP_DIR}/artifacts/<model>/<dataset>/` according to its artifact naming rules. `--batches` means batches **per category**, not a universal sample count. Inspect actual observations and sample totals. Upstream can reuse existing observation files: use unique names for changed input contracts and seal completed outputs. This wrapper does not assert that cache existence proves completeness.
 
-Run one observation pass per domain if you want max-over-domain pruning. Use [export.py](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning/export.py) to combine compatible tensor-only observer states into the planner's explicit domain/layer/expert schema. Record corpus and model revisions alongside those states.
+Run one observation pass per domain if you want max-over-domain pruning. Use [export.py](https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning/export.py) to combine compatible tensor-only observer states into the planner's explicit domain/layer/expert schema. Record corpus and model revisions alongside those states.
 
 ## Existing HF pipeline and artifacts
 
@@ -12634,6 +12691,8 @@ Run one observation pass per domain if you want max-over-domain pruning. Use [ex
 
 The calibration card describes its source composition, including science coverage from MMLU. Do not repeat “zero benchmark contamination” as an independently verified guarantee. Audit overlap against the exact benchmarks you plan to report.
 
+**Test status:** upstream entry point/arguments inspected and launcher dry-run tested. No new full observation pass; architecture compatibility and GPU execution are separate gates.
+
 ---
 
 ## REAP expert keep plans
@@ -12642,38 +12701,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-reap-pruning
-description: Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.
+description: "Build global/balanced/max-domain expert keep plans."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# reap-pruning
 
-# REAP expert keep plans
+Use this tool when the user asks to build global/balanced/max-domain expert keep plans.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/reap-pruning/plan.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-uv run --with 'numpy>=1.26,<3' python "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz --keep 192 --criterion massmax --output runs/keep192.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ and NumPy; PyTorch only for observer-state export.
-
-Use finite nonnegative raw summed mass, with positive coverage in every domain/layer. A keep plan does not alter weights. Applying arbitrary plans to packed formats needs architecture-specific surgery. Keep torch.load(weights_only=True) when exporting observer states.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12696,10 +12741,10 @@ Ties resolve by original expert index. The script preserves the actual layer IDs
 Install PyTorch for exporting trusted upstream states. The planner itself only needs NumPy.
 
 ```bash
-python3 "$SKILL_DIR/scripts/reap-pruning/export.py" \
+python "$SKILL_DIR/scripts/reap-pruning/export.py" \
   --domain code=data/code-observer.pt --domain prose=data/prose-observer.pt \
   --metric weighted_expert_frequency_sum --output runs/domains.npz
-python3 "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz \
+python "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz \
   --keep 192 --criterion massmax --output runs/keep192.json
 ```
 
@@ -12715,13 +12760,20 @@ All domains/layers must have positive total observations. The output includes th
 
 ## Apply the plan
 
+For the cross-tool command below, set `REAP_OBSERVATION_SKILL_DIR` to the installed `model-toolkit-reap-observation` skill directory.
+
 A keep plan **does not change weights**. For upstream REAP's own criterion and supported architectures, observation and pruning can be run together:
 
-Use the separately installed model-toolkit-reap-observation skill for that operation, or follow the linked upstream observation documentation.
+```bash
+python "$REAP_OBSERVATION_SKILL_DIR/scripts/reap-observation/run.py" --model Qwen/Qwen3-30B-A3B \
+  --name release-seed42.pt --batches 1024 --prune-ratio 0.25
+```
 
 `--prune-ratio` uses the upstream REAP algorithm, **not** this folder's massmax plan. Applying arbitrary keep lists to packed EXL3/FP4 requires architecture-specific surgery: drop expert tensors, renumber remaining experts, slice matching router rows/biases, update config and tensor manifests, and handle shared experts/MTP explicitly. Existing GLM-5.3 plans and models are linked in the fidelity study; that surgery is not claimed as a generic operation here.
 
 Validate against both original BF16 and pruned BF16 before concluding that a criterion or bit rate preserves quality. Frequency counts alone are not evidence that a rarely routed expert is dispensable.
+
+**Test status:** deterministic selection, domain normalization, malformed dimensions, non-finite inputs and empty coverage tested with synthetic arrays.
 
 ---
 
@@ -12731,40 +12783,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-runtime-checks
-description: Check a local or OpenAI-compatible model endpoint for exact model identity, real completions and structured JSON output, or inspect current server logs for graph initialization.
+description: "Check model identity, completion and structured output."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# runtime-checks
 
-# Model runtime checks
+Use this tool when the user asks to check model identity, completion and structured output.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/runtime-checks/smoke.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/runtime-checks/smoke.py" --base-url "$MODEL_BASE_URL" --model "$MODEL_ID" --output runs/runtime-smoke.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+; a user-selected OpenAI-compatible endpoint or server log.
-
-A model listing is not weight identity. JSON support failure is a feature failure; a smoke pass does not establish task quality, long-context stability, tool use or live CUDA graph execution. Use logs from the current server process.
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12778,7 +12814,7 @@ Check the exact served model ID and real completions:
 
 ```bash
 export OPENAI_API_KEY='your-key'
-python3 "$SKILL_DIR/scripts/runtime-checks/smoke.py" --base-url http://localhost:8000/v1 \
+python "$SKILL_DIR/scripts/runtime-checks/smoke.py" --base-url http://localhost:8000/v1 \
   --model your-served-model --output runs/runtime-smoke.json
 ```
 
@@ -12787,13 +12823,15 @@ The script checks `/models`, an exact arithmetic answer, and JSON output using `
 Audit graph/runtime log evidence with the script recovered from the EXL3 runtime skill:
 
 ```bash
-python3 "$SKILL_DIR/scripts/runtime-checks/assert_graph_runtime.py" --log runs/server.log \
+python "$SKILL_DIR/scripts/runtime-checks/assert_graph_runtime.py" --log runs/server.log \
   --model your-served-model
 ```
 
 Use repeated `--require REGEX` for runtime-specific evidence. Read the script's default patterns and use the **current process's log**, not a stale log from another launch. A regex match does not independently prove a live GPU graph or serving endpoint. A listed model does not prove its weights match your expected checkpoint; preserve source revision and sealed weight manifests too.
 
 These are smoke checks. Full context, vision/video, tool calling, speculative-token correctness, long-run stability, and task quality need their own evidence. Never replace coding/GPQA/KL with a successful health endpoint.
+
+**Test status:** mock API identity/completion/JSON checks and graph-log pattern checks tested locally.
 
 ---
 
@@ -12803,63 +12841,30 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-scicode
-description: Evaluate scientific code generation through the official SciCode Inspect evaluator, preserving executable-test artifacts and separate subproblem and fully solved problem scores.
+description: "Scientific code generation through official Inspect harness."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# scicode
 
-# SciCode evaluation
+Use this tool when the user asks to scientific code generation through official Inspect harness.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/scicode/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/scicode/run.py" --model "openai/$MODEL_ID" --test-data data/test_data.h5 --output runs/scicode-smoke --split validation --limit 1 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ for the wrapper; pinned SciCode, Inspect and scientific dependencies in a disposable environment.
-
-The evaluator executes generated scientific code: use a disposable environment without personal credentials. Obtain the official HDF5 test data. Subproblem and fully solved problem rates have different denominators. Keep background, sampling and token budget matched across models.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" scicode
-```
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
 ## skills/model-toolkit-scicode/references/usage.md
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-scicode/references/usage.md
-
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
 
 # SciCode
 
@@ -12868,8 +12873,8 @@ Small launcher around SciCode's **official Inspect evaluator**. It measures scie
 In a disposable evaluation machine/container:
 
 ```bash
-SCICODE_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" scicode)"
-pip install -e "${SCICODE_DIR}"
+SCICODE_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" scicode)"
+pip install -e "$SCICODE_DIR"
 pip install inspect-ai
 ```
 
@@ -12878,7 +12883,7 @@ Download `test_data.h5` from the authors' link in the [SciCode README](https://g
 ```bash
 export OPENAI_API_KEY='your-key'
 export OPENAI_BASE_URL='http://your-server:8000/v1'
-python3 "$SKILL_DIR/scripts/scicode/run.py" --model openai/your-model \
+python "$SKILL_DIR/scripts/scicode/run.py" --model openai/your-model \
   --test-data data/test_data.h5 --output runs/scicode-smoke \
   --split validation --limit 1 --dry-run
 ```
@@ -12886,6 +12891,8 @@ python3 "$SKILL_DIR/scripts/scicode/run.py" --model openai/your-model \
 Remove `--dry-run` to run. For the full test split, use `--split test` and omit `--limit`. The default includes background, temperature 1.0, top-p 0.95, and a 64,000-token budget, following the earlier REAP comparison workflow. Use identical settings on both candidates. Report **subproblem** and **fully solved problem** scores separately; they have different denominators.
 
 The launcher runs from the official evaluator's directory and saves Inspect logs beneath your output path. Keep generation traces and verifier artifacts. Generated code is executed by the harness: use the disposable evaluation environment, not a personal workstation with credentials.
+
+**Test status:** command construction checked against upstream instructions and tested locally; scientific test execution not repeated in this release.
 
 ---
 
@@ -12895,55 +12902,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-terminal-bench
-description: Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.
+description: "Agentic terminal tasks through Harbor (2.1 default)."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# terminal-bench
 
-# Terminal-Bench evaluation
+Use this tool when the user asks to agentic terminal tasks through Harbor (2.1 default).
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/terminal-bench/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/terminal-bench/run.py" --model "openai/$MODEL_ID" --jobs-dir runs/terminal-smoke --limit 1 --attempts 1 --dry-run
-```
-
-The command previews the actual launcher without downloading dependencies or starting a GPU job. For an authorized run with known dependencies, omit `--dry-run`; retain a user-requested sample limit.
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ for the wrapper; Harbor dependencies, Docker or a supported sandbox, and a container-reachable endpoint.
-
-The default dataset is Terminal-Bench 2.1; pin the registry snapshot as well as the harness. Container localhost is not the host endpoint. Retain every attempt and separate infrastructure failures from model failures. Run generated commands in the task sandbox.
-
-## If an upstream dependency is missing
-
-Fetch only the dependency needed for this action, then install its documented
-dependencies in the user's selected environment. The fetcher checks the recorded
-commit and rejects tracked modifications; it does not install or execute upstream
-code. Keep untrusted artifacts out of those checkouts. Checkouts live in the
-platform cache; `MODEL_TOOLKIT_CACHE` overrides its root. Never download into the
-installed skill package.
-
-```bash
-python3 "$SKILL_DIR/scripts/fetch_upstream.py" harbor
-```
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -12951,19 +12927,17 @@ Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/model-toolkit-terminal-bench/references/usage.md
 
-Resolve `SKILL_DIR` as described in SKILL.md. Setup examples capture each dependency checkout path from the fetcher; checkouts live in the platform cache, not this workspace.
-
 # Terminal-Bench
 
 Runs the official Harbor harness. **2.1 is the default**, explicitly selected as `terminal-bench/terminal-bench-2-1`; the old local wrapper's 2.0 default is not carried forward.
 
 ## Install
 
-From the user workspace, in a separate Python environment with Docker available:
+From the toolkit root, in a separate Python environment with Docker available:
 
 ```bash
-HARBOR_DIR="$(python3 "$SKILL_DIR/scripts/fetch_upstream.py" harbor)"
-pip install -e "${HARBOR_DIR}"
+HARBOR_DIR="$(python "$SKILL_DIR/scripts/fetch_upstream.py" harbor)"
+pip install -e "$HARBOR_DIR"
 harbor run --help
 docker info
 ```
@@ -12973,7 +12947,7 @@ docker info
 First validate the harness and verifier with one oracle task:
 
 ```bash
-python3 "$SKILL_DIR/scripts/terminal-bench/run.py" --agent oracle --limit 1 --attempts 1 --jobs-dir runs/tb21-oracle
+python "$SKILL_DIR/scripts/terminal-bench/run.py" --agent oracle --limit 1 --attempts 1 --jobs-dir runs/tb21-oracle
 ```
 
 Then point the model agent at your endpoint. Use a URL reachable from the **agent container**; `localhost` inside Docker is not the host. Configure any agent-specific endpoint settings supported by your pinned Harbor agent.
@@ -12981,9 +12955,9 @@ Then point the model agent at your endpoint. Use a URL reachable from the **agen
 ```bash
 export OPENAI_API_KEY='your-key'
 export OPENAI_BASE_URL='http://host.docker.internal:8000/v1'
-python3 "$SKILL_DIR/scripts/terminal-bench/run.py" --model openai/your-model \
+python "$SKILL_DIR/scripts/terminal-bench/run.py" --model openai/your-model \
   --limit 1 --attempts 1 --jobs-dir runs/tb21-model-smoke
-python3 "$SKILL_DIR/scripts/terminal-bench/run.py" --model openai/your-model \
+python "$SKILL_DIR/scripts/terminal-bench/run.py" --model openai/your-model \
   --concurrency 1 --attempts 2 --timeout-multiplier 2 \
   --jobs-dir runs/tb21-full
 ```
@@ -12996,6 +12970,8 @@ Preserve the entire jobs directory: task config, each attempt, trajectories, ver
 
 Use a non-scoring pilot to size timeouts; allow at least 25% headroom over measured task needs and ensure an outer watchdog is not shorter than Harbor. Two attempts means retaining both, not choosing the better one. Connection errors, crashed verifiers, OOMs and Docker failures make a run incomplete; never silently count them as model failures or drop them from the denominator. Review agent timeout semantics separately from infrastructure timeouts.
 
+**Test status:** command construction and argument handling tested locally; no full Docker task run in this release. [Harbor](https://github.com/laude-institute/harbor) and [Terminal-Bench](https://www.tbench.ai/) own the harness and dataset.
+
 ---
 
 ## Model throughput analysis
@@ -13004,38 +12980,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 ---
 name: model-toolkit-throughput
-description: Analyze exact committed-token emission traces to compare local model throughput, per-stream speed and time to first token over a shared concurrency window.
+description: "Measure a common token-emission window from traces."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# throughput
 
-# Model throughput analysis
+Use this tool when the user asks to measure a common token-emission window from traces.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/throughput/analyze.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+; exact token IDs and timestamps from the serving runtime.
-
-Use committed target tokens, one clock domain and matched sampling, context, cache and thinking settings. SSE chunks and character counts are not token events. A speedup needs separate quality and stability evidence.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.
 
 ---
 
@@ -13045,10 +13007,10 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/mod
 
 # Throughput comparison
 
-Analyze exact token-emission events using one shared all-stream window. This uses a shared token-emission window; it does not estimate tokens from characters, SSE chunks or an engine dashboard.
+Analyze exact token-emission events using one shared all-stream window. This implements the earlier **matched-window** skill; it does not estimate tokens from characters, SSE chunks or an engine dashboard.
 
 ```bash
-python3 "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
+python "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
 ```
 
 Minimal trace schema (toy timestamps):
@@ -13072,10 +13034,12 @@ It measures `(latest first token, earliest last token]`, reports aggregate tok/s
 The original report renderer is also included:
 
 ```bash
-python3 "$SKILL_DIR/scripts/throughput/render_matrix.py" baseline.json candidate.json
+python "$SKILL_DIR/scripts/throughput/render_matrix.py" baseline.json candidate.json
 ```
 
 Each input needs `c1`, `c2`, `c4` objects with `throughput_tok_s`; optional `cpu_peak_c` and `gpu_peak_c` decorate the table. The renderer does not validate that the measurements used a matched protocol; perform that check first. Attach [quality evidence](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/) and named task/KL comparisons before promoting a speed improvement.
+
+**Test status:** shared-window math, exact-token requirements, missing overlap and malformed inputs tested locally. No real tok/s result generated for this release.
 
 ---
 

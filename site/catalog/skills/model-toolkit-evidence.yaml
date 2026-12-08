@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-evidence'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/evidence/seal_evidence.py" runs/finished-job --verify
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/evidence/seal_evidence.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

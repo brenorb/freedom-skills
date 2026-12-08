@@ -1,9 +1,9 @@
 # Throughput comparison
 
-Analyze exact token-emission events using one shared all-stream window. This uses a shared token-emission window; it does not estimate tokens from characters, SSE chunks or an engine dashboard.
+Analyze exact token-emission events using one shared all-stream window. This implements the earlier **matched-window** skill; it does not estimate tokens from characters, SSE chunks or an engine dashboard.
 
 ```bash
-python3 "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
+python "$SKILL_DIR/scripts/throughput/analyze.py" --trace trace.json --output runs/throughput.json
 ```
 
 Minimal trace schema (toy timestamps):
@@ -27,7 +27,9 @@ It measures `(latest first token, earliest last token]`, reports aggregate tok/s
 The original report renderer is also included:
 
 ```bash
-python3 "$SKILL_DIR/scripts/throughput/render_matrix.py" baseline.json candidate.json
+python "$SKILL_DIR/scripts/throughput/render_matrix.py" baseline.json candidate.json
 ```
 
 Each input needs `c1`, `c2`, `c4` objects with `throughput_tok_s`; optional `cpu_peak_c` and `gpu_peak_c` decorate the table. The renderer does not validate that the measurements used a matched protocol; perform that check first. Attach [quality evidence](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/) and named task/KL comparisons before promoting a speed improvement.
+
+**Test status:** shared-window math, exact-token requirements, missing overlap and malformed inputs tested locally. No real tok/s result generated for this release.

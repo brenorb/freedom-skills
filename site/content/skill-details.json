@@ -2083,7 +2083,7 @@
       "Plan a four-Spark deployment using my existing switch."
     ],
     "demo": {
-      "prompt": "Check the current model endpoint on my DGX Spark.",
+      "prompt": "Check the GPUs in my DGX Spark fleet.",
       "steps": [
         {
           "kind": "match",
@@ -2091,25 +2091,25 @@
         },
         {
           "kind": "run",
-          "text": "Query the user-selected model endpoint.",
-          "cmd": "curl --fail --silent --show-error \"$MODEL_BASE_URL/models\""
+          "text": "Check the user-selected Spark over SSH.",
+          "cmd": "ssh \"$SPARK_HOST\" nvidia-smi -L"
         },
         {
           "kind": "check",
-          "text": "Inspect the served identity and current service logs, then validate a real completion."
+          "text": "Read the upstream reference matching the known fleet size."
         },
         {
           "kind": "confirm",
-          "text": "Use this verified endpoint for the selected client?",
+          "text": "Use the matching recipe for the selected deployment?",
           "action": "Use"
         }
       ],
-      "result": "A topology-aware diagnosis or deployment plan with verified model identity and explicit limitations."
+      "result": "Fleet-specific upstream instructions and recipe references."
     },
     "caveats": [
-      "Recipes must support the exact model, TP degree and fabric; three-node splits are not universal.",
-      "Preserve management access and backups before network changes; do not reboot or stop unrelated services for diagnostics.",
-      "A public recipe does not guarantee public weights or a measured speed on your fleet."
+      "Check free memory and disk before loading; run one large model per Spark at a time.",
+      "Speeds depend on the task and prompt length; model recipes and supported topologies differ.",
+      "Use the linked recipe repositories rather than inventing flags, images or model repositories."
     ],
     "needs": "One to four DGX Sparks running DGX OS, SSH access, and supported QSFP cabling for multi-node workloads",
     "music": null
@@ -2131,8 +2131,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/calibration/check.py\" --corpus data/calibration.jsonl --output runs/calibration.json"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/calibration/check.py\" --help"
         },
         {
           "kind": "check",
@@ -2170,8 +2170,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/deep-swe/run.py\" --model \"openai/$MODEL_ID\" --jobs-dir runs/deepswe-smoke --limit 1 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/deep-swe/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2209,8 +2209,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/evidence/seal_evidence.py\" runs/finished-job --verify"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/evidence/seal_evidence.py\" --help"
         },
         {
           "kind": "check",
@@ -2249,8 +2249,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/exl3-quantization/run.py\" --input models/source --output models/exl3-4bpw --work runs/exl3-work --bits 4 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/exl3-quantization/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2288,8 +2288,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/gpqa-diamond/run.py\" --csv data/gpqa_diamond.csv --base-url \"$MODEL_BASE_URL\" --model \"$MODEL_ID\" --limit 2 --output runs/gpqa-smoke"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/gpqa-diamond/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2327,8 +2327,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/kl-divergence/compare.py\" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/kl-divergence/compare.py\" --help"
         },
         {
           "kind": "check",
@@ -2366,8 +2366,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/lm-evaluation/run.py\" --tasks gsm8k --model hf --model-args \"pretrained=$MODEL_ID\" --output runs/lm-eval-smoke --limit 2 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/lm-evaluation/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2405,8 +2405,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/reap-observation/run.py\" --model \"$MODEL_ID\" --dataset \"$DATASET_ID\" --name pilot.pt --batches 2 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/reap-observation/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2444,8 +2444,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "uv run --with numpy python \"$SKILL_DIR/scripts/reap-pruning/plan.py\" --observations runs/domains.npz --keep 192 --criterion massmax --output runs/keep192.json"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/reap-pruning/plan.py\" --help"
         },
         {
           "kind": "check",
@@ -2483,8 +2483,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/runtime-checks/smoke.py\" --base-url \"$MODEL_BASE_URL\" --model \"$MODEL_ID\" --output runs/runtime-smoke.json"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/runtime-checks/smoke.py\" --help"
         },
         {
           "kind": "check",
@@ -2522,8 +2522,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/scicode/run.py\" --model \"openai/$MODEL_ID\" --test-data data/test_data.h5 --output runs/scicode-smoke --split validation --limit 1 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/scicode/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2561,8 +2561,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/terminal-bench/run.py\" --model \"openai/$MODEL_ID\" --jobs-dir runs/terminal-smoke --limit 1 --attempts 1 --dry-run"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/terminal-bench/run.py\" --help"
         },
         {
           "kind": "check",
@@ -2600,8 +2600,8 @@
         },
         {
           "kind": "run",
-          "text": "Run the requested action with user-selected inputs and output paths.",
-          "cmd": "python3 \"$SKILL_DIR/scripts/throughput/analyze.py\" --trace trace.json --output runs/throughput.json"
+          "text": "Read the bundled command options, then run with the selected inputs.",
+          "cmd": "python \"$SKILL_DIR/scripts/throughput/analyze.py\" --help"
         },
         {
           "kind": "check",

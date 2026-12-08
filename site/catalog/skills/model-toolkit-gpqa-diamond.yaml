@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-gpqa-diamond'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv --base-url "$MODEL_BASE_URL" --model "$MODEL_ID" --limit 2 --output runs/gpqa-smoke
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

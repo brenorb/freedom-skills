@@ -1,51 +1,41 @@
 ---
 name: dgx-spark-fleet
-description: Set up, serve models on, monitor and troubleshoot one to four NVIDIA DGX Sparks, including QSFP links, NCCL tests and model recipes matched to the fleet topology.
+description: "Set up and run 1 to 4 NVIDIA DGX Sparks (GB10) for local AI. Covers first boot, linking Sparks (cable, 3-Spark ring, 4-Spark switch or ring), picking and serving the best models per fleet size, monitoring, and fixes. Use when someone owns or is buying DGX Sparks, asks what model to run on N Sparks, or needs to link, serve, or debug them."
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   repository: "https://github.com/0xSero/dgx-spark-fleet"
 ---
+# DGX Spark fleet (1 to 4 Sparks)
 
-# DGX Spark fleet
+## Step 1: find the fleet size, then read ONE file
 
-NVIDIA DGX Spark GB10 running DGX OS; SSH from Linux, macOS or Windows. Multi-node recipes require the documented QSFP fabric and Linux tools.
+Ask how many Sparks the user has (or check: `ssh <host> nvidia-smi -L` on each). Then read only the matching file:
 
-Start with the requested action: for a running endpoint, query its model list; for
-a serving failure, inspect the current container log. Set `MODEL_BASE_URL` and
-`SPARK_HOST` from the user's endpoint and SSH configuration.
+| Sparks | Read | What it covers |
+|---|---|---|
+| 1 | `references/1-spark.md` | first boot, remote access, first model, one-Spark recipes |
+| 2 | `references/2-sparks.md` | the cable, linking two, passwordless SSH, NCCL test, two-Spark recipes |
+| 3 | `references/3-sparks.md` | three-cable ring, three-Spark recipes |
+| 4 | `references/4-sparks.md` | switch or switchless ring, four-Spark recipes |
 
-```bash
-curl --fail --silent --show-error "$MODEL_BASE_URL/models"
-ssh "$SPARK_HOST" nvidia-smi
-```
+Every multi-Spark file assumes each Spark already passed the 1-Spark setup. For 2+ Sparks, read `1-spark.md` sections 1 to 3 first if the boxes are new.
 
-Use the known fleet size and read the matching reference. Ask for the size only if
-it is missing and changes the action. New fleets need the initial setup sections
-in [one Spark](references/1-spark.md) before multi-node setup.
+## Step 2: shared references, only when needed
 
-| Fleet | Reference |
-| --- | --- |
-| One | [First boot, serving and monitoring](references/1-spark.md) |
-| Two | [Direct link and NCCL](references/2-sparks.md) |
-| Three | [Three-node ring](references/3-sparks.md) |
-| Four | [Switch or experimental ring](references/4-sparks.md) |
+- `references/models.md`: the model index. Best model per fleet size, build, size, recipe link, measured speed.
+- `references/troubleshooting.md`: fixes for the common failures (won't load, OOM, NCCL hangs, slow link, sm_121 errors).
 
-Read [model selection](references/models.md) for a new deployment and
-[troubleshooting](references/troubleshooting.md) for failures. Recipe links are
-starting points: verify current architecture support, immutable model/image
-revisions and requirements before selecting one. Do not reuse a historical
-speed claim as a measurement of this fleet.
+## Facts to keep straight
 
-One Spark has 128 GB shared CPU/GPU memory; usable capacity depends on the OS,
-model, KV cache and other processes. Cluster memory is distributed, not one
-shared GPU allocation. TP3 requires model dimensions that split into three.
+- One Spark: GB10 chip, 128 GB shared LPDDR5X (about 120 GB usable for models), 273 GB/s, ConnectX-7 with two QSFP ports (200 Gb/s total), 10 GbE, 240 W power brick, DGX OS (Ubuntu 24.04, arm64). GPU is compute capability 12.1 (`sm_121`).
+- Decode speed is bound by memory bandwidth, so pick mixture-of-experts models with few active parameters, 4-bit weights (NVFP4 or EXL3), and a speculative decoder (MTP, DSpark, DFlash2) where the recipe offers one.
+- Linking Sparks with tensor parallelism adds memory and bandwidth: 2 = 256 GB / 546 GB/s, 3 = 384 GB / 819 GB/s, 4 = 512 GB / 1,092 GB/s. NVIDIA measured decode at 2.0x on two and 3.7x on four.
+- Speeds with speculative decoding depend on the task. Always report tok/s with the task (prose, code, JSON) and the prompt length.
 
-Keep management networking separate from the model fabric. Substitute discovered
-interface names and user-chosen non-conflicting subnets in network templates.
-For network changes, retain a backup and use a recoverable apply procedure before
-committing it. Restrict model APIs to loopback, authenticated trusted networks or
-an SSH tunnel; local inference is private only when inputs remain on trusted
-hosts. Do not stop unrelated containers or reboot machines for a diagnostic task.
+## Rules
 
-Adapted from [0xSero/dgx-spark-fleet](https://github.com/0xSero/dgx-spark-fleet/tree/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet), under the [MIT license](LICENSE).
+- Use the recipe repos linked in the reference files. Don't invent flags, images or model repos; if something isn't covered, say so and check the recipe README.
+- Check free memory and disk before loading: `free -g`, `df -h`. One large model per Spark at a time.
+- Never put Hugging Face tokens in commands or repos; use a `.env` file.
+- The QSFP link needs a QSFP cable. USB-C and the 10 GbE port can't carry multi-Spark inference.

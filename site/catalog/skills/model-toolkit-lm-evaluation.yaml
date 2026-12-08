@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-lm-evaluation'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/lm-evaluation/run.py" --tasks gsm8k --model hf --model-args "pretrained=$MODEL_ID" --output runs/lm-eval-smoke --limit 2 --dry-run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/lm-evaluation/run.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-deep-swe'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/deep-swe/run.py" --model "openai/$MODEL_ID" --jobs-dir runs/deepswe-smoke --limit 1 --dry-run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/deep-swe/run.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

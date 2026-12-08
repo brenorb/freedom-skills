@@ -14,21 +14,21 @@ prompts:
 - Help me choose a model recipe for my single DGX Spark.
 - Plan a four-Spark deployment using my existing switch.
 caveats:
-- Recipes must support the exact model, TP degree and fabric; three-node splits are not universal.
-- Preserve management access and backups before network changes; do not reboot or stop unrelated services for diagnostics.
-- A public recipe does not guarantee public weights or a measured speed on your fleet.
+- Check free memory and disk before loading; run one large model per Spark at a time.
+- Speeds depend on the task and prompt length; model recipes and supported topologies differ.
+- Use the linked recipe repositories rather than inventing flags, images or model repositories.
 demo:
-  prompt: Check the current model endpoint on my DGX Spark.
+  prompt: Check the GPUs in my DGX Spark fleet.
   steps:
   - kind: match
     text: 'Recognized the skill: dgx-spark-fleet'
   - kind: run
-    text: Query the user-selected model endpoint.
-    cmd: curl --fail --silent --show-error "$MODEL_BASE_URL/models"
+    text: Check the user-selected Spark over SSH.
+    cmd: ssh "$SPARK_HOST" nvidia-smi -L
   - kind: check
-    text: Inspect the served identity and current service logs, then validate a real completion.
+    text: Read the upstream reference matching the known fleet size.
   - kind: confirm
-    text: Use this verified endpoint for the selected client?
+    text: Use the matching recipe for the selected deployment?
     action: Use
-  result: A topology-aware diagnosis or deployment plan with verified model identity and explicit limitations.
+  result: Fleet-specific upstream instructions and recipe references.
 music: null

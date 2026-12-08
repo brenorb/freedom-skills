@@ -12,16 +12,8 @@
   "scope": {
     "backbone_layers": 1,
     "routed_experts_per_layer": 1,
-    "quantized_projections": [
-      "w1",
-      "w2",
-      "w3"
-    ],
-    "preserve_source_precision": [
-      "attention",
-      "embeddings",
-      "lm_head"
-    ]
+    "quantized_projections": ["w1", "w2", "w3"],
+    "preserve_source_precision": ["attention", "embeddings", "lm_head"]
   },
   "calibration": {
     "tokens": 1048576,
@@ -29,33 +21,12 @@
     "natural_topk_routing": true,
     "forced_expert_activation": false,
     "route_floor": 1024,
-    "axes": [
-      "general",
-      "legal",
-      "code_agentic",
-      "reasoning_termination"
-    ],
-    "required_reports": [
-      "route_counts_by_layer_and_expert",
-      "capture_digest"
-    ],
+    "axes": ["general", "legal", "code_agentic", "reasoning_termination"],
+    "required_reports": ["route_counts_by_layer_and_expert", "capture_digest"],
     "reuse_capture_for_all_variants": true
   },
-  "integer_caches": [
-    2,
-    3,
-    4,
-    5
-  ],
-  "variants": [
-    "2.0",
-    "2.5",
-    "3.0",
-    "3.5",
-    "4.0",
-    "4.5",
-    "5.0"
-  ],
+  "integer_caches": [2, 3, 4, 5],
+  "variants": ["2.0", "2.5", "3.0", "3.5", "4.0", "4.5", "5.0"],
   "fractional_allocation": {
     "unit": "expert_triplet_w1_w2_w3",
     "priority": "measured_calibration_error_reduction",
@@ -66,36 +37,22 @@
     "cuda_graphs_required": true,
     "expert_parallel": false,
     "initial_mtp": false,
-    "forbidden_flags": [
-      "eager execution",
-      "disabled CUDA graphs"
-    ],
+    "forbidden_flags": ["eager execution", "disabled CUDA graphs"],
     "known_blockers": []
   },
   "infrastructure": {
     "minimum_free_bytes": 2199023255552,
-    "worker_counts": [
-      4,
-      8
-    ],
+    "worker_counts": [4, 8],
     "gpu_class": "H200",
     "compute_deadline_hours": 20
   },
   "publication": {
     "namespace": "owner",
     "suite_repo": "owner/model-EXL3",
-    "public": false,
-    "gated": true,
+    "public": true,
+    "gated": false,
     "upload_only_after_manifest_pass": true,
-    "auto_start_next_variant": false,
-    "incremental_assemble_upload_order": [
-      "3.0",
-      "4.0",
-      "2.5",
-      "3.5",
-      "4.5",
-      "5.0",
-      "2.0"
-    ]
+    "auto_start_next_variant": true,
+    "incremental_assemble_upload_order": ["3.0", "4.0", "2.5", "3.5", "4.5", "5.0", "2.0"]
   }
 }

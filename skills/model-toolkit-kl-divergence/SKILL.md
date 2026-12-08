@@ -1,34 +1,20 @@
 ---
 name: model-toolkit-kl-divergence
-description: Capture or compare full-vocabulary teacher-forced logits to measure forward KL divergence and top-token agreement between original, pruned or quantized models.
+description: "Full-vocabulary forward KL with aligned capture checks."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# kl-divergence
 
-# Model KL divergence
+Use this tool when the user asks to full-vocabulary forward KL with aligned capture checks.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/kl-divergence/compare.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-uv run --with 'numpy>=1.26,<3' python "$SKILL_DIR/scripts/kl-divergence/compare.py" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ and NumPy for comparison; PyTorch, Transformers, accelerate and safetensors for capture.
-
-Both captures need identical tokenizer identity, token panel, positions, vocabulary and sequence lengths. Use FP32 stored logits; storage precision is not compute precision. Chat API top-k logprobs are insufficient. Transformers capture does not support arbitrary packed EXL3 runtimes. KL is not task accuracy.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.

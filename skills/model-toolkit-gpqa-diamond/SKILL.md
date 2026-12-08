@@ -1,36 +1,20 @@
 ---
 name: model-toolkit-gpqa-diamond
-description: Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.
+description: "198-question science reasoning evaluation."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# gpqa-diamond
 
-# GPQA Diamond evaluation
+Use this tool when the user asks to 198-question science reasoning evaluation.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv --base-url "$MODEL_BASE_URL" --model "$MODEL_ID" --limit 2 --output runs/gpqa-smoke
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+; authorized GPQA Diamond CSV and an OpenAI-compatible endpoint.
-
-Obtain the gated dataset under its terms. Full Diamond requires all 198 rows without --limit. Request errors withhold the score; truncations remain visible. The strict final Answer parser differs from some older protocols. Preserve returned reasoning privately and do not publish gated questions or answers.
-
-Use credentials from the environment. The selected endpoint receives task inputs; use a user-controlled endpoint for private material. Retain request and verifier failures, and distinguish a smoke run, an incomplete run and a full evaluation.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.

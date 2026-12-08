@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-kl-divergence'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: uv run --with numpy python "$SKILL_DIR/scripts/kl-divergence/compare.py" --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json --output runs/kld.json
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/kl-divergence/compare.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

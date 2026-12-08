@@ -12,11 +12,11 @@ Make the controller fail before expensive GPU work when source, calibration, sto
 | `scope` | Routed layers, experts/layer, quantized projections, retained components |
 | `calibration` | Token budget, real-text floor, axes, route floor, natural routing, reports, one-capture reuse |
 | `integer_caches` | Integer encodings needed to compose all requested variants |
-| `variants` | Exact requested target ladder |
+| `variants` | Exact public target ladder |
 | `fractional_allocation` | Whole allocation unit, lower/upper counts or rule, measured ranking metric |
 | `runtime` | Initial TP, graph requirement, delegated formats, forbidden fallbacks, known blockers |
 | `infrastructure` | Minimum free bytes, allowed worker counts, GPU class, compute deadline |
-| `publication` | Optional destination and visibility, upload gates, requested scheduling order |
+| `publication` | Namespace, suite, public/ungated state, upload gates, auto-next order |
 
 ## Minimal example
 
@@ -72,16 +72,14 @@ Make the controller fail before expensive GPU work when source, calibration, sto
   "publication": {
     "namespace": "owner",
     "suite_repo": "owner/model-EXL3",
-    "public": false,
-    "gated": true,
+    "public": true,
+    "gated": false,
     "upload_only_after_manifest_pass": true,
-    "auto_start_next_variant": false,
+    "auto_start_next_variant": true,
     "incremental_assemble_upload_order": ["3.0", "4.0", "2.5", "3.5", "4.5", "5.0", "2.0"]
   }
 }
 ```
-
-Publication fields describe an optional later release. A valid configuration does not authorize uploads, public visibility or automatic continuation. Keep artifacts local unless the user requests a named destination. Replace the sample infrastructure and tensor policy with the actual campaign requirements.
 
 ## Controller invariants
 
@@ -92,9 +90,9 @@ Publication fields describe an optional later release. A valid configuration doe
 - Run a watchdog that appends GPU utilization, memory, power, temperature, and disk free space.
 - Preserve `FAILED` state and logs on interruption. Do not erase partial caches.
 - A resume may trust only checksum-verified capture, chunks, shards, and remote commits.
-- When uploads are explicitly requested, upload only a completed, verified variant to the selected destination; otherwise retain local artifacts.
-- For an explicitly requested remote release, finalize only after all required remote snapshots pass.
+- Upload one completed variant before assembling the next when storage is constrained.
+- Finalize suite and collection only after all required remote snapshots pass.
 
 ## Time-budget policy
 
-After the first deterministic chunk, calculate measured throughput and ETA. If the complete ladder exceeds the remaining budget, finish the current priority artifact, preserve the shared capture and caches, and exit resumably. This changes scheduling, not the requested end state.
+After the first deterministic chunk, calculate measured throughput and ETA. If the complete ladder exceeds the remaining budget, finish the current priority artifact, upload it, preserve the shared capture and caches, and exit resumably. This changes scheduling, not the requested end state.

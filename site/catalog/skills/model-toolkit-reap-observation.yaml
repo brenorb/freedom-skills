@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-reap-observation'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/reap-observation/run.py" --model "$MODEL_ID" --dataset "$DATASET_ID" --name pilot.pt --batches 2 --dry-run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/reap-observation/run.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

@@ -1,0 +1,557 @@
+[
+  {
+    "path": "skills/model-toolkit-calibration/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "bb26bbb8df2f9dedfe55c4c38733ba705c3d7cc46b1d00c9a971f142ca28efda",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python calibration/check.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/calibration/check.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-calibration/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration/README.md",
+    "skill_body": false,
+    "upstream_sha256": "2ae79c6ed97451acc3051e9bae9ff17614ba919c8c98642761658b28924503a5",
+    "path_substitutions": [
+      {
+        "upstream": "python calibration/check.py",
+        "packaged": "python \"$SKILL_DIR/scripts/calibration/check.py\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-deep-swe/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "892e239505d665bc00fca7efb937a2beeab52d9dd5e87b71920dbee607c6f65e",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python deep-swe/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/deep-swe/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-deep-swe/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/deep-swe/README.md",
+    "skill_body": false,
+    "upstream_sha256": "e783569698110a99e63b045f7579ec9c3db36b55628a26306a4e9732ed0ca38e",
+    "path_substitutions": [
+      {
+        "upstream": "python deep-swe/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/deep-swe/run.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch deep-swe",
+        "packaged": "DEEP_SWE_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" deep-swe)\""
+      },
+      {
+        "upstream": "python toolkit.py fetch pier",
+        "packaged": "PIER_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" pier)\""
+      },
+      {
+        "upstream": "pip install -e .external/pier",
+        "packaged": "pip install -e \"$PIER_DIR\""
+      },
+      {
+        "upstream": "`upstreams.json`",
+        "packaged": "[upstreams.json](../scripts/upstreams.json)"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-evidence/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "631e16f7e8ac1dcde4caf50c2cd5d4c868cd3195bd23a53a248b1a50582a81dc",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python evidence/seal_evidence.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/evidence/seal_evidence.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-evidence/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence/README.md",
+    "skill_body": false,
+    "upstream_sha256": "6555a8fa4e0236a991b41e4d975c8ee0d9bffce6dc805f07c3aa86522ee2c6a7",
+    "path_substitutions": [
+      {
+        "upstream": "python evidence/seal_evidence.py",
+        "packaged": "python \"$SKILL_DIR/scripts/evidence/seal_evidence.py\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-exl3-quantization/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "b39fd3a038c2fac831cfc7f9b7f284b20292ba04e0eeb2e8ddc35a9a559d17be",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python exl3-quantization/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/exl3-quantization/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-exl3-quantization/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization/README.md",
+    "skill_body": false,
+    "upstream_sha256": "b70b34f59c3ee3509febe0190afeef358a01ac25cca7473aa8df5fc702e13e60",
+    "path_substitutions": [
+      {
+        "upstream": "python exl3-quantization/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/exl3-quantization/run.py\""
+      },
+      {
+        "upstream": "python exl3-quantization/validate_campaign.py",
+        "packaged": "python \"$SKILL_DIR/scripts/exl3-quantization/validate_campaign.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch exllamav3",
+        "packaged": "EXLLAMAV3_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" exllamav3)\""
+      },
+      {
+        "upstream": "pip install -e .external/exllamav3",
+        "packaged": "pip install -e \"$EXLLAMAV3_DIR\""
+      },
+      {
+        "upstream": "python .external/exllamav3/convert.py",
+        "packaged": "python \"$EXLLAMAV3_DIR/convert.py\""
+      },
+      {
+        "upstream": "[calibration tool](../calibration/)",
+        "packaged": "[calibration tool](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration/)"
+      },
+      {
+        "upstream": "[campaign contract](campaign-contract.md)",
+        "packaged": "[campaign contract](../scripts/exl3-quantization/campaign-contract.md)"
+      },
+      {
+        "upstream": "[Runtime checks](../runtime-checks/)",
+        "packaged": "[Runtime checks](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/)"
+      },
+      {
+        "upstream": "[evidence sealing](../evidence/)",
+        "packaged": "[evidence sealing](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence/)"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-gpqa-diamond/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "d55c14499df230472277510e21ca2d904a0342e3fd552dc02a13153af8eb55b5",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python gpqa-diamond/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/gpqa-diamond/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-gpqa-diamond/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond/README.md",
+    "skill_body": false,
+    "upstream_sha256": "bb4ea2bd3c9773d6eaa86ef0b7c10054351dc6b68a00d74df57989d32b56420b",
+    "path_substitutions": [
+      {
+        "upstream": "python gpqa-diamond/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/gpqa-diamond/run.py\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-kl-divergence/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "9726dec533fd73c18dee64269b769344bc09127b2281010ac4d53c006e133197",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python kl-divergence/compare.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/kl-divergence/compare.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-kl-divergence/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/kl-divergence/README.md",
+    "skill_body": false,
+    "upstream_sha256": "96fbc3eb5c8ab1ceb9237133083d87cc4a324ce55e72f1020c69b21d5c0aee7c",
+    "path_substitutions": [
+      {
+        "upstream": "python kl-divergence/capture.py",
+        "packaged": "python \"$SKILL_DIR/scripts/kl-divergence/capture.py\""
+      },
+      {
+        "upstream": "python kl-divergence/compare.py",
+        "packaged": "python \"$SKILL_DIR/scripts/kl-divergence/compare.py\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-lm-evaluation/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "c2db3cbc87fb2392a1f6fb0cf631b9bb5d148b7a7f1be268dbaa7c122ca44dc3",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python lm-evaluation/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/lm-evaluation/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-lm-evaluation/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/lm-evaluation/README.md",
+    "skill_body": false,
+    "upstream_sha256": "3e88cca750a4024fe9d520f5ba0247d26cae4eb9d1cd6aa2e21c6af16d3bc68c",
+    "path_substitutions": [
+      {
+        "upstream": "python lm-evaluation/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/lm-evaluation/run.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch lm-evaluation-harness",
+        "packaged": "LM_EVALUATION_HARNESS_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" lm-evaluation-harness)\""
+      },
+      {
+        "upstream": ".external/lm-evaluation-harness",
+        "packaged": "${LM_EVALUATION_HARNESS_DIR}"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-reap-observation/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "957388f6b5168d67503e086e9402bfd24262808ddc08e8eabe5159fc1a58bf6f",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python reap-observation/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/reap-observation/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-reap-observation/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation/README.md",
+    "skill_body": false,
+    "upstream_sha256": "4dc21d05810bb43fbb452babfd4ac0d4bc570f29654682b201c0f8b8178a9514",
+    "path_substitutions": [
+      {
+        "upstream": "python reap-observation/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/reap-observation/run.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch reap",
+        "packaged": "REAP_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" reap)\""
+      },
+      {
+        "upstream": "git -C .external/reap",
+        "packaged": "git -C \"$REAP_DIR\""
+      },
+      {
+        "upstream": "cd .external/reap",
+        "packaged": "cd \"$REAP_DIR\""
+      },
+      {
+        "upstream": "source .external/reap/.venv/bin/activate",
+        "packaged": "source \"$REAP_DIR/.venv/bin/activate\""
+      },
+      {
+        "upstream": ".external/reap",
+        "packaged": "${REAP_DIR}"
+      },
+      {
+        "upstream": "[export.py](../reap-pruning/export.py)",
+        "packaged": "[export.py](https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning/export.py)"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-reap-pruning/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "a8f09195b4f802dd8c54ae4ce791b837c8d1a145c3b464b9d325b7f71fb1e7ed",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python reap-pruning/plan.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/reap-pruning/plan.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-reap-pruning/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning/README.md",
+    "skill_body": false,
+    "upstream_sha256": "7445d48cbbe680871db5158a642591a132d4d6a77b8e5a55e3c7cafd9df0b9a8",
+    "path_substitutions": [
+      {
+        "upstream": "python reap-pruning/export.py",
+        "packaged": "python \"$SKILL_DIR/scripts/reap-pruning/export.py\""
+      },
+      {
+        "upstream": "python reap-pruning/plan.py",
+        "packaged": "python \"$SKILL_DIR/scripts/reap-pruning/plan.py\""
+      },
+      {
+        "upstream": "python reap-observation/run.py",
+        "packaged": "python \"$REAP_OBSERVATION_SKILL_DIR/scripts/reap-observation/run.py\""
+      },
+      {
+        "upstream": "## Apply the plan\n",
+        "packaged": "## Apply the plan\n\nFor the cross-tool command below, set `REAP_OBSERVATION_SKILL_DIR` to the installed `model-toolkit-reap-observation` skill directory.\n"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-runtime-checks/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "bc698ee8126128bc384c1671fc3c0755f8b56ff17fef2fb5ade70a8fc3313e48",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python runtime-checks/smoke.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/runtime-checks/smoke.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-runtime-checks/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/README.md",
+    "skill_body": false,
+    "upstream_sha256": "90d1fb634762cf333bbb80ff631112750cee534072a4ba3c8065a35a3a7e7cdd",
+    "path_substitutions": [
+      {
+        "upstream": "python runtime-checks/smoke.py",
+        "packaged": "python \"$SKILL_DIR/scripts/runtime-checks/smoke.py\""
+      },
+      {
+        "upstream": "python runtime-checks/assert_graph_runtime.py",
+        "packaged": "python \"$SKILL_DIR/scripts/runtime-checks/assert_graph_runtime.py\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-scicode/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "7866f0ddac316b86add2e26bb45f58cb766857e7444a39ad52856c95ccfa99ea",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python scicode/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/scicode/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-scicode/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/scicode/README.md",
+    "skill_body": false,
+    "upstream_sha256": "540591363599c799fc24821a15cecb670367356e4efaeff249f11c16cecb19db",
+    "path_substitutions": [
+      {
+        "upstream": "python scicode/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/scicode/run.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch scicode",
+        "packaged": "SCICODE_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" scicode)\""
+      },
+      {
+        "upstream": "pip install -e .external/scicode",
+        "packaged": "pip install -e \"$SCICODE_DIR\""
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-terminal-bench/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "a510dc04f3b5aa21142ae27f876af68db0383a096a87e0c9e4a0564b8fbdc436",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python terminal-bench/run.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/terminal-bench/run.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-terminal-bench/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench/README.md",
+    "skill_body": false,
+    "upstream_sha256": "86c93ffbff5338461542fdfb7d887f4067f13e3999b8e68bf4b1f00cabba9c87",
+    "path_substitutions": [
+      {
+        "upstream": "python terminal-bench/run.py",
+        "packaged": "python \"$SKILL_DIR/scripts/terminal-bench/run.py\""
+      },
+      {
+        "upstream": "python toolkit.py fetch harbor",
+        "packaged": "HARBOR_DIR=\"$(python \"$SKILL_DIR/scripts/fetch_upstream.py\" harbor)\""
+      },
+      {
+        "upstream": "pip install -e .external/harbor",
+        "packaged": "pip install -e \"$HARBOR_DIR\""
+      },
+      {
+        "upstream": "[evidence tool](../evidence/)",
+        "packaged": "[evidence tool](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/evidence/)"
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-throughput/SKILL.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "6324875a63c5a872e47aea2d6c038260bb52129a94296bdbacd784338507077b",
+    "path_substitutions": [
+      {
+        "upstream": "[README](README.md)",
+        "packaged": "[README](references/usage.md)"
+      },
+      {
+        "upstream": "Resolve paths relative to the toolkit checkout. Run `python throughput/analyze.py --help` from its root.",
+        "packaged": "Resolve `SKILL_DIR` to this installed skill directory. Run `python \"$SKILL_DIR/scripts/throughput/analyze.py\" --help` from the user's workspace."
+      }
+    ]
+  },
+  {
+    "path": "skills/model-toolkit-throughput/references/usage.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/throughput/README.md",
+    "skill_body": false,
+    "upstream_sha256": "854523e7ec246f4dabc183dcc186c28d0a38050739f6aae661cbb353e5d79e39",
+    "path_substitutions": [
+      {
+        "upstream": "python throughput/analyze.py",
+        "packaged": "python \"$SKILL_DIR/scripts/throughput/analyze.py\""
+      },
+      {
+        "upstream": "python throughput/render_matrix.py",
+        "packaged": "python \"$SKILL_DIR/scripts/throughput/render_matrix.py\""
+      },
+      {
+        "upstream": "[quality evidence](../runtime-checks/)",
+        "packaged": "[quality evidence](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/runtime-checks/)"
+      }
+    ]
+  },
+  {
+    "path": "skills/dgx-spark-fleet/SKILL.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/SKILL.md",
+    "skill_body": true,
+    "upstream_sha256": "6a1d38f5eeee68ab6a6a51a74424b309b839a496cb05114f40505f2ff4b08431",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/1-spark.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/1-spark.md",
+    "skill_body": false,
+    "upstream_sha256": "07559c0ec23d759678980422055ed716fdf16cfe699c62ecf8d1490e2e37eff8",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/2-sparks.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/2-sparks.md",
+    "skill_body": false,
+    "upstream_sha256": "183c1ee3b1938a4fe7c08b7143f465e10a40072d55289dd227635ff78da49b6a",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/3-sparks.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/3-sparks.md",
+    "skill_body": false,
+    "upstream_sha256": "aa1be4dafc89532c23766193e89c044214b0329d581500eb214e5d50fdf158bc",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/4-sparks.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/4-sparks.md",
+    "skill_body": false,
+    "upstream_sha256": "e1ee3bbab3453120045f7ea1d6c3c1d822ad22a03fbba27fd28410afd18a0816",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/models.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/models.md",
+    "skill_body": false,
+    "upstream_sha256": "f65e0f08cd9c356fe437af199a493f236e1bed9b5ddaf7ec79183c46cb43f76b",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/dgx-spark-fleet/references/troubleshooting.md",
+    "source": "https://github.com/0xSero/dgx-spark-fleet/blob/cae95bd0df457da512e8f8e26c38f967fca3e236/skills/dgx-spark-fleet/references/troubleshooting.md",
+    "skill_body": false,
+    "upstream_sha256": "efa4bbbb10204999ca0f20c6825e200d02275aa42d5dc6e3e23eb80800a637fb",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/model-toolkit-exl3-quantization/scripts/exl3-quantization/campaign-contract.md",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization/campaign-contract.md",
+    "skill_body": false,
+    "upstream_sha256": "fa402955326bd5ebd9492f9255bbdc1d2d7a7373caaff22bf6fc0a3e6b080f99",
+    "path_substitutions": []
+  },
+  {
+    "path": "skills/model-toolkit-exl3-quantization/scripts/exl3-quantization/campaign.example.json",
+    "source": "https://github.com/0xSero/model-toolkit/blob/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/exl3-quantization/campaign.example.json",
+    "skill_body": false,
+    "upstream_sha256": "460fd0a161c9aefe8d72ccb9cc10d0f3a18458def8621a27201bee65b31cae9f",
+    "path_substitutions": []
+  }
+]

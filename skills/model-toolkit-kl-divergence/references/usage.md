@@ -17,13 +17,13 @@ Prepare one frozen JSONL panel, using a single tokenizer for both candidates:
 Use real, licensed held-out text tokenized with the reference tokenizer. The toy IDs above describe the schema only. `input_ids` must include at least two tokens. The capture scores positions predicting tokens 1 through N−1; it never compares independently generated continuations.
 
 ```bash
-python3 "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/reference \
+python "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/reference \
   --revision YOUR_40_CHARACTER_SOURCE_COMMIT --panel data/panel.jsonl \
   --output runs/reference
-python3 "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/candidate \
+python "$SKILL_DIR/scripts/kl-divergence/capture.py" --model owner/candidate \
   --revision YOUR_40_CHARACTER_CANDIDATE_COMMIT --panel data/panel.jsonl \
   --output runs/candidate
-python3 "$SKILL_DIR/scripts/kl-divergence/compare.py" \
+python "$SKILL_DIR/scripts/kl-divergence/compare.py" \
   --reference runs/reference/logits.npy --reference-manifest runs/reference/manifest.json \
   --candidate runs/candidate/logits.npy --candidate-manifest runs/candidate/manifest.json \
   --output runs/kld.json
@@ -54,3 +54,5 @@ Write a NumPy FP32 array `[positions, vocab_size]` and a manifest with:
 The illustrative lengths must be replaced by the exact counts covering every row. Both manifests must match on tokenizer, panel, positions, vocabulary, and lengths. Input digests are recomputed; non-finite values, different shapes and lower-precision files fail.
 
 For a strong study use diverse held-out domains, enough sequences, and repeated captures. The earlier parity specification requested at least 100 sequences / 100,000 scored positions and two complete captures per sample; the comparator deliberately imposes no universal quality threshold. One sequence cannot yield a meaningful sequence-bootstrap interval, so its interval is null.
+
+**Test status:** known-distribution math, identity, alignment and malformed captures tested with synthetic data; GPU capture not executed in this release.

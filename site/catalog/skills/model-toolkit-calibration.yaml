@@ -21,8 +21,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-calibration'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: uv run --with numpy python "$SKILL_DIR/scripts/calibration/check.py" --corpus data/calibration.jsonl --output runs/calibration.json
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/calibration/check.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm

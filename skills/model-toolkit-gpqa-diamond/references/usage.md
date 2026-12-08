@@ -10,10 +10,10 @@ Accept the terms of [Idavidrein/gpqa](https://huggingface.co/datasets/Idavidrein
 
 ```bash
 export OPENAI_API_KEY='your-key'
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
+python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
   --base-url http://localhost:8000/v1 --model your-model \
   --limit 2 --output runs/gpqa-smoke
-python3 "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
+python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --csv data/gpqa_diamond.csv \
   --base-url http://localhost:8000/v1 --model your-model \
   --attempts 2 --concurrency 1 --seed 0 \
   --temperature 1 --top-p 0.95 --output runs/gpqa-full
@@ -30,3 +30,5 @@ Default output tokens are **uncapped by this client**; the server may still impo
 A new output directory is required. Interrupted files remain available for diagnosis; this runner does not automatically resume or silently retry failures. Full evaluation requires 198 rows and no `--limit`; subsets are labeled smoke. Multiple attempts are averaged across **all** attempts. A response without the explicit final `Answer: A/B/C/D` is incorrect under this parser. `length` responses are counted under the configured budget and reported separately. API errors withhold the score and exit nonzero.
 
 This explicit-final-answer parser is stricter than the historical fallback parser, so these results are not silently interchangeable with older runs or vendor leaderboard protocols. Record that distinction. Do not publish gated questions or raw answers without checking the dataset terms.
+
+**Test status:** parsing, request failures, truncation reporting, and a mock-server CLI run tested locally.

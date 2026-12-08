@@ -1,34 +1,20 @@
 ---
 name: model-toolkit-reap-pruning
-description: Build deterministic MoE expert keep lists from domain-specific observations, compare global, balanced and massmax criteria, or export tensor-only Cerebras observation states.
+description: "Build global/balanced/max-domain expert keep plans."
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   repository: "https://github.com/0xSero/model-toolkit"
 ---
+# reap-pruning
 
-# REAP expert keep plans
+Use this tool when the user asks to build global/balanced/max-domain expert keep plans.
 
-Resolve `SKILL_DIR` to this installed skill's directory. Run from the user's chosen
-workspace so relative data and output paths belong to that workspace. Set `MODEL_ID`
-and `MODEL_BASE_URL` from the requested model and endpoint when used below.
+1. Read this folder's [README](references/usage.md) for prerequisites, supported inputs, commands, outputs and limits.
+2. Resolve `SKILL_DIR` to this installed skill directory. Run `python "$SKILL_DIR/scripts/reap-pruning/plan.py" --help` from the user's workspace.
+3. Use explicit model/runtime/dataset identities, unique output paths, and environment variables for credentials.
+4. For external GPU/container work, preview the command where `--dry-run` is supported and run the smallest useful smoke first.
+5. Preserve request failures and raw evidence. State whether the result is a smoke, incomplete run, or complete evaluation.
+6. A configuration, checksum, or startup pass does not establish model quality. Follow the README's downstream checks.
 
-## Run the requested action
-
-```bash
-uv run --with 'numpy>=1.26,<3' python "$SKILL_DIR/scripts/reap-pruning/plan.py" --observations runs/domains.npz --keep 192 --criterion massmax --output runs/keep192.json
-```
-
-Examples use a POSIX shell. On Windows, use python in place of python3,
-set shell variables with $SKILL_DIR = "...", and set environment variables with
-$env:NAME = "value"; use a supported Linux/CUDA environment for GPU-only upstreams.
-
-Read [usage and input schemas](references/usage.md) for additional modes and output interpretation.
-
-## Requirements and interpretation
-
-Python 3.10+ and NumPy; PyTorch only for observer-state export.
-
-Use finite nonnegative raw summed mass, with positive coverage in every domain/layer. A keep plan does not alter weights. Applying arbitrary plans to packed formats needs architecture-specific surgery. Keep torch.load(weights_only=True) when exporting observer states.
-
-Adapted from [0xSero/model-toolkit](https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-pruning). Bundled code and adapted text retain the [MIT notice](LICENSE).
+Run this script from the user's installed environment; do not assume access to the original author's machines. This skill contains no background scheduling or automatic publishing instructions.

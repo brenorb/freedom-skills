@@ -22,8 +22,8 @@ demo:
   - kind: match
     text: 'Recognized the skill: model-toolkit-exl3-quantization'
   - kind: run
-    text: Run the requested action with user-selected inputs and output paths.
-    cmd: python3 "$SKILL_DIR/scripts/exl3-quantization/run.py" --input models/source --output models/exl3-4bpw --work runs/exl3-work --bits 4 --dry-run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/exl3-quantization/run.py" --help
   - kind: check
     text: Inspect the generated artifacts, completion status and documented limits.
   - kind: confirm
