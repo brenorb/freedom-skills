@@ -1,15 +1,15 @@
 ---
 name: napplet-build
 description: Use when implementing a napplet from a napplet-design spec - scaffold with `napplet create` + `napplet init`, keep the boilerplate substrate, edit only project surfaces (vite.config requires, index.html, src/main.ts, src/styles.css), strip the starter masthead and website layout per napplet-ui, call shell capabilities SDK-first (napplet-sdk), produce the single-file artifact, validate with pnpm verify + conformance, and preview through Paja. Pairs with napplet-ui, napplet-sdk, napplet-interop, napplet-test.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-build"
 ---
 
@@ -91,7 +91,7 @@ The artifact hash lands in `.nip5a-manifest.json` and the signed event, not in a
 2. **Calls are SDK-first.** `import { outbox, storage, identity, … } from '@napplet/sdk'`; `window.napplet?.domain` only decides whether an optional feature renders. Exact signatures: `napplet-sdk` and the installed `@napplet/sdk` types.
 3. **Boundaries from the spec.** Social reads/publishes through `outbox`; social actions through `common` / `lists` / `count` / `dm`; `relay` only where the spec names the escape hatch, with a code comment stating it.
 5. **Teardown.** Close every subscription and revoke object URLs.
-6. **States.** Signed-out (`identity.getPublicKey()` returns `""`), optional domain absent, publish failure (`result.ok === false`), resource rejection `code` — each renders a compact inline state, never a blank frame.
+6. **States.** Signed-out (`identity.getPublicKey()` returns `""`), optional domain absent, publish failure (`result.ok === false`), resource failure — each renders a compact inline state, never a blank frame.
 
 ## Step 5 — Validate the generated project
 

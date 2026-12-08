@@ -1,15 +1,15 @@
 ---
 name: napplet-port
 description: Use when converting an existing Nostr web app, client, or widget into a napplet - inventory the app-owned relay, signing, storage, network, media, shortcut, and routing layers, map each feature to the shipped NAP boundary (OUTBOX-first, relay as escape hatch), split monoliths into focused applets, strip the website chrome, and hand a clean inventory to napplet-design / napplet-build. Run before napplet-design when the starting point is existing code.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-port"
 ---
 

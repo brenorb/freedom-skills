@@ -1,9 +1,10 @@
 ---
 name: nsyte
 description: Deploy and manage censorship-resistant static websites (nsites) on the Nostr network with the nsyte CLI. Covers installation, project setup, .nsite/config.json, authentication (NIP-46 bunkers, nsec, nbunksec), deploying to Blossom servers, inspecting and updating published sites, dry-run previews, secrets scanning, deleting/undeploying, CI/CD automation, and troubleshooting. Use when the user mentions nsyte, nsite, Nostr site hosting, Blossom uploads, or decentralized web publishing.
+compatibility: Examples target nsyte v0.29.0; NIP-77 site discovery requires v0.29.0 or newer.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "sandwichfarm"
   repository: "https://github.com/sandwichfarm/nsyte"
   homepage: "https://nsyte.run"
@@ -16,7 +17,7 @@ nsyte is a Deno-based CLI that publishes static websites to the Nostr network. F
 Blossom servers (content-addressed by SHA-256) and a signed manifest event is published to Nostr
 relays. Sites are censorship-resistant and served by any nsite gateway.
 
-Site discovery in `sites` and `browse` automatically uses NIP-77 sync with paginated REQ fallback
+In v0.29.0 and newer, site discovery in `sites` and `browse` automatically uses NIP-77 sync with paginated REQ fallback
 for relays without working NIP-77 support. Repeated syncs reuse events loaded in the same session.
 
 **Domain knowledge:** For Nostr/Blossom concepts (relays, pubkeys, nsec, NIP-46, events, kinds), see
@@ -115,7 +116,7 @@ Every release on `https://github.com/sandwichfarm/nsyte/releases` ships standalo
 `nsyte-windows-<version>.exe`. Pin a version, download it, and place it on `PATH`:
 
 ```bash
-curl -fsSLo nsyte https://github.com/sandwichfarm/nsyte/releases/download/v0.28.1/nsyte-linux-0.28.1
+curl -fsSLo nsyte https://github.com/sandwichfarm/nsyte/releases/download/v0.29.0/nsyte-linux-0.29.0
 install -m 755 nsyte /usr/local/bin/nsyte     # or a user-writable dir on PATH
 ```
 
