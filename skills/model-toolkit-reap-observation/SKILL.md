@@ -4,7 +4,7 @@ description: Collect MoE expert routing and activation statistics with pinned Ce
 license: MIT
 metadata:
   compatibility: "Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights."
-  version: "0.1.0"
+  version: "0.1.1"
   author: "0xSero"
   repository: "https://github.com/0xSero/model-toolkit"
   upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"

@@ -63,7 +63,7 @@ def test_dependency_fetch_is_pinned_cached_and_rejects_dirty_checkout(tmp_path):
     pins = {"exllamav3": {"url": upstream.as_uri(), "commit": commit}}
     (installed / "scripts/upstreams.json").write_text(json.dumps(pins), encoding="utf-8")
     cache = tmp_path / "external cache 文"
-    env = dict(os.environ, MODEL_TOOLKIT_CACHE=str(cache))
+    env = dict(os.environ, MODEL_TOOLKIT_CACHE=str(cache), PYTHONIOENCODING="cp1252")
     fetch = installed / "scripts/fetch_upstream.py"
     result = run(fetch, "exllamav3", cwd=tmp_path, env=env)
     assert result.returncode == 0, result.stderr

@@ -4,7 +4,7 @@ description: Run named reasoning, knowledge and instruction-following benchmarks
 license: MIT
 metadata:
   compatibility: "Python 3.10+ for the wrapper; pinned lm-evaluation-harness and dependencies for the chosen backend."
-  version: "0.1.0"
+  version: "0.1.1"
   author: "0xSero"
   repository: "https://github.com/0xSero/model-toolkit"
   upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"

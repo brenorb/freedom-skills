@@ -4,7 +4,7 @@ description: Seal or verify a model evaluation artifact directory with a determi
 license: MIT
 metadata:
   compatibility: "Python 3.10+; a completed artifact directory."
-  version: "0.1.0"
+  version: "0.1.1"
   author: "0xSero"
   repository: "https://github.com/0xSero/model-toolkit"
   upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"

@@ -11,6 +11,8 @@ import urllib.request
 # Keep subprocess-facing text deterministic, including on Windows with Unicode paths.
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 

@@ -4,7 +4,7 @@ description: Evaluate scientific code generation through the official SciCode In
 license: MIT
 metadata:
   compatibility: "Python 3.10+ for the wrapper; pinned SciCode, Inspect and scientific dependencies in a disposable environment."
-  version: "0.1.0"
+  version: "0.1.1"
   author: "0xSero"
   repository: "https://github.com/0xSero/model-toolkit"
   upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"

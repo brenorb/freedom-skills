@@ -4,7 +4,7 @@ description: Convert supported local model checkpoints to EXL3 with a pinned ExL
 license: MIT
 metadata:
   compatibility: "Python 3.10+ for the wrapper; a supported CUDA host and the pinned ExLlamaV3 dependencies for conversion."
-  version: "0.1.0"
+  version: "0.1.1"
   author: "0xSero"
   repository: "https://github.com/0xSero/model-toolkit"
   upstream-commit: "3ee1d140efff3a3d5129fd207b9ce6eb32df88b0"
