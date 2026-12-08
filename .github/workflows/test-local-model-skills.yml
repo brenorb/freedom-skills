@@ -1,0 +1,34 @@
+name: Local model skill tests
+
+on:
+  pull_request:
+    paths:
+      - "skills/model-toolkit-*/**"
+      - "skills/dgx-spark-fleet/**"
+      - "tests/model_toolkit/**"
+      - ".github/workflows/test-local-model-skills.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/model-toolkit-*/**"
+      - "skills/dgx-spark-fleet/**"
+      - "tests/model_toolkit/**"
+      - ".github/workflows/test-local-model-skills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run offline behavior and standalone-package tests
+        run: uv run --python 3.12 --with pytest --with pyyaml --with "numpy>=1.26,<3" python -m pytest tests/model_toolkit -q

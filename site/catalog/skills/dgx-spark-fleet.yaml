@@ -1,0 +1,34 @@
+category: developer
+order: 200
+name: DGX Spark fleet
+tagline: Set up, serve and troubleshoot local models on one to four DGX Sparks.
+summary: Operate DGX Spark model servers with topology-specific networking, NCCL tests and current recipe selection.
+readme: Set up, serve, monitor and troubleshoot local models on one to four DGX Sparks.
+tool: SSH, Docker and NCCL
+upstream: https://github.com/0xSero/dgx-spark-fleet
+example_prompt: My two DGX Sparks can SSH to each other, but the model launch hangs. Diagnose it.
+what_for: Operate an existing Spark service or prepare a fleet for local model serving using the matching topology reference.
+needs: One to four DGX Sparks running DGX OS, SSH access, and supported QSFP cabling for multi-node workloads
+prompts:
+- My two DGX Sparks can SSH to each other, but the model launch hangs. Diagnose it.
+- Help me choose a model recipe for my single DGX Spark.
+- Plan a four-Spark deployment using my existing switch.
+caveats:
+- Check free memory and disk before loading; run one large model per Spark at a time.
+- Speeds depend on the task and prompt length; model recipes and supported topologies differ.
+- Use the linked recipe repositories rather than inventing flags, images or model repositories.
+demo:
+  prompt: Check the GPUs in my DGX Spark fleet.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: dgx-spark-fleet'
+  - kind: run
+    text: Check the user-selected Spark over SSH.
+    cmd: ssh "$SPARK_HOST" nvidia-smi -L
+  - kind: check
+    text: Read the upstream reference matching the known fleet size.
+  - kind: confirm
+    text: Use the matching recipe for the selected deployment?
+    action: Use
+  result: Fleet-specific upstream instructions and recipe references.
+music: null

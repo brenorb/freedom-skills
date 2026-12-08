@@ -1,0 +1,32 @@
+category: developer
+order: 208
+name: REAP expert observation
+tagline: Collect expert routing statistics before changing a MoE model.
+summary: Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.
+readme: Collect expert routing and activation statistics with pinned Cerebras REAP.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/reap-observation
+example_prompt: Collect a small observation-only REAP sample for this model and dataset.
+what_for: Collect MoE expert routing and activation statistics with pinned Cerebras REAP, using explicit model, dataset and sample budgets before pruning.
+needs: Python 3.12+, Linux and the supported CUDA/PyTorch stack for REAP; local model weights
+prompts:
+- Collect a small observation-only REAP sample for this model and dataset.
+- Capture observations separately for my code and prose calibration domains.
+caveats:
+- Observation-only is the default. --batches is per category. Use locally downloaded weights at a recorded revision and a unique observation name; cached artifacts do not prove completeness. --prune-ratio also changes weights and belongs only in a requested pruning run.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Collect a small observation-only REAP sample for this model and dataset.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-reap-observation'
+  - kind: run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/reap-observation/run.py" --help
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

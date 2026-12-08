@@ -1,0 +1,32 @@
+category: developer
+order: 212
+name: Terminal-Bench evaluation
+tagline: Evaluate coding models on Terminal-Bench with retained verifier evidence.
+summary: Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.
+readme: Evaluate coding models with Harbor and Terminal-Bench, retaining attempts and verifier evidence.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/terminal-bench
+example_prompt: Run a one-task Terminal-Bench smoke test against my local model.
+what_for: Evaluate a local or hosted coding model on Terminal-Bench through Harbor, with explicit dataset version, controlled attempts and retained verifier evidence.
+needs: Python 3.10+ for the wrapper; Harbor dependencies, Docker or a supported sandbox, and a container-reachable endpoint
+prompts:
+- Run a one-task Terminal-Bench smoke test against my local model.
+- Validate the Harbor setup with one oracle task before scoring the model.
+caveats:
+- The default dataset is Terminal-Bench 2.1; pin the registry snapshot as well as the harness. Container localhost is not the host endpoint. Retain every attempt and separate infrastructure failures from model failures. Run generated commands in the task sandbox.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Run a one-task Terminal-Bench smoke test against my local model.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-terminal-bench'
+  - kind: run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/terminal-bench/run.py" --help
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

@@ -1,0 +1,32 @@
+category: developer
+order: 201
+name: Model calibration checks
+tagline: Check calibration corpus identity and missing expert coverage.
+summary: Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.
+readme: Validate calibration corpus identity, domain counts and expected expert route coverage.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/calibration
+example_prompt: Check this calibration corpus and identify experts with insufficient route coverage.
+what_for: Validate calibration JSONL identity, unique row IDs and domain counts, and check expected per-layer MoE expert route coverage before pruning or quantization.
+needs: Python 3.10+ and NumPy; JSONL corpus and optional route-count NPZ
+prompts:
+- Check this calibration corpus and identify experts with insufficient route coverage.
+- Validate the row IDs and domain counts in this calibration JSONL.
+caveats:
+- Choose architecture dimensions and route floor from the target model. Corpus-only checks leave expert coverage unchecked. Structural validity and aggregate coverage do not establish semantic quality, balanced deployment domains or absence of benchmark contamination.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Check this calibration corpus and identify experts with insufficient route coverage.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-calibration'
+  - kind: run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/calibration/check.py" --help
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

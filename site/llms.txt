@@ -68,6 +68,20 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [napplet-migrate](skills/napplet-migrate/SKILL.md): Migrate legacy manifests and deployment projects to current artifact-hash metadata.
 - [napplet-icon](skills/napplet-icon/SKILL.md): Design or generate a napplet icon and identity artwork.
 - [napplet-test](skills/napplet-test/SKILL.md): Run conformance, UI, and safety checks before shipping a napplet.
+- [DGX Spark fleet](skills/dgx-spark-fleet/SKILL.md): Set up, serve, monitor and troubleshoot local models on one to four DGX Sparks.
+- [Model calibration checks](skills/model-toolkit-calibration/SKILL.md): Validate calibration corpus identity, domain counts and expected expert route coverage.
+- [DeepSWE evaluation](skills/model-toolkit-deep-swe/SKILL.md): Evaluate long software engineering tasks using official DeepSWE tasks and Pier verifiers.
+- [Model evaluation evidence](skills/model-toolkit-evidence/SKILL.md): Seal or verify evaluation artifact directories with deterministic SHA-256 manifests.
+- [EXL3 model quantization](skills/model-toolkit-exl3-quantization/SKILL.md): Convert supported checkpoints to EXL3, resume conversions and validate selective MoE campaigns.
+- [GPQA Diamond evaluation](skills/model-toolkit-gpqa-diamond/SKILL.md): Evaluate science reasoning with shuffled GPQA Diamond choices and complete request evidence.
+- [Model KL divergence](skills/model-toolkit-kl-divergence/SKILL.md): Measure model fidelity changes using aligned full-vocabulary logits and forward KL divergence.
+- [Language model evaluation](skills/model-toolkit-lm-evaluation/SKILL.md): Run named reasoning, knowledge and instruction-following benchmarks with EleutherAI lm-eval.
+- [REAP expert observation](skills/model-toolkit-reap-observation/SKILL.md): Collect expert routing and activation statistics with pinned Cerebras REAP.
+- [REAP expert keep plans](skills/model-toolkit-reap-pruning/SKILL.md): Build deterministic global, balanced or massmax expert keep plans from domain observations.
+- [Model runtime checks](skills/model-toolkit-runtime-checks/SKILL.md): Check model identity, real completions, structured JSON output and current runtime logs.
+- [SciCode evaluation](skills/model-toolkit-scicode/SKILL.md): Evaluate scientific code generation through official SciCode executable tests.
+- [Terminal-Bench evaluation](skills/model-toolkit-terminal-bench/SKILL.md): Evaluate coding models with Harbor and Terminal-Bench, retaining attempts and verifier evidence.
+- [Model throughput analysis](skills/model-toolkit-throughput/SKILL.md): Compare model throughput and time to first token from exact committed-token traces.
 
 ## Hooks
 

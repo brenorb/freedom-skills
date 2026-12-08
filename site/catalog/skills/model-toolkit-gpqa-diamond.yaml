@@ -1,0 +1,32 @@
+category: developer
+order: 205
+name: GPQA Diamond evaluation
+tagline: Evaluate science reasoning with shuffled choices and complete API evidence.
+summary: Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.
+readme: Evaluate science reasoning with shuffled GPQA Diamond choices and complete request evidence.
+tool: Python
+upstream: https://github.com/0xSero/model-toolkit/tree/3ee1d140efff3a3d5129fd207b9ce6eb32df88b0/gpqa-diamond
+example_prompt: Run a two-question GPQA smoke test against my local model.
+what_for: Evaluate a local or OpenAI-compatible model on licensed GPQA Diamond questions with deterministic choice shuffling, strict final-answer parsing and complete request evidence.
+needs: Python 3.10+; authorized GPQA Diamond CSV and an OpenAI-compatible endpoint
+prompts:
+- Run a two-question GPQA smoke test against my local model.
+- Inspect this GPQA run for missing requests and truncated responses.
+caveats:
+- Obtain the gated dataset under its terms. Full Diamond requires all 198 rows without --limit. Request errors withhold the score; truncations remain visible. The strict final Answer parser differs from some older protocols. Preserve returned reasoning privately and do not publish gated questions or answers.
+- Report only the evidence and properties this tool checks; retain its documented limitations.
+demo:
+  prompt: Run a two-question GPQA smoke test against my local model.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: model-toolkit-gpqa-diamond'
+  - kind: run
+    text: Read the bundled command options, then run with the selected inputs.
+    cmd: python "$SKILL_DIR/scripts/gpqa-diamond/run.py" --help
+  - kind: check
+    text: Inspect the generated artifacts, completion status and documented limits.
+  - kind: confirm
+    text: Use the inspected result for the requested comparison or next step?
+    action: Use
+  result: An explicit result with source identities, retained evidence and scope limitations.
+music: null

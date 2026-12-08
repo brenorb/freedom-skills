@@ -98,6 +98,20 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`napplet-migrate`](skills/napplet-migrate/) | Migrate legacy manifests and deployment projects to current artifact-hash metadata. |
 | [`napplet-icon`](skills/napplet-icon/) | Design or generate a napplet icon and identity artwork. |
 | [`napplet-test`](skills/napplet-test/) | Run conformance, UI, and safety checks before shipping a napplet. |
+| [`dgx-spark-fleet`](skills/dgx-spark-fleet/) | Set up, serve, monitor and troubleshoot local models on one to four DGX Sparks. |
+| [`model-toolkit-calibration`](skills/model-toolkit-calibration/) | Validate calibration corpus identity, domain counts and expected expert route coverage. |
+| [`model-toolkit-deep-swe`](skills/model-toolkit-deep-swe/) | Evaluate long software engineering tasks using official DeepSWE tasks and Pier verifiers. |
+| [`model-toolkit-evidence`](skills/model-toolkit-evidence/) | Seal or verify evaluation artifact directories with deterministic SHA-256 manifests. |
+| [`model-toolkit-exl3-quantization`](skills/model-toolkit-exl3-quantization/) | Convert supported checkpoints to EXL3, resume conversions and validate selective MoE campaigns. |
+| [`model-toolkit-gpqa-diamond`](skills/model-toolkit-gpqa-diamond/) | Evaluate science reasoning with shuffled GPQA Diamond choices and complete request evidence. |
+| [`model-toolkit-kl-divergence`](skills/model-toolkit-kl-divergence/) | Measure model fidelity changes using aligned full-vocabulary logits and forward KL divergence. |
+| [`model-toolkit-lm-evaluation`](skills/model-toolkit-lm-evaluation/) | Run named reasoning, knowledge and instruction-following benchmarks with EleutherAI lm-eval. |
+| [`model-toolkit-reap-observation`](skills/model-toolkit-reap-observation/) | Collect expert routing and activation statistics with pinned Cerebras REAP. |
+| [`model-toolkit-reap-pruning`](skills/model-toolkit-reap-pruning/) | Build deterministic global, balanced or massmax expert keep plans from domain observations. |
+| [`model-toolkit-runtime-checks`](skills/model-toolkit-runtime-checks/) | Check model identity, real completions, structured JSON output and current runtime logs. |
+| [`model-toolkit-scicode`](skills/model-toolkit-scicode/) | Evaluate scientific code generation through official SciCode executable tests. |
+| [`model-toolkit-terminal-bench`](skills/model-toolkit-terminal-bench/) | Evaluate coding models with Harbor and Terminal-Bench, retaining attempts and verifier evidence. |
+| [`model-toolkit-throughput`](skills/model-toolkit-throughput/) | Compare model throughput and time to first token from exact committed-token traces. |
 
 <!-- skills:end -->
 
