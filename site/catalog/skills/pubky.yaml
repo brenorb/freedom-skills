@@ -1,0 +1,45 @@
+# Website and README card for skills/pubky/. Kept out of the skill folder so it isn't installed into agents.
+# scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+category: developer
+order: 120
+name: Pubky
+tagline: Build apps where users own their identity and data, on the Pubky protocol.
+summary: Build web and server apps on Pubky with keypair identity, the pubkyauth flow, pubky:// storage on the user's homeserver, app-specs and the Nexus read API.
+readme: Build web and server apps on Pubky with keypair sign-in, pubky:// storage on the user's homeserver, app-specs objects, and the Nexus read API.
+tool: '@synonymdev/pubky (JS/WASM) or the pubky Rust crate'
+upstream: https://github.com/pubky/agent-skills
+example_prompt: Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.
+what_for: Build apps on Pubky, where a user is a public key rather than an account and their data lives on a homeserver they can move. The skill reads Pubky's maintained references, so its SDK guidance stays current.
+needs: Node.js or Rust; network access to read the references; Postgres for a local pubky-testnet
+prompts:
+- Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.
+- Add a "post to Pubky" button to my app using pubky-app-specs.
+- Why does my pubkyauth sign-in time out after a few minutes?
+- List and page through the files under /pub/my-app/ for a user.
+- Read a user's followers and tags from the Nexus API.
+- Set up a local pubky-testnet for my integration tests.
+caveats:
+- Asks which network to use, and defaults to the local testnet rather than mainnet.
+- Private storage (/priv) is alpha and not encrypted from the homeserver operator.
+- Users sign in through the pubkyauth flow; the app never asks for keys or mnemonics.
+- Pubky is pre-1.0, so APIs change; references are read live from upstream.
+demo:
+  prompt: Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: pubky'
+  - kind: run
+    text: Reads the new-project procedure from Pubky's maintained references
+    cmd: curl -fsSL https://raw.githubusercontent.com/pubky/agent-skills/main/skills/pubky/references/new-project.md
+  - kind: check
+    text: Asks which network to use and what the app is for
+  - kind: run
+    text: Installs the SDK version the registry reports, not one from memory
+    cmd: npm view @synonymdev/pubky version
+  - kind: caveat
+    text: Mainnet is never chosen silently; the default is the local testnet.
+  - kind: confirm
+    text: Scaffold the app on the local testnet?
+    action: Create
+  result: A starter app with Pubky Ring sign-in that reads and writes /pub/ on the user's homeserver.
+music: null

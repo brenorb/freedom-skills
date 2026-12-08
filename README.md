@@ -98,6 +98,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`napplet-migrate`](skills/napplet-migrate/) | Migrate legacy manifests and deployment projects to current artifact-hash metadata. |
 | [`napplet-icon`](skills/napplet-icon/) | Design or generate a napplet icon and identity artwork. |
 | [`napplet-test`](skills/napplet-test/) | Run conformance, UI, and safety checks before shipping a napplet. |
+| [`pubky`](skills/pubky/) | Build web and server apps on Pubky with keypair sign-in, pubky:// storage on the user's homeserver, app-specs objects, and the Nexus read API. |
 
 <!-- skills:end -->
 

@@ -40,7 +40,7 @@
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 15
     }
   ],
   "skills": [
@@ -483,6 +483,17 @@
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"
+    },
+    {
+      "slug": "pubky",
+      "name": "Pubky",
+      "category": "developer",
+      "summary": "Build web and server apps on Pubky with keypair identity, the pubkyauth flow, pubky:// storage on the user's homeserver, app-specs and the Nexus read API.",
+      "tagline": "Build apps where users own their identity and data, on the Pubky protocol.",
+      "example_prompt": "Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.",
+      "tool": "@synonymdev/pubky (JS/WASM) or the pubky Rust crate",
+      "upstream": "https://github.com/pubky/agent-skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/pubky"
     }
   ],
   "connectors": [

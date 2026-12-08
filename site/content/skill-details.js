@@ -2074,5 +2074,59 @@ window.FREEDOM_SKILL_DETAILS = {
     ],
     "needs": "A built napplet project with pnpm; napplet-conformance runs headless Chromium",
     "music": null
+  },
+  "pubky": {
+    "slug": "pubky",
+    "install": "npx skills add brenorb/freedom-skills -s pubky",
+    "what_for": "Build apps on Pubky, where a user is a public key rather than an account and their data lives on a homeserver they can move. The skill reads Pubky's maintained references, so its SDK guidance stays current.",
+    "prompts": [
+      "Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.",
+      "Add a \"post to Pubky\" button to my app using pubky-app-specs.",
+      "Why does my pubkyauth sign-in time out after a few minutes?",
+      "List and page through the files under /pub/my-app/ for a user.",
+      "Read a user's followers and tags from the Nexus API.",
+      "Set up a local pubky-testnet for my integration tests."
+    ],
+    "demo": {
+      "prompt": "Start a small Pubky web app where people sign in with Pubky Ring and save notes to their homeserver.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: pubky"
+        },
+        {
+          "kind": "run",
+          "text": "Reads the new-project procedure from Pubky's maintained references",
+          "cmd": "curl -fsSL https://raw.githubusercontent.com/pubky/agent-skills/main/skills/pubky/references/new-project.md"
+        },
+        {
+          "kind": "check",
+          "text": "Asks which network to use and what the app is for"
+        },
+        {
+          "kind": "run",
+          "text": "Installs the SDK version the registry reports, not one from memory",
+          "cmd": "npm view @synonymdev/pubky version"
+        },
+        {
+          "kind": "caveat",
+          "text": "Mainnet is never chosen silently; the default is the local testnet."
+        },
+        {
+          "kind": "confirm",
+          "text": "Scaffold the app on the local testnet?",
+          "action": "Create"
+        }
+      ],
+      "result": "A starter app with Pubky Ring sign-in that reads and writes /pub/ on the user's homeserver."
+    },
+    "caveats": [
+      "Asks which network to use, and defaults to the local testnet rather than mainnet.",
+      "Private storage (/priv) is alpha and not encrypted from the homeserver operator.",
+      "Users sign in through the pubkyauth flow; the app never asks for keys or mnemonics.",
+      "Pubky is pre-1.0, so APIs change; references are read live from upstream."
+    ],
+    "needs": "Node.js or Rust; network access to read the references; Postgres for a local pubky-testnet",
+    "music": null
   }
 };
