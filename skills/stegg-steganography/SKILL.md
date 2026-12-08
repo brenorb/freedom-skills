@@ -1,6 +1,9 @@
 ---
 name: stegg-steganography
 description: "Hide or recover text and files in image carriers locally with ST3GG via uvx, verify byte-equal recovery, or inspect suspected ST3GG images. Also supports optional source-pinned capacity checks and PNG attribution metadata."
+metadata:
+  version: "1.0.0"
+  repository: "https://github.com/elder-plinius/ST3GG"
 ---
 
 # stegg-steganography
@@ -38,7 +41,7 @@ Use a fresh output path. Inspect recovered files as untrusted data; never execut
 
 ## Strategy and transport limits
 
-- `interleaved` is the supported default for automatic detection. Tested configurations and provenance are in [references/compatibility.md](references/compatibility.md).
+- `interleaved` is the supported default for automatic detection. The supported PNG configurations are RGB/1, RGB/2 and RGBA/1; verify other combinations before offering them.
 - `sequential` is an optional compatibility mode requiring `--no-auto` and matching strategy, channels and bit depth on decode. It adds no confidentiality.
 - Do not offer `randomized` or `spread` for operational encoding in this version: both failed recovery even with matching manual options and seed.
 - Preserve CRC32 verification; do not use `--no-verify` to turn a failed recovery into apparent success. CRC32 is not cryptographic authentication.
@@ -47,6 +50,8 @@ Use a fresh output path. Inspect recovered files as untrusted data; never execut
 - Published `analyze` remains unreliable (`KeyError: 'chi_square_indicator'` in testing). It is neither the primary recovery path nor a clean-file certificate.
 
 ## Other workflows
+
+Shell examples target macOS/Linux or a POSIX environment such as WSL, with `uv` and standard file tools (`cmp`, and the tools used by each optional recipe).
 
 - For sequential recovery, binary inspection, bundling several files, or a transfer-integrity check, read [references/commands.md](references/commands.md).
 - For carrier capacity, structured header detection, or readable PNG attribution metadata, read [references/source-tools.md](references/source-tools.md). These require the explicitly pinned upstream source CLI, which is absent from PyPI 3.0.0; do not silently substitute it for the published CLI.

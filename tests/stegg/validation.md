@@ -1,6 +1,6 @@
 # Tested compatibility and provenance
 
-Validated on 2026-12-08 with Python 3.13.18, Pillow 13.0.0, NumPy 2.5.5 and Typer 0.29.3. Fixtures are generated locally; no user payloads or network transfers are involved in the tests.
+Validated locally on macOS on 2026-12-08 with Python 3.13.18, Pillow 13.0.0, NumPy 2.5.5 and Typer 0.29.3. All 30 integration cases also passed on the Ubuntu GitHub runner in [run 48155260187](https://github.com/brenorb/freedom-skills/actions/runs/48155260187). Fixtures are generated locally; no user payloads or network transfers are involved in the tests.
 
 ## Published package
 
@@ -45,5 +45,7 @@ uv pip install --python /tmp/stegg-source-check/bin/python \
 STEGG_SOURCE_CLI=/tmp/stegg-source-check/bin/stegg-cli \
   uv run --with stegg==3.0.0 --with pytest pytest -q tests/stegg
 ```
+
+The documented shell recipes target a POSIX shell with `cmp`, `tar`, `file`, `hexdump` and `shasum` (macOS/Linux; Windows requires an equivalent environment such as WSL). No native Windows run was performed.
 
 The source cases skip when `STEGG_SOURCE_CLI` is absent. Re-run on any package, source or dependency update before extending advertised combinations. These are controlled compatibility fixtures, not evidence of undetectability or successful transit through a particular service.
