@@ -153,11 +153,11 @@
           '<a class="mini" href="skill.html?s=' + s.slug + '">Skill page</a>' +
           '<a class="mini" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="vh"> (opens in a new tab)</span></a></div></li>';
       }).join('') + connectorHits.map(function (c) {
-        return '<li class="res"><div><h4><a href="#connector-' + esc(c.slug) + '"><span class="no">C</span>' + hi(c.name, terms) + '</a></h4><p>' + hi(c.tagline, terms) + '</p></div>' +
+        return '<li class="res"><div><h4><a href="' + esc(c.detail_url) + '"><span class="no" aria-hidden="true">' + FS.num(D.connectors.indexOf(c) + 1) + '</span>' + hi(c.name, terms) + '</a></h4><p>' + hi(c.tagline, terms) + '</p></div>' +
           '<div class="acts"><button class="mini solid" type="button" data-copy="' + esc(c.prompt) + '" data-what="setup prompt for ' + esc(c.name) + '">Copy prompt</button>' +
           '<a class="mini" href="' + esc(c.prompt_url) + '" target="_blank" rel="noopener noreferrer">Read prompt ↗<span class="vh"> (opens in a new tab)</span></a></div></li>';
       }).join('') + hookHits.map(function (hook) {
-        return '<li class="res"><div><h4><a href="#hook-' + esc(hook.slug) + '">' + hi(hook.name, terms) + '</a></h4><p>' + hi(hook.tagline, terms) + '</p></div>' +
+        return '<li class="res"><div><h4><a href="' + esc(hook.detail_url) + '"><span class="no" aria-hidden="true">' + FS.num(hooks.indexOf(hook) + 1) + '</span>' + hi(hook.name, terms) + '</a></h4><p>' + hi(hook.tagline, terms) + '</p></div>' +
           '<div class="acts"><a class="mini" href="' + esc(hook.docs_url) + '">Setup guide</a></div></li>';
       }).join('');
       list.hidden = !count;

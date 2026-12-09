@@ -1,4 +1,4 @@
-# Crypto Privacy hook
+# Key Redactor
 
 Work with local wallet data while withholding recognized values from a model provider. The hook replaces them with stable placeholders such as `CPRV_…_END`. When the model uses an exact placeholder in a configured tool's arguments, the execution copy receives the original value. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
 

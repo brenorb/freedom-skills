@@ -7,6 +7,8 @@ const vm = require('node:vm');
 const root = resolve(__dirname, '../..');
 const sharedScript = readFileSync(resolve(root, 'site/site.js'), 'utf8');
 const skillScript = readFileSync(resolve(root, 'site/skill-page.js'), 'utf8');
+const entryScript = readFileSync(resolve(root, 'site/entry-page.js'), 'utf8');
+const catalog = JSON.parse(readFileSync(resolve(root, 'site/content/skills.json'), 'utf8'));
 
 function element() {
   const attributes = {};
@@ -18,12 +20,12 @@ function element() {
   };
 }
 
-function display(html, count, search, hooks) {
+function display(html, count, search, entries) {
   const pattern = /<span data-skill-count>(.*?)<\/span>/gs;
   const counters = [...html.matchAll(pattern)].map(element);
-  const skillRoot = element();
+  const skillRoot = element(), entryRoot = element();
   const results = element(), status = element(), finderEvents = {};
-  const finder = hooks && { value: '', closest() { return null; },
+  const finder = entries && { value: '', closest() { return null; },
     addEventListener(name, handler) { finderEvents[name] = handler; } };
   const document = {
     title: '', documentElement: element(), body: { appendChild() {} },
@@ -31,6 +33,7 @@ function display(html, count, search, hooks) {
     querySelector() { return element(); },
     getElementById(id) {
       if (id === 'skill-root' && search !== undefined) return skillRoot;
+      if (id === 'entry-root' && entries) return entryRoot;
       return { q: finder, results, 'q-status': status }[id] || null;
     },
     addEventListener() {}, createElement: element,
@@ -38,7 +41,7 @@ function display(html, count, search, hooks) {
   const window = {
     matchMedia() { return { matches: false, addEventListener() {} }; },
     FREEDOM_SKILLS: count === undefined ? undefined : {
-      hooks,
+      ...entries,
       categories: [{ id: 'tools', name: 'Tools' }],
       skills: Array.from({ length: count }, (_, i) => ({
         slug: 'skill-' + i, name: 'Skill ' + i, category: 'tools',
@@ -47,11 +50,11 @@ function display(html, count, search, hooks) {
       })),
     },
   };
-  const context = vm.createContext({ window, document, location: { search }, setTimeout, clearTimeout });
+  const context = vm.createContext({ window, document, location: { search }, URLSearchParams, setTimeout, clearTimeout });
   vm.runInContext(sharedScript, context, { filename: 'site.js' });
-  if (search !== undefined) vm.runInContext(skillScript, context, { filename: 'skill-page.js' });
+  if (search !== undefined) vm.runInContext(entries ? entryScript : skillScript, context);
   let i = 0;
-  return { document, skillRoot, counters, html: html.replace(pattern, () => counters[i++].textContent),
+  return { document, skillRoot, entryRoot, counters, html: html.replace(pattern, () => counters[i++].textContent),
     find(query) { finder.value = query; finderEvents.input(); return { results, status }; } };
 }
 
@@ -87,13 +90,38 @@ test('missing catalog keeps readable copy without a stale total', () => {
   assert.ok(result.counters.every(counter => counter.textContent === ''));
 });
 
-test('home finder links a hook search result to its card and setup guide', () => {
-  const catalog = JSON.parse(readFileSync(resolve(root, 'site/content/skills.json'), 'utf8'));
-  const { find } = display('', 3, undefined, catalog.hooks);
+const entries = { hooks: catalog.hooks, connectors: catalog.connectors };
+
+test('home finder links hook and connector results to their detail views', () => {
+  const { find } = display('', 3, undefined, entries);
   const { results, status } = find('bip39 oh my pi');
   assert.equal(results.hidden, false);
   assert.match(status.textContent, /^1 result matches/);
-  assert.match(results.innerHTML, /href="#hook-crypto-privacy"/);
+  assert.match(results.innerHTML, /href="entry\.html\?hook=crypto-privacy"/);
   assert.match(results.innerHTML, /href="https:\/\/github\.com\/brenorb\/freedom-skills\/blob\/main\/hooks\/crypto-privacy\/README\.md">Setup guide/);
+  assert.match(find('white noise').results.innerHTML, /href="entry\.html\?connector=whitenoise"/);
   assert.equal(find('').results.hidden, true);
+});
+
+test('Key Redactor and Rampart detail views have the same compatibility and distinct setup details', () => {
+  const key = display('', 3, '?hook=crypto-privacy', entries);
+  const rampart = display('', 3, '?hook=rampart-pre-send', entries);
+  assert.equal(key.document.title, 'Key Redactor — Freedom Skills');
+  assert.match(key.entryRoot.innerHTML, /01 of 2/);
+  assert.match(rampart.entryRoot.innerHTML, /02 of 2/);
+  const compatibility = /id="compat-h">Works with<\/h2><p>([^<]+)/;
+  assert.equal(key.entryRoot.innerHTML.match(compatibility)[1], rampart.entryRoot.innerHTML.match(compatibility)[1]);
+  assert.match(key.entryRoot.innerHTML, /Codex CLI, Claude Code, and Oh My Pi/);
+  assert.match(key.entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md/);
+  assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
+});
+
+test('connector detail view shows a copyable setup prompt', () => {
+  const { document, entryRoot } = display('', 3, '?connector=whitenoise', entries);
+  assert.equal(document.title, 'White Noise — Freedom Skills');
+  assert.match(entryRoot.innerHTML, /01 of 1/);
+  assert.match(entryRoot.innerHTML, /<pre><code>Connect an agent runtime/);
+  assert.match(entryRoot.innerHTML, /data-copy="Connect an agent runtime[\s\S]*?Copy prompt/);
+  assert.match(entryRoot.innerHTML, /connectors\/whitenoise\/PROMPT\.md/);
+  assert.equal(display('', 3, '?hook=%', entries).entryRoot.innerHTML, '');
 });

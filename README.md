@@ -125,8 +125,8 @@ Hooks run at the request and response boundary of a configured agent. Follow eac
 <!-- hooks:start -->
 | Hook | What it enables |
 |---|---|
-| [`crypto-privacy`](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
-| [`rampart-pre-send`](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
+| [Key Redactor](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
+| [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
 <!-- hooks:end -->
 
 ## Evaluation evidence

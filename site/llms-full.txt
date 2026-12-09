@@ -137,8 +137,8 @@ Hooks run at the request and response boundary of a configured agent. Follow eac
 <!-- hooks:start -->
 | Hook | What it enables |
 |---|---|
-| [`crypto-privacy`](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
-| [`rampart-pre-send`](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
+| [Key Redactor](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
+| [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
 <!-- hooks:end -->
 
 ## Evaluation evidence
@@ -11565,11 +11565,11 @@ This optional guidance follows the merged [NAP-GAMEPAD](https://github.com/nappl
 
 ---
 
-## Crypto Privacy hook
+## Key Redactor
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/hooks/crypto-privacy/README.md
 
-# Crypto Privacy hook
+# Key Redactor
 
 Work with local wallet data while withholding recognized values from a model provider. The hook replaces them with stable placeholders such as `CPRV_…_END`. When the model uses an exact placeholder in a configured tool's arguments, the execution copy receives the original value. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
 
