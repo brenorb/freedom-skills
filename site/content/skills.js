@@ -501,6 +501,9 @@ window.FREEDOM_SKILLS = {
         "Pi",
         "Goose"
       ],
+      "description": "Connect an agent you already run to White Noise through the maintained Marmot connectors. Give the agent its own Nostr identity, then add it to a direct message or group to chat with it from White Noise.",
+      "needs": "A supported agent runtime on the machine where the connector will run, and White Noise to chat with the agent.",
+      "detail_url": "entry.html?connector=whitenoise",
       "upstream": "https://github.com/marmot-protocol/mdk/tree/master/integrations",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/connectors/whitenoise",
       "prompt_url": "https://github.com/brenorb/freedom-skills/blob/main/connectors/whitenoise/PROMPT.md",
@@ -510,16 +513,20 @@ window.FREEDOM_SKILLS = {
   "hooks": [
     {
       "slug": "crypto-privacy",
-      "name": "Crypto Privacy",
-      "tagline": "Hide wallet data from models and restore it for configured local tools.",
+      "name": "Key Redactor",
+      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, and Silent Payments.",
       "works_with": [
-        "Codex CLI",
-        "Claude Code",
-        "Oh My Pi"
+        "Agent harnesses that run request and response commands"
       ],
       "keywords": [
+        "Crypto Privacy",
+        "Codex CLI",
+        "Claude Code",
+        "Oh My Pi",
+        "OMP",
         "Bitcoin",
         "Lightning",
+        "LN",
         "Silent Payments",
         "BIP39",
         "seed phrase",
@@ -532,7 +539,14 @@ window.FREEDOM_SKILLS = {
         "Taproot Assets",
         "redaction"
       ],
-      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md"
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
+      "description": "Key Redactor replaces recognized wallet data with placeholders before sending text to a model. It restores originals for configured local tools, so they can still read the correct address or key. Ordinary model replies keep the placeholders.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
+      "caveats": [
+        "Choose filter mode to redact or trusted mode to pass values through.",
+        "Filter mode covers text routed through the hook. Local tools and client logs can still see originals."
+      ],
+      "detail_url": "entry.html?hook=crypto-privacy"
     },
     {
       "slug": "rampart-pre-send",
@@ -546,7 +560,11 @@ window.FREEDOM_SKILLS = {
         "privacy",
         "redaction"
       ],
-      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md"
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md",
+      "description": "Rampart masks selected personal information before sending text or JSON to a model. Its companion hook restores the values in the model reply. Both hooks use the same local session so repeated values keep the same placeholder.",
+      "needs": "Install the npm dependencies and configure both hooks with the same session ID and session directory.",
+      "caveats": [],
+      "detail_url": "entry.html?hook=rampart-pre-send"
     }
   ]
 };

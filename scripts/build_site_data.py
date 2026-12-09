@@ -38,6 +38,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlencode
 
 import yaml
 
@@ -149,6 +150,8 @@ def load_connectors(root: Path) -> list[dict]:
             "slug": d.name, "name": name, "order": int(card.get("order", 100)),
             "tagline": card.get("tagline") or first_sentence(para),
             "readme": card.get("readme") or first_sentence(para),
+            "description": card.get("description") or para,
+            "needs": card.get("needs", ""),
             "works_with": list(card.get("works_with") or []),
             "upstream": card.get("upstream", ""),
             "prompt": body.strip() + "\n",
@@ -168,6 +171,8 @@ def load_hooks(root: Path) -> list[dict]:
         hooks.append({
             "slug": slug, "name": card["name"], "tagline": card["tagline"],
             "readme": card["readme"], "works_with": card["works_with"],
+            "description": card.get("description") or card["readme"],
+            "needs": card.get("needs", ""), "caveats": card.get("caveats", []),
             "keywords": card.get("keywords", []), "order": int(card.get("order", 100)),
             "docs_url": f"{REPO}/blob/main/{guide}",
         })
@@ -266,6 +271,7 @@ def catalog(data: dict) -> dict:
     cats = [{**c, "count": sum(1 for s in skills if s["category"] == c["id"])} for c in data["categories"]]
     connectors = [{
         "slug": c["slug"], "name": c["name"], "tagline": c["tagline"], "works_with": c["works_with"],
+        "description": c["description"], "needs": c["needs"], "detail_url": entry_url("connector", c["slug"]),
         "upstream": c["upstream"], "url": f"{REPO}/tree/main/connectors/{c['slug']}",
         "prompt_url": f"{REPO}/blob/main/connectors/{c['slug']}/PROMPT.md", "prompt": c["prompt"],
     } for c in data["connectors"]]
@@ -275,7 +281,9 @@ def catalog(data: dict) -> dict:
         "categories": [c for c in cats if c["count"]],
         "skills": skills,
         "connectors": connectors,
-        "hooks": [{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url")}
+        "hooks": [{**{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url",
+                                              "description", "needs", "caveats")},
+                   "detail_url": entry_url("hook", hook["slug"])}
                   for hook in data["hooks"]],
     }
 
@@ -325,7 +333,7 @@ def update_readme(text: str, data: dict) -> str:
         rows = "\n".join(f"| [`{c['slug']}`](connectors/{c['slug']}/) | {c['readme']} |" for c in data["connectors"])
         text = replace_between(text, CONN_START, CONN_END, f"| Connector | What it enables |\n|---|---|\n{rows}\n")
     if data["hooks"] or HOOK_START in text:
-        rows = "\n".join(f"| [`{h['slug']}`](hooks/{h['slug']}/) | {h['readme']} |" for h in data["hooks"])
+        rows = "\n".join(f"| [{h['name']}](hooks/{h['slug']}/) | {h['readme']} |" for h in data["hooks"])
         text = replace_between(text, HOOK_START, HOOK_END, f"| Hook | What it enables |\n|---|---|\n{rows}\n")
     return text
 
@@ -334,6 +342,10 @@ def update_readme(text: str, data: dict) -> str:
 
 def two(n: int) -> str:
     return f"{n:02d}"
+
+
+def entry_url(kind: str, slug: str) -> str:
+    return "entry.html?" + urlencode({kind: slug})
 
 
 def skill_fields(s: dict, data: dict) -> dict:
@@ -352,6 +364,7 @@ def connector_fields(c: dict, data: dict) -> dict:
         "slug": c["slug"], "name": c["name"], "tagline": c["tagline"], "upstream": c["upstream"],
         "works_with": ", ".join(c["works_with"]), "prompt": c["prompt"],
         "no": two(data["connectors"].index(c) + 1),
+        "detail_url": entry_url("connector", c["slug"]),
         "url": f"{REPO}/tree/main/connectors/{c['slug']}",
         "prompt_url": f"{REPO}/blob/main/connectors/{c['slug']}/PROMPT.md",
         "total": str(len(data["connectors"])),
@@ -394,8 +407,9 @@ def update_page(text: str, data: dict, where: str) -> str:
         elif kind == "connectors":
             items = [render(templates[tid], connector_fields(c, data), templates, [], data, where) for c in data["connectors"]]
         elif kind == "hooks":
-            items = [render(templates[tid], {**hook, "works_with": ", ".join(hook["works_with"])},
-                            templates, [], data, where) for hook in data["hooks"]]
+            items = [render(templates[tid], {**hook, "works_with": ", ".join(hook["works_with"]),
+                                             "no": two(index), "detail_url": entry_url("hook", hook["slug"])},
+                            templates, [], data, where) for index, hook in enumerate(data["hooks"], 1)]
         else:
             items = []
             for c in data["categories"]:

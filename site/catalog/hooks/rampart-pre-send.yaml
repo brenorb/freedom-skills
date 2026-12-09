@@ -3,4 +3,6 @@ name: Rampart Hook Pair
 tagline: Redact selected personal information before model requests and restore it in replies.
 readme: Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state.
 works_with: [Agent harnesses that run request and response commands]
+description: Rampart masks selected personal information before sending text or JSON to a model. Its companion hook restores the values in the model reply. Both hooks use the same local session so repeated values keep the same placeholder.
+needs: Install the npm dependencies and configure both hooks with the same session ID and session directory.
 keywords: [PII, privacy, redaction]

@@ -71,7 +71,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 
 ## Hooks
 
-- [Crypto Privacy hook](hooks/crypto-privacy/README.md): Work with local wallet data while withholding recognized values from a model provider.
+- [Key Redactor](hooks/crypto-privacy/README.md): Work with local wallet data while withholding recognized values from a model provider.
 - [Rampart Hook Pair](hooks/rampart-pre-send/README.md): Portable pre-send and post-send hooks for running National Design Studio Rampart around hosted LLM calls.
 
 ## Connectors

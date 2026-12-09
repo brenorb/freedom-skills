@@ -4,5 +4,7 @@ order: 10
 name: White Noise
 tagline: Message your agent from White Noise, in end-to-end encrypted chats.
 readme: Chat with Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi or Goose from White Noise over end-to-end encrypted Marmot groups.
+description: Connect an agent you already run to White Noise through the maintained Marmot connectors. Give the agent its own Nostr identity, then add it to a direct message or group to chat with it from White Noise.
+needs: A supported agent runtime on the machine where the connector will run, and White Noise to chat with the agent.
 works_with: [Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi, Goose]
 upstream: https://github.com/marmot-protocol/mdk/tree/master/integrations

@@ -19,7 +19,7 @@
 <script>(function(d){d.className=d.className.replace('no-js','js');try{var t=localStorage.getItem('fs-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})(document.documentElement);</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d6001c'/%3E%3Cpath d='M16 5c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z' fill='%23fbf7f1'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=20261207-prompts">
+<link rel="stylesheet" href="style.css?v=key-redactor">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -399,7 +399,7 @@
       <ol class="entries">
 <!--gen:connectors tpl=tpl-connector-->
         <li class="entry" id="connector-whitenoise"><span class="no" aria-hidden="true">01</span><div class="body">
-          <h4>White Noise</h4>
+          <h3><a href="entry.html?connector=whitenoise">White Noise</a></h3>
           <p>Message your agent from White Noise, in end-to-end encrypted chats.</p>
           <p class="ask"><b>Works with</b>Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi, Goose</p>
           <p class="meta"><button type="button" data-copy="Connect an agent runtime on this machine to White Noise encrypted chats using the maintained Marmot connectors. Do not write, copy or modify connector code.
@@ -429,22 +429,22 @@ Rules:
   <section class="section" id="hooks" aria-labelledby="hooks-h">
     <div class="frame">
       <header class="sec-head"><h2 id="hooks-h">Hooks</h2></header>
-      <ul class="entries">
+      <ol class="entries">
 <!--gen:hooks tpl=tpl-hook-->
-        <li class="entry" id="hook-crypto-privacy"><div class="body">
-          <h3>Crypto Privacy</h3>
-          <p>Hide wallet data from models and restore it for configured local tools.</p>
-          <p class="ask"><b>Works with</b>Codex CLI, Claude Code, Oh My Pi</p>
-          <p class="meta"><a href="https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md">Setup guide<span class="vh"> for Crypto Privacy</span></a></p>
+        <li class="entry" id="hook-crypto-privacy"><span class="no" aria-hidden="true">01</span><div class="body">
+          <h3><a href="entry.html?hook=crypto-privacy">Key Redactor</a></h3>
+          <p>Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, and Silent Payments.</p>
+          <p class="ask"><b>Works with</b>Agent harnesses that run request and response commands</p>
+          <p class="meta"><a href="https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md">Setup guide<span class="vh"> for Key Redactor</span></a></p>
         </div></li>
-        <li class="entry" id="hook-rampart-pre-send"><div class="body">
-          <h3>Rampart Hook Pair</h3>
+        <li class="entry" id="hook-rampart-pre-send"><span class="no" aria-hidden="true">02</span><div class="body">
+          <h3><a href="entry.html?hook=rampart-pre-send">Rampart Hook Pair</a></h3>
           <p>Redact selected personal information before model requests and restore it in replies.</p>
           <p class="ask"><b>Works with</b>Agent harnesses that run request and response commands</p>
           <p class="meta"><a href="https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md">Setup guide<span class="vh"> for Rampart Hook Pair</span></a></p>
         </div></li>
 <!--/gen-->
-      </ul>
+      </ol>
     </div>
   </section>
 
@@ -527,15 +527,15 @@ cp -r freedom-skills/skills/signal-cli ~/.claude/skills/" data-what="both comman
 </template>
 <template id="tpl-connector">
         <li class="entry" id="connector-{{slug}}"><span class="no" aria-hidden="true">{{no}}</span><div class="body">
-          <h4>{{name}}</h4>
+          <h3><a href="{{detail_url}}">{{name}}</a></h3>
           <p>{{tagline}}</p>
           <p class="ask"><b>Works with</b>{{works_with}}</p>
           <p class="meta"><button type="button" data-copy="{{prompt}}" data-what="setup prompt for {{name}}">Copy prompt</button><a href="{{prompt_url}}" target="_blank" rel="noopener noreferrer">Read the prompt ↗<span class="vh"> (opens in a new tab)</span></a></p>
         </div></li>
 </template>
 <template id="tpl-hook">
-        <li class="entry" id="hook-{{slug}}"><div class="body">
-          <h3>{{name}}</h3>
+        <li class="entry" id="hook-{{slug}}"><span class="no" aria-hidden="true">{{no}}</span><div class="body">
+          <h3><a href="{{detail_url}}">{{name}}</a></h3>
           <p>{{tagline}}</p>
           <p class="ask"><b>Works with</b>{{works_with}}</p>
           <p class="meta"><a href="{{docs_url}}">Setup guide<span class="vh"> for {{name}}</span></a></p>
@@ -549,9 +549,9 @@ cp -r freedom-skills/skills/signal-cli ~/.claude/skills/" data-what="both comman
                 <p class="meta"><button type="button" data-copy="{{install}}" data-what="install command for {{name}}">Copy install</button><button class="js-only" type="button" data-demo="{{slug}}">Watch demo</button><a href="{{url}}" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="vh"> (opens in a new tab)</span></a></p>
               </div></li>
 </template>
-<script src="content/skills.js?v=20261208-hooks"></script>
+<script src="content/skills.js?v=key-redactor"></script>
 <script src="content/skill-details.js?v=20261207-prompts"></script>
-<script src="site.js"></script>
+<script src="site.js?v=entry-details"></script>
 <script src="player.js?v=20261207-prompts"></script>
 <script>
 (function () {
