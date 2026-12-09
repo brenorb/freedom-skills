@@ -114,7 +114,6 @@ test('Key Redactor and Rampart detail views have the same compatibility and dist
   assert.match(key.entryRoot.innerHTML, /Codex CLI, Claude Code, and Oh My Pi/);
   assert.match(key.entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md/);
   assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
-  assert.doesNotMatch(rampart.entryRoot.innerHTML, /Worked example|Supported formats/);
 });
 
 test('Key Redactor displays supported formats and a worked example that matches the filter', async () => {
@@ -140,6 +139,20 @@ test('Key Redactor displays supported formats and a worked example that matches 
   assert.equal(session.redact(user), actual(model));
   assert.equal(session.restore(actual(proposed), { syntax: 'shell' }), local);
   assert.equal(session.redact(JSON.stringify({ isvalid: true, address: testAddress })), actual(result));
+});
+
+test('Rampart displays its own supported formats, defaults, and reply-restoration example', () => {
+  const { entryRoot } = display('', 3, '?hook=rampart-pre-send', entries);
+  assert.match(entryRoot.innerHTML, /id="example-h">Worked example/);
+  assert.match(entryRoot.innerHTML, /id="formats-h">Supported formats/);
+  assert.match(entryRoot.innerHTML, /The post-send hook uses the shared local session to restore the address/);
+  assert.match(entryRoot.innerHTML, /City, state, and ZIP or postal code remain visible by default/);
+  assert.match(entryRoot.innerHTML, /English, Spanish, French, German, Italian, Portuguese, and Dutch/);
+  assert.match(entryRoot.innerHTML, /nationaldesignstudio\/rampart\/blob\/master\/WHITEPAPER\.md#24-defense-in-depth/);
+  const rampart = catalog.hooks.find(hook => hook.slug === 'rampart-pre-send');
+  const [original, outbound, reply, restored] = rampart.example.steps.map(step => step.code);
+  assert.equal(outbound, original.replaceAll('alice@example.com', '[EMAIL_1]'));
+  assert.equal(restored, reply.replaceAll('[EMAIL_1]', 'alice@example.com'));
 });
 
 test('connector detail view shows a copyable setup prompt', () => {

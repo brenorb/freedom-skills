@@ -47,8 +47,8 @@
     (exampleSteps ? '<section aria-labelledby="example-h"><h2 id="example-h">Worked example</h2><p>' +
       esc(example.intro) + '</p><ol class="entry-example">' + exampleSteps + '</ol></section>' : '') +
     (formatRows ? '<section aria-labelledby="formats-h"><h2 id="formats-h">Supported formats</h2>' +
-      '<dl class="entry-formats">' + formatRows + '</dl><p><a href="' + esc(entry.docs_url) +
-      '#tested-formats">Read the full format reference</a></p></section>' : '') +
+      '<dl class="entry-formats">' + formatRows + '</dl>' + (entry.coverage_url ? '<p><a href="' +
+      esc(entry.coverage_url) + '">Read the full format reference</a></p>' : '') + '</section>' : '') +
     (caveats ? '<section aria-labelledby="caveats-h"><h2 id="caveats-h">Before you use it</h2><ul class="caveats">' +
       caveats + '</ul></section>' : '') + '</div>' +
     '<aside class="sk-side" aria-label="Compatibility and setup">' +

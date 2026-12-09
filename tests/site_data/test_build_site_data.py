@@ -143,7 +143,7 @@ def test_hook_card_generates_catalog_readme_and_live_page(tmp_path, capsys):
         "slug": "crypto-privacy", "name": "Key Redactor", "tagline": "Filter wallet data.",
         "works_with": ["Codex CLI", "Claude Code"], "keywords": ["BIP39"], "docs_url": docs_url,
         "detail_url": "entry.html?hook=crypto-privacy", "description": "Keep wallet data private.",
-        "needs": "", "caveats": [], "example": None, "coverage": [],
+        "needs": "", "caveats": [], "example": None, "coverage": [], "coverage_url": "",
     }]
     assert ('<a id="hook-crypto-privacy" href="entry.html?hook=crypto-privacy">'
             '01 Key Redactor (Codex CLI, Claude Code)</a>') in page.read_text()
