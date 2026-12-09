@@ -1,0 +1,6 @@
+order: 10
+name: Crypto Privacy
+tagline: Hide wallet data from models and restore it for configured local tools.
+readme: Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi.
+works_with: [Codex CLI, Claude Code, Oh My Pi]
+keywords: [Bitcoin, Lightning, Silent Payments, BIP39, seed phrase, Nostr, Liquid, Cashu, Fedimint, Ark, Spark, Taproot Assets, redaction]

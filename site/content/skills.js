@@ -506,5 +506,47 @@ window.FREEDOM_SKILLS = {
       "prompt_url": "https://github.com/brenorb/freedom-skills/blob/main/connectors/whitenoise/PROMPT.md",
       "prompt": "Connect an agent runtime on this machine to White Noise encrypted chats using the maintained Marmot connectors. Do not write, copy or modify connector code.\n\n1. Read the upstream guide first: <https://github.com/marmot-protocol/mdk/blob/master/integrations/README.md>. It is the source of truth for supported runtimes, prerequisites, the current release, commands and troubleshooting. If anything here disagrees with it, follow the guide.\n2. Ask which one runtime I want to connect: Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi or Goose. Install only that one.\n3. Ask for the White Noise account (`npub`) that may invite and message the agent.\n4. Check the guide's prerequisites for that runtime: the runtime is installed, signed in and working, and the OS and architecture are supported. Report what is missing. Do not install or sign in to the runtime unless I ask.\n5. Install with the guide's verified-installer helper: download the installer and its adjacent `.sha256` from the `marmot-protocol/mdk` release, verify the checksum, and only then run the local file. Never pipe a download into a shell. Use the release version the guide documents; do not invent or reuse a version from memory.\n6. When the install finishes, show me the agent's new White Noise identity (`npub`) so I can add it in White Noise and invite it to a DM or group. Do not send invitations or messages on my behalf unless I ask.\n7. Run the guide's first-install verification and tell me the result, including anything you could not check, such as the relay list on my phone.\n8. If something breaks, read the selected connector's README and the guide before changing the service, runtime, allowlist or account configuration.\n\nRules:\n\n- Keep the default isolation: one identity, home and service per connector. Share an account or socket across runtimes only if I ask, and then follow the guide.\n- An accepted invite is not permission to run the agent. Keep the sender allowlist, and never widen it without my explicit instruction.\n- Never ask for, print or store my White Noise private key (`nsec`).\n- For ordinary Nostr identity or messaging tasks, use the Nostr tools instead of this connector.\n"
     }
+  ],
+  "hooks": [
+    {
+      "slug": "crypto-privacy",
+      "name": "Crypto Privacy",
+      "tagline": "Hide wallet data from models and restore it for configured local tools.",
+      "works_with": [
+        "Codex CLI",
+        "Claude Code",
+        "Oh My Pi"
+      ],
+      "keywords": [
+        "Bitcoin",
+        "Lightning",
+        "Silent Payments",
+        "BIP39",
+        "seed phrase",
+        "Nostr",
+        "Liquid",
+        "Cashu",
+        "Fedimint",
+        "Ark",
+        "Spark",
+        "Taproot Assets",
+        "redaction"
+      ],
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md"
+    },
+    {
+      "slug": "rampart-pre-send",
+      "name": "Rampart Hook Pair",
+      "tagline": "Redact selected personal information before model requests and restore it in replies.",
+      "works_with": [
+        "Agent harnesses that run request and response commands"
+      ],
+      "keywords": [
+        "PII",
+        "privacy",
+        "redaction"
+      ],
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md"
+    }
   ]
 };

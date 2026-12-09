@@ -11,6 +11,7 @@ Sources (the only files to edit by hand):
 - site/catalog/categories.yaml             category ids, names and blurbs, in display order
 - connectors/<slug>/PROMPT.md         a connector: the prompt a person pastes into their agent
 - site/catalog/connectors/<slug>.yaml      optional connector card: name, tagline, readme, works_with, upstream
+- site/catalog/hooks/<slug>.yaml           website card for a documented hook in hooks/<slug>/
 
 Cards live in site/catalog/, never in a skill folder: `npx skills add` copies the whole skill folder
 into the user's agent, so anything there that isn't for the agent is shipped for nothing.
@@ -20,14 +21,14 @@ Outputs (never edit by hand):
 - site/llms-full.txt                                  full Markdown sources in one file
 - site/content/skills.json, skills.js                  the catalog every page reads
 - site/content/skill-details.json, skill-details.js    prompts, demo steps, caveats per skill
-- README.md, between <!-- skills:start --> and <!-- skills:end --> (and the connectors markers)
+- README.md, between the skills, connectors and hooks markers
 - Live pages: any site/**/*.html with <!--gen:...--> regions. Each region is rebuilt from a
   <template id="..."> in the same file. Pages without regions are left alone.
   Displayed global skill totals use data-skill-count elements or skills.length at runtime.
 
 Template syntax inside a <template>: {{field}} (HTML-escaped). In a category template,
 {{each:TEMPLATE_ID}} renders that template once per skill in the category.
-Region syntax:  <!--gen:KIND tpl=ID--> ... <!--/gen-->  where KIND is categories, skills or connectors.
+Region syntax:  <!--gen:KIND tpl=ID--> ... <!--/gen-->  where KIND is categories, skills, connectors or hooks.
 """
 from __future__ import annotations
 
@@ -45,7 +46,8 @@ RAW = "https://raw.githubusercontent.com/brenorb/freedom-skills/main"
 INSTALL = "npx skills add brenorb/freedom-skills"
 README_START, README_END = "<!-- skills:start -->", "<!-- skills:end -->"
 CONN_START, CONN_END = "<!-- connectors:start -->", "<!-- connectors:end -->"
-REGION = re.compile(r"(<!--gen:(categories|skills|connectors) tpl=([\w-]+)-->\n)(.*?)(<!--/gen-->)", re.S)
+HOOK_START, HOOK_END = "<!-- hooks:start -->", "<!-- hooks:end -->"
+REGION = re.compile(r"(<!--gen:(categories|skills|connectors|hooks) tpl=([\w-]+)-->\n)(.*?)(<!--/gen-->)", re.S)
 TEMPLATE = re.compile(r'<template id="([\w-]+)">\n?(.*?)\n?[ \t]*</template>', re.S)
 PLACEHOLDER = re.compile(r"\{\{([\w:-]+)\}\}")
 DETAIL_FIELDS = ("what_for", "prompts", "demo", "caveats", "needs", "music")
@@ -125,7 +127,7 @@ def load(root: Path) -> dict:
     skills.sort(key=lambda s: (order[s["category"]], s["order"], s["slug"]))
     for i, s in enumerate(skills, 1):
         s["no"] = i
-    return {"categories": categories, "skills": skills, "connectors": connectors}
+    return {"categories": categories, "skills": skills, "connectors": connectors, "hooks": load_hooks(root)}
 
 
 def load_connectors(root: Path) -> list[dict]:
@@ -153,6 +155,23 @@ def load_connectors(root: Path) -> list[dict]:
         })
     out.sort(key=lambda c: (c["order"], c["slug"]))
     return out
+
+
+def load_hooks(root: Path) -> list[dict]:
+    hooks = []
+    for path in (root / CATALOG / "hooks").glob("*.yaml"):
+        slug = path.stem
+        guide = f"hooks/{slug}/README.md"
+        if not (root / guide).is_file():
+            raise SiteDataError(f"{path.relative_to(root)} has no {guide}; document the hook or remove its card")
+        card = yaml.safe_load(path.read_text())
+        hooks.append({
+            "slug": slug, "name": card["name"], "tagline": card["tagline"],
+            "readme": card["readme"], "works_with": card["works_with"],
+            "keywords": card.get("keywords", []), "order": int(card.get("order", 100)),
+            "docs_url": f"{REPO}/blob/main/{guide}",
+        })
+    return sorted(hooks, key=lambda hook: (hook["order"], hook["slug"]))
 
 
 # ---------- building outputs ----------
@@ -256,6 +275,8 @@ def catalog(data: dict) -> dict:
         "categories": [c for c in cats if c["count"]],
         "skills": skills,
         "connectors": connectors,
+        "hooks": [{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url")}
+                  for hook in data["hooks"]],
     }
 
 
@@ -303,6 +324,9 @@ def update_readme(text: str, data: dict) -> str:
     if data["connectors"] or CONN_START in text:
         rows = "\n".join(f"| [`{c['slug']}`](connectors/{c['slug']}/) | {c['readme']} |" for c in data["connectors"])
         text = replace_between(text, CONN_START, CONN_END, f"| Connector | What it enables |\n|---|---|\n{rows}\n")
+    if data["hooks"] or HOOK_START in text:
+        rows = "\n".join(f"| [`{h['slug']}`](hooks/{h['slug']}/) | {h['readme']} |" for h in data["hooks"])
+        text = replace_between(text, HOOK_START, HOOK_END, f"| Hook | What it enables |\n|---|---|\n{rows}\n")
     return text
 
 
@@ -369,6 +393,9 @@ def update_page(text: str, data: dict, where: str) -> str:
             items = [render(templates[tid], skill_fields(s, data), templates, [], data, where) for s in data["skills"]]
         elif kind == "connectors":
             items = [render(templates[tid], connector_fields(c, data), templates, [], data, where) for c in data["connectors"]]
+        elif kind == "hooks":
+            items = [render(templates[tid], {**hook, "works_with": ", ".join(hook["works_with"])},
+                            templates, [], data, where) for hook in data["hooks"]]
         else:
             items = []
             for c in data["categories"]:
