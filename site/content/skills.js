@@ -39,6 +39,12 @@ window.FREEDOM_SKILLS = {
       "count": 3
     },
     {
+      "id": "learning",
+      "name": "Self-learning and homeschooling",
+      "blurb": "Learn and teach outside institutions.",
+      "count": 1
+    },
+    {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
@@ -331,6 +337,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "loopky",
+      "name": "Loopky",
+      "category": "learning",
+      "summary": "Build, import, illustrate and publish Loopky flashcard decks, including language decks with Listen and Speak, stored on the learner's own Pubky homeserver.",
+      "tagline": "Turn any topic into spaced-repetition flashcards you study on your phone.",
+      "example_prompt": "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "tool": "loopky CLI or the Loopky connector",
+      "upstream": "https://github.com/jvsena42/loopky",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/loopky"
     },
     {
       "slug": "mo-ux-vibedesign-btc",

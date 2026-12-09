@@ -1321,6 +1321,68 @@
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "loopky": {
+    "slug": "loopky",
+    "install": "npx skills add brenorb/freedom-skills -s loopky",
+    "what_for": "Have an agent write flashcards from any topic, notes or an Anki deck, check them, and publish them to the learner's Loopky account, which is a Pubky key rather than a platform account.",
+    "prompts": [
+      "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "Import my Anki deck spanish.apkg into Loopky.",
+      "Build a Spanish deck for English speakers with Listen and Speak turned on.",
+      "Add pictures to the cards in my world flags deck.",
+      "Make a deck from the first season of a cartoon my kid watches, in Spanish.",
+      "Reorder my deck so the easier cards come first."
+    ],
+    "demo": {
+      "prompt": "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: loopky"
+        },
+        {
+          "kind": "run",
+          "text": "Reads Loopky's current workflow, published with each release",
+          "cmd": "curl -fsSL https://raw.githubusercontent.com/jvsena42/loopky/plugin/plugins/loopky/skills/loopky/SKILL.md"
+        },
+        {
+          "kind": "check",
+          "text": "Checks the CLI with loopky --version, then signs in; you approve on your phone"
+        },
+        {
+          "kind": "check",
+          "text": "Writes one fact per card to a file and shows you the list"
+        },
+        {
+          "kind": "run",
+          "text": "Dry-runs the deck and fixes the card advice it returns",
+          "cmd": "loopky deck create --title \"<Title>\" --from-file cards.tsv --dry-run --json"
+        },
+        {
+          "kind": "check",
+          "text": "A subagent checks the title, tags and cards for private information"
+        },
+        {
+          "kind": "caveat",
+          "text": "The deck and its tags will be public."
+        },
+        {
+          "kind": "confirm",
+          "text": "Publish \"Bones of the Hand\" with 30 cards? It and its tags will be public.",
+          "action": "Publish"
+        }
+      ],
+      "result": "The deck is on your phone under its title, verified from what was stored."
+    },
+    "caveats": [
+      "Published decks and their tags are public; there are no private decks.",
+      "Sign-in is approved in the Loopky app or Pubky Ring on your phone, and a CLI session lasts about an hour.",
+      "Decks are stored on your Pubky homeserver, run by a third party unless you host your own.",
+      "Pictures are https URLs the phone fetches, so only freely licensed ones are used."
+    ],
+    "needs": "loopky CLI (Linux x86_64 or Apple Silicon macOS) or the hosted Loopky connector; the Loopky app or Pubky Ring to approve sign-in",
+    "music": null
+  },
   "mo-ux-vibedesign-btc": {
     "slug": "mo-ux-vibedesign-btc",
     "install": "npx skills add brenorb/freedom-skills -s mo-ux-vibedesign-btc",
