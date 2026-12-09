@@ -540,11 +540,74 @@ window.FREEDOM_SKILLS = {
         "redaction"
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
-      "description": "Key Redactor replaces recognized wallet data with placeholders before sending text to a model. It also covers Liquid and Elements confidential addresses, Spark and Taproot Assets addresses, and Cashu and Fedimint ecash. It restores originals for configured local tools, so they can still read the correct values. Ordinary model replies keep the placeholders.",
+      "description": "In filter mode, Key Redactor swaps recognized wallet data for placeholders on the way to the model. Repeated values use the same placeholder within a session. Configured local tools receive the originals. Tool results are filtered again, and ordinary replies keep the placeholders.",
       "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
       "caveats": [
         "Choose filter mode to redact or trusted mode to pass values through.",
-        "Filter mode covers text routed through the hook. Local tools and client logs can still see originals."
+        "Filter mode covers text routed through the hook. Local tools and client logs can still see originals.",
+        "Unlabelled 32-byte hex generally requires --mask32. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition."
+      ],
+      "example": {
+        "intro": "This read-only example uses a public Bitcoin testnet address. The sample placeholder is illustrative. In a real session, your hook issues its own.",
+        "steps": [
+          {
+            "title": "You paste two addresses",
+            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\nRefund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"
+          },
+          {
+            "title": "The model receives placeholders",
+            "text": "The matching placeholders let the model see that both fields contain the same address.",
+            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\nRefund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"
+          },
+          {
+            "title": "The model calls a configured local tool",
+            "code": "bitcoin-cli -testnet validateaddress 'CPRV_7f194dfc26934d35b8529c3e31a8cd69_END'"
+          },
+          {
+            "title": "The local shell receives the original address",
+            "text": "Key Redactor restores the address before the tool runs.",
+            "code": "bitcoin-cli -testnet validateaddress 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn'"
+          },
+          {
+            "title": "The model sees the filtered result",
+            "text": "This excerpt preserves the validation result and masks the address again. The model can answer that both fields use the same valid testnet address.",
+            "code": "{\"isvalid\":true,\"address\":\"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\"}"
+          }
+        ]
+      },
+      "coverage": [
+        {
+          "title": "Bitcoin and Silent Payments",
+          "text": "Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…)."
+        },
+        {
+          "title": "Wallet keys and recovery phrases",
+          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work."
+        },
+        {
+          "title": "Descriptors and transactions",
+          "text": "Keys and other sensitive components of multisig, Miniscript, and Taproot descriptors, plus labelled txids, wtxids, outpoints, and Base64 PSBT and PSET payloads. Descriptor structure and output indices stay visible."
+        },
+        {
+          "title": "Lightning and reusable payment names",
+          "text": "BOLT11 invoices, BOLT12 offers, invoice requests, invoices, and payer proofs, LNURL, Lightning addresses, BIP353 names, and BIP47 and BIP351 payment codes. Recognized destinations can also be masked inside supported payment URIs."
+        },
+        {
+          "title": "Nostr",
+          "text": "npub and nsec keys, ncryptsec encrypted keys, note, nprofile, nevent, naddr, and nrelay references, and Nostr Wallet Connect credentials."
+        },
+        {
+          "title": "Liquid and Elements",
+          "text": "Standard and confidential addresses, including Blech32 and Blech32m, plus labelled blinding keys and factors and SLIP77 master blinding keys. Custom networks can be configured explicitly."
+        },
+        {
+          "title": "Ark, Spark, and Taproot Assets",
+          "text": "Arkade and Bark Ark receive addresses, ArkNote bearer strings, Spark addresses including legacy prefixes, and Lightning Labs Taproot Assets receive addresses."
+        },
+        {
+          "title": "Cashu and Fedimint",
+          "text": "Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites."
+        }
       ],
       "detail_url": "entry.html?hook=crypto-privacy"
     },
@@ -564,6 +627,8 @@ window.FREEDOM_SKILLS = {
       "description": "Rampart masks selected personal information before sending text or JSON to a model. Its companion hook restores the values in the model reply. Both hooks use the same local session so repeated values keep the same placeholder.",
       "needs": "Install the npm dependencies and configure both hooks with the same session ID and session directory.",
       "caveats": [],
+      "example": null,
+      "coverage": [],
       "detail_url": "entry.html?hook=rampart-pre-send"
     }
   ]
