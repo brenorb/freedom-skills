@@ -38,7 +38,7 @@ REPO_URL = re.compile(
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
 COUNT_CLAIM = re.compile(r"(?i)\b(?:all|the) (\d+) (?:open )?skills\b")
 # Same marker scripts/build_site_data.py uses: a page with a generated region is a live page.
-GEN_REGION = re.compile(r"<!--gen:(?:categories|skills|connectors) tpl=[\w-]+-->")
+GEN_REGION = re.compile(r"<!--gen:(?:categories|skills|connectors|hooks) tpl=[\w-]+-->")
 WEB_SUFFIXES = {".html", ".js", ".json", ".md", ".css"}
 
 

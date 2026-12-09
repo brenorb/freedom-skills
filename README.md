@@ -120,11 +120,14 @@ Connectors link an agent runtime you already run to an external service. They ar
 
 ## Hooks
 
-The repository also includes a portable [Rampart pre-send and post-send hook pair](hooks/rampart-pre-send/).
+Hooks run at the request and response boundary of a configured agent. Follow each hook’s setup guide for its supported clients and modes.
 
-The pre-send hook redacts selected personal information before a request reaches a model. The post-send hook restores placeholders in the model's reply. The pair supports raw text and JSON payloads, shared session state, configurable labels, and fail-open or fail-closed behavior.
-
-Read the [hook documentation](hooks/rampart-pre-send/README.md) for details.
+<!-- hooks:start -->
+| Hook | What it enables |
+|---|---|
+| [`crypto-privacy`](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
+| [`rampart-pre-send`](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
+<!-- hooks:end -->
 
 ## Evaluation evidence
 

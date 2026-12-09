@@ -33,6 +33,7 @@
   <div class="frame"><hr class="rule-double"><nav aria-label="Main">
       <ul>
         <li><a href="#skills">Skills</a></li>
+        <li><a href="#hooks">Hooks</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="about.html">About</a></li>
@@ -108,8 +109,8 @@
           </ol>
         </nav>
         <div class="depts">
-          <form class="finder js-only" role="search" aria-label="Skills and connectors">
-            <label for="q">Find a skill or connector</label>
+          <form class="finder js-only" role="search" aria-label="Catalog">
+            <label for="q">Find a skill, hook, or connector</label>
             <div class="finder-row"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Try “White Noise”, “Signal”, “pay”…" autocomplete="off" aria-describedby="q-status"></div>
             <p class="finder-status" id="q-status" role="status" aria-live="polite"></p>
             <ul class="results" id="results" hidden></ul>
@@ -425,6 +426,28 @@ Rules:
     </div>
   </section>
 
+  <section class="section" id="hooks" aria-labelledby="hooks-h">
+    <div class="frame">
+      <header class="sec-head"><h2 id="hooks-h">Hooks</h2></header>
+      <ul class="entries">
+<!--gen:hooks tpl=tpl-hook-->
+        <li class="entry" id="hook-crypto-privacy"><div class="body">
+          <h3>Crypto Privacy</h3>
+          <p>Hide wallet data from models and restore it for configured local tools.</p>
+          <p class="ask"><b>Works with</b>Codex CLI, Claude Code, Oh My Pi</p>
+          <p class="meta"><a href="https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md">Setup guide<span class="vh"> for Crypto Privacy</span></a></p>
+        </div></li>
+        <li class="entry" id="hook-rampart-pre-send"><div class="body">
+          <h3>Rampart Hook Pair</h3>
+          <p>Redact selected personal information before model requests and restore it in replies.</p>
+          <p class="ask"><b>Works with</b>Agent harnesses that run request and response commands</p>
+          <p class="meta"><a href="https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md">Setup guide<span class="vh"> for Rampart Hook Pair</span></a></p>
+        </div></li>
+<!--/gen-->
+      </ul>
+    </div>
+  </section>
+
   <div class="back" id="install" aria-labelledby="install-h" role="region">
     <div class="frame">
       <header class="sec-head"><h2 id="install-h">Install</h2></header>
@@ -438,6 +461,7 @@ Rules:
 cp -r freedom-skills/skills/signal-cli ~/.claude/skills/</code></pre><button class="copy" type="button" data-copy="git clone https://github.com/brenorb/freedom-skills
 cp -r freedom-skills/skills/signal-cli ~/.claude/skills/" data-what="both commands">Copy</button></div></li>
       </ol>
+      <p>For hooks, use the <a href="#hooks">individual setup guides</a>.</p>
     </div>
   </div>
 
@@ -509,6 +533,14 @@ cp -r freedom-skills/skills/signal-cli ~/.claude/skills/" data-what="both comman
           <p class="meta"><button type="button" data-copy="{{prompt}}" data-what="setup prompt for {{name}}">Copy prompt</button><a href="{{prompt_url}}" target="_blank" rel="noopener noreferrer">Read the prompt ↗<span class="vh"> (opens in a new tab)</span></a></p>
         </div></li>
 </template>
+<template id="tpl-hook">
+        <li class="entry" id="hook-{{slug}}"><div class="body">
+          <h3>{{name}}</h3>
+          <p>{{tagline}}</p>
+          <p class="ask"><b>Works with</b>{{works_with}}</p>
+          <p class="meta"><a href="{{docs_url}}">Setup guide<span class="vh"> for {{name}}</span></a></p>
+        </div></li>
+</template>
 <template id="tpl-entry">
               <li class="entry" id="skill-{{slug}}"><span class="no" aria-hidden="true">{{no}}</span><div class="body">
                 <h4><a href="skill.html?s={{slug}}">{{name}}</a></h4>
@@ -517,7 +549,7 @@ cp -r freedom-skills/skills/signal-cli ~/.claude/skills/" data-what="both comman
                 <p class="meta"><button type="button" data-copy="{{install}}" data-what="install command for {{name}}">Copy install</button><button class="js-only" type="button" data-demo="{{slug}}">Watch demo</button><a href="{{url}}" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="vh"> (opens in a new tab)</span></a></p>
               </div></li>
 </template>
-<script src="content/skills.js?v=20261207-prompts"></script>
+<script src="content/skills.js?v=20261208-hooks"></script>
 <script src="content/skill-details.js?v=20261207-prompts"></script>
 <script src="site.js"></script>
 <script src="player.js?v=20261207-prompts"></script>

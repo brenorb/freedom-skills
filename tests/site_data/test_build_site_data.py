@@ -118,6 +118,42 @@ def test_readme_tables_are_regenerated_between_markers(tmp_path):
     assert text.index("### Talk") < text.index("### Pay") < text.index("## Hooks")
 
 
+def test_hook_card_generates_catalog_readme_and_live_page(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    guide = root / "hooks/crypto-privacy/README.md"
+    guide.parent.mkdir(parents=True)
+    guide.write_text("# Crypto Privacy hook\n\nFilter wallet data.\n")
+    cards = root / "site/catalog/hooks"
+    cards.mkdir()
+    (cards / "crypto-privacy.yaml").write_text(
+        "name: Crypto Privacy\ntagline: Filter wallet data.\nreadme: Keep wallet data private.\n"
+        "works_with: [Codex CLI, Claude Code]\nkeywords: [BIP39]\n")
+    (root / "README.md").write_text(README + "\n<!-- hooks:start -->\n<!-- hooks:end -->\n")
+    page = root / "site/index.html"
+    page.write_text(PAGE + '<!--gen:hooks tpl=t-hook-->\n<!--/gen-->\n'
+                    '<template id="t-hook">\n<a id="hook-{{slug}}" href="{{docs_url}}">'
+                    '{{name}} ({{works_with}})</a>\n</template>\n')
+
+    assert run(root) == 0
+    site = root / "site"
+    catalog = json.loads((site / "content/skills.json").read_text())
+    docs_url = "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md"
+    assert len(catalog["skills"]) == 3
+    assert catalog["hooks"] == [{
+        "slug": "crypto-privacy", "name": "Crypto Privacy", "tagline": "Filter wallet data.",
+        "works_with": ["Codex CLI", "Claude Code"], "keywords": ["BIP39"], "docs_url": docs_url,
+    }]
+    assert f'<a id="hook-crypto-privacy" href="{docs_url}">Crypto Privacy (Codex CLI, Claude Code)</a>' in page.read_text()
+    assert "| [`crypto-privacy`](hooks/crypto-privacy/) | Keep wallet data private. |" in (root / "README.md").read_text()
+    assert "(hooks/crypto-privacy/README.md)" in (site / "llms.txt").read_text()
+    assert f"Source: {gen.RAW}/hooks/crypto-privacy/README.md" in (site / "llms-full.txt").read_text()
+    assert run(root, "--check") == 0
+
+    guide.unlink()
+    assert run(root, "--check") == 1
+    assert "has no hooks/crypto-privacy/README.md" in capsys.readouterr().err
+
+
 def test_live_page_regions_counts_and_escaping(tmp_path):
     root = make_repo(tmp_path)
     run(root)

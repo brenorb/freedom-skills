@@ -1,0 +1,6 @@
+order: 20
+name: Rampart Hook Pair
+tagline: Redact selected personal information before model requests and restore it in replies.
+readme: Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state.
+works_with: [Agent harnesses that run request and response commands]
+keywords: [PII, privacy, redaction]
