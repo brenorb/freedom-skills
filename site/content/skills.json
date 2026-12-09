@@ -512,7 +512,7 @@
     {
       "slug": "crypto-privacy",
       "name": "Key Redactor",
-      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, and Silent Payments.",
+      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.",
       "works_with": [
         "Agent harnesses that run request and response commands"
       ],
@@ -538,7 +538,7 @@
         "redaction"
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
-      "description": "Key Redactor replaces recognized wallet data with placeholders before sending text to a model. It restores originals for configured local tools, so they can still read the correct address or key. Ordinary model replies keep the placeholders.",
+      "description": "Key Redactor replaces recognized wallet data with placeholders before sending text to a model. It also covers Liquid and Elements confidential addresses, Spark and Taproot Assets addresses, and Cashu and Fedimint ecash. It restores originals for configured local tools, so they can still read the correct values. Ordinary model replies keep the placeholders.",
       "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
       "caveats": [
         "Choose filter mode to redact or trusted mode to pass values through.",
