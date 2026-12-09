@@ -1,0 +1,14 @@
+{
+  "name": "freedom-skills-crypto-privacy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "exports": "./lib/session.mjs",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:codex": "node --test test/codex.integration.mjs",
+    "test:claude": "node --test test/claude.integration.mjs",
+    "test:omp": "node --test test/omp.integration.mjs"
+  }
+}

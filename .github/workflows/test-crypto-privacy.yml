@@ -1,0 +1,21 @@
+name: Crypto Privacy hook
+
+on:
+  pull_request:
+    paths: ["hooks/crypto-privacy/**", ".github/workflows/test-crypto-privacy.yml"]
+  push:
+    branches: [main]
+    paths: ["hooks/crypto-privacy/**", ".github/workflows/test-crypto-privacy.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  hook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test --prefix hooks/crypto-privacy

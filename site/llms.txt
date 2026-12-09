@@ -1,0 +1,87 @@
+# Freedom Skills
+
+> Agent skills, hooks, and connectors for Bitcoin, Nostr, privacy, and other freedom technologies.
+
+Base URL: https://raw.githubusercontent.com/brenorb/freedom-skills/main/
+
+Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.md documents its prerequisites and workflow; connector prompts configure an existing agent.
+
+## Overview
+
+- [Project overview](README.md): Purpose, skill catalog, hooks, connectors, and contributing.
+- [About](https://freedomskills.dev/about.html): How Freedom Skills turns tool documentation into agent workflows.
+
+## Communication and coordination
+
+- [BitChat](skills/bitchat/SKILL.md): BitChat Bluetooth mesh, direct messages, daemon receiving, geohash channels, and location-scoped messaging.
+- [Nostr CLI](skills/nostr-cli/SKILL.md): Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.
+- [nihao](skills/nihao/SKILL.md): Nostr identity setup and health checks, with optional Cashu wallet configuration.
+- [Signal](skills/signal-cli/SKILL.md): Private Signal messages and attachments, account and contact inspection, group workflows, setup, and troubleshooting.
+
+## Money and payments
+
+- [btcdeb](skills/btcdeb/SKILL.md): Write, compile, execute, and debug Bitcoin Script with btcdeb, btcc, and experimental Taproot tools.
+- [Agent wallet](skills/mdk-agent-wallet/SKILL.md): Self-custodial agent wallets for Lightning payments, balances, payment history, and L402 access.
+- [Paid APIs \(L402\)](skills/mdk-l402-api/SKILL.md): Paid Next.js or Express APIs using HTTP 402 and Money Dev Kit Lightning payment flows.
+- [Money Dev Kit MCP](skills/mdk-mcp/SKILL.md): Connections between coding agents and Money Dev Kit MCP servers.
+- [Next.js checkout](skills/mdk-nextjs-checkout/SKILL.md): Money Dev Kit Lightning checkout in Next.js App Router applications.
+- [Replit checkout](skills/mdk-replit-checkout/SKILL.md): Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.
+- [Bitcoin PIR](skills/bitcoin-pir/SKILL.md): Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
+
+## Privacy, safety, and resilience
+
+- [Rampart hooks](skills/rampart-hook-configurator/SKILL.md): Install, configure, tune, and verify the paired Rampart hooks for reducing sensitive-data exposure in agent workflows.
+- [Security audit](skills/security-audit/SKILL.md): Cloudflare’s multi-phase codebase security audits with independent verification, coverage tracking, and structured findings.
+- [SkillSpector](skills/skillspector/SKILL.md): Security scans for individual skills or skill repositories before installation.
+- [timelock.sh](skills/timelock-sh/SKILL.md): Time-locking, inspecting, and decrypting files with `timelock.sh`.
+
+## Sharing, publishing, and preservation
+
+- [Hosted Nowhere](skills/hosted-nowhere/SKILL.md): Create and operate Nowhere pages through one app router, with CLI and browser workflows; includes deprecated Store guidance.
+- [FilePizza](skills/p2p-transfer-filepizza/SKILL.md): Sharing local files through temporary peer-to-peer links with FilePizza.
+- [Croc](skills/croc/SKILL.md): Encrypted live file and folder transfers between two computers using a one-time code.
+- [Wayback archive](skills/wayback-archive/SKILL.md): Archiving webpages, checking snapshots, creating stable citation links, and batch archiving URLs.
+- [OpenTimestamps](skills/opentimestamps/SKILL.md): Timestamping files with OpenTimestamps, creating and upgrading `.ots` proofs, and verifying that a file was attested in Bitcoin.
+- [Blossom](skills/blossom-cli/SKILL.md): Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.
+- [nsyte](skills/nsyte/SKILL.md): Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers.
+- [nsyte CI](skills/nsyte-ci/SKILL.md): Deploying nsites from GitHub Actions, GitLab CI, or other pipelines with revocable credentials and pinned nsyte releases.
+
+## Research and media
+
+- [Domain intel](skills/domain-intel/SKILL.md): Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks.
+- [Fast transcript](skills/fast-transcript/SKILL.md): Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs.
+- [Say It](skills/sayit/SKILL.md): Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs.
+
+## Self-learning and homeschooling
+
+- [Loopky](skills/loopky/SKILL.md): Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key.
+
+## Product and developer workflows
+
+- [Bitcoin UX review](skills/mo-ux-vibedesign-btc/SKILL.md): Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks.
+- [Inference optimisation](skills/inference-optimisation/SKILL.md): Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks.
+- [Nix](skills/nix/SKILL.md): Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval.
+- [napplet-make](skills/napplet-make/SKILL.md): **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills.
+- [SimplicityHL with Simplex](skills/simplicityhl-simplex/SKILL.md): Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture.
+- [napplet-design](skills/napplet-design/SKILL.md): Plan safe, conformant sandboxed Nostr napplets before implementation.
+- [napplet-ui](skills/napplet-ui/SKILL.md): Design applet interfaces that work from compact widgets to full panes.
+- [napplet-build](skills/napplet-build/SKILL.md): Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds.
+- [napplet-sdk](skills/napplet-sdk/SKILL.md): Reference current `@napplet/sdk` calls, domains, and optional capability handling.
+- [napplet-interop](skills/napplet-interop/SKILL.md): Implement NAP-INC and NAP-INTENT handoff, delivery, and archetype metadata.
+- [napplet-port](skills/napplet-port/SKILL.md): Map an existing Nostr app into napplet boundaries for migration.
+- [napplet-migrate](skills/napplet-migrate/SKILL.md): Migrate legacy manifests and deployment projects to current artifact-hash metadata.
+- [napplet-icon](skills/napplet-icon/SKILL.md): Design or generate a napplet icon and identity artwork.
+- [napplet-test](skills/napplet-test/SKILL.md): Run conformance, UI, and safety checks before shipping a napplet.
+
+## Hooks
+
+- [Key Redactor](hooks/crypto-privacy/README.md): Work with local wallet data while withholding recognized values from a model provider.
+- [Rampart Hook Pair](hooks/rampart-pre-send/README.md): Portable pre-send and post-send hooks for running National Design Studio Rampart around hosted LLM calls.
+
+## Connectors
+
+- [White Noise](connectors/whitenoise/PROMPT.md): Message your agent from White Noise, in end-to-end encrypted chats.
+
+## Complete documentation
+
+- [llms-full.txt](https://freedomskills.dev/llms-full.txt): Repository documentation, skill instructions, and supporting Markdown references in one file.

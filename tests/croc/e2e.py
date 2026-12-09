@@ -289,6 +289,36 @@ def run_case(name, case):
                 os.kill(child_pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
+    if name in ("direct_symlinks", "helper_symlinks", "direct_zip_symlinks"):
+        (case.src / "bundle/nested/up-link").symlink_to("../empty.txt")
+        absolute = case.src / "bundle/absolute-link"
+        absolute.symlink_to(case.src / "payload.bin")
+        if name == "direct_zip_symlinks":
+            sender = case.start(case.common + ["--yes", "--ignore-stdin", "send", "--zip",
+                                "--no-local", "--transport", "relay", "--", str(case.src / "bundle")], "send")
+            time.sleep(.5)
+        else:
+            sender = case.send(helper=name == "helper_symlinks")
+        receiver = case.receive(helper=name == "helper_symlinks")
+        rx, tx = receiver.wait(timeout=20), sender.wait(timeout=10)
+        assert (tx, rx) == (0, 0)
+        link = case.dst / "bundle/nested/up-link"
+        assert link.is_symlink() and os.readlink(link) == "../empty.txt"
+        assert not (case.dst / "bundle/absolute-link").is_symlink()
+        assert not (case.dst / "bundle/absolute-link").exists()
+        absolute.unlink()
+        if name == "direct_zip_symlinks":
+            assert manifest(case.src / "bundle") == manifest(case.dst / "bundle")
+        else:
+            assert manifest(case.src) == manifest(case.dst)
+        return {"sender_exit": tx, "receiver_exit": rx, "safe_relative_link_preserved": True,
+                "absolute_link_omitted": True, "remaining_manifest_equal": True}
+    if name == "control_escaping_symlink":
+        (case.src / "bundle/nested/escape").symlink_to("../../../outside.txt")
+        sender = case.send()
+        assert sender.wait(timeout=5) != 0
+        assert not list(case.dst.iterdir())
+        return {"sender_rejected_escape": True, "destination_untouched": True}
     if name == "helper_ignores_saved_config":
         remembered = case.start(case.common + ["--yes", "--remember", "--out", str(case.dst)], "remember")
         deadline = time.monotonic() + 3
@@ -300,13 +330,34 @@ def run_case(name, case):
         saved.write_text("{invalid saved configuration")
         direct = case.receive()
         assert direct.wait(timeout=4) != 0, "Invalid remembered config control unexpectedly succeeded"
+        remembered_send = case.start(case.common + ["--yes", "--ignore-stdin", "--remember",
+                                     "--no-compress", "--throttleUpload", "1m", "--ask", "--confirm", "--quiet",
+                                     "send", "--zip", "--no-local", "--transport", "relay", "--",
+                                     str(case.src / "bundle")], "remember-send")
+        deadline = time.monotonic() + 3
+        while not list(case.root.rglob("send.json")):
+            assert time.monotonic() < deadline, "Croc did not save send configuration"
+            time.sleep(.02)
+        remembered_send.terminate(); remembered_send.wait(timeout=5)
+        saved_send = next(case.root.rglob("send.json"))
+        settings = json.loads(saved_send.read_text())
+        assert all(settings[key] for key in ("ZipFolder", "NoCompress", "Ask", "Confirm", "Quiet"))
+        assert settings["ThrottleUpload"] == "1m"
+        saved_send.write_text("{invalid saved send configuration")
+        direct_send = case.send()
+        assert direct_send.wait(timeout=4) != 0
+        # The terminated remember probe may leave its old relay room briefly occupied.
+        case.secret = secrets.token_hex(24)
+        case.env["CROC_SECRET"] = case.secret
         sender, receiver = case.send(helper=True), case.receive(helper=True)
         rx, tx = receiver.wait(timeout=20), sender.wait(timeout=10)
         assert (tx, rx) == (0, 0)
         assert manifest(case.src) == manifest(case.dst)
+        assert saved_send.read_text() == "{invalid saved send configuration"
         assert saved.read_text() == "{invalid saved configuration"
         return {"sender_exit": tx, "receiver_exit": rx, "manifest_equal": True,
                 "saved_config_unchanged": True, "direct_control_failed": True,
+                "saved_send_and_receive_isolated": True,
                 "sanitized_output": case.safe_output()}
     raise AssertionError(name)
 
@@ -318,7 +369,7 @@ def main():
     args = parser.parse_args()
     binary = str(Path(args.croc).resolve())
     version = subprocess.check_output([binary, "--version"], text=True).strip()
-    assert version == "croc version 11.6.6", version
+    assert version == "croc version 11.7.2", version
     report = {"version": version, "platform": platform.platform(), "binary_sha256": sha(Path(binary).read_bytes()),
               "helper_sha256": sha(HELPER.read_bytes()), "transport": "loopback relay; sender --no-local --transport relay",
               "terminal": "All transfer children assert isatty(0/1/2)=false and /dev/tty cannot open",
@@ -326,6 +377,7 @@ def main():
     names = ("helper_allow_generated_invite", "direct_files_and_folder", "helper_files_and_folder", "direct_piped_stdin_ignored",
              "helper_piped_stdin_ignored", "control_missing_ignore_stdin",
              "control_missing_yes", "helper_missing_secret", "helper_conflicting_store_token", "helper_nonempty_destination",
+             "direct_symlinks", "helper_symlinks", "direct_zip_symlinks", "control_escaping_symlink",
              "helper_wrong_secret", "helper_timeout", "helper_sigterm_cleanup", "helper_ignores_saved_config")
     failed = False
     with tempfile.TemporaryDirectory(prefix="croc-e2e-") as temporary:

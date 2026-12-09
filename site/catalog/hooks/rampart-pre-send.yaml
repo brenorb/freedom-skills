@@ -1,0 +1,43 @@
+order: 20
+name: Rampart Hook Pair
+tagline: Redact selected personal information before model requests and restore it in replies.
+readme: Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state.
+works_with: [Agent harnesses that run request and response commands]
+description: Rampart masks selected personal information before sending text or JSON to a model. Its companion hook restores the values in the model reply. Both hooks use the same local session so repeated values keep the same placeholder.
+needs: Install the npm dependencies and configure both hooks with the same session ID and session directory.
+example:
+  intro: This example uses a reserved example.com address and a simulated model reply. The hooks transform the draft text locally.
+  steps:
+    - title: You ask for a draft
+      code: |-
+        Draft an appointment confirmation for alice@example.com.
+        Include alice@example.com as the contact address.
+    - title: The model receives placeholders
+      text: The same email address becomes the same placeholder in both places.
+      code: |-
+        Draft an appointment confirmation for [EMAIL_1].
+        Include [EMAIL_1] as the contact address.
+    - title: The model returns a draft with the placeholder
+      code: Your appointment is confirmed. For questions, email [EMAIL_1].
+    - title: You see the restored draft
+      text: The post-send hook uses the shared local session to restore the address before the reply is displayed.
+      code: Your appointment is confirmed. For questions, email alice@example.com.
+coverage:
+  - title: Names and contact details
+    text: Given names, surnames, email addresses, and phone numbers.
+  - title: Street addresses
+    text: Building numbers, street names, and apartment or unit details. City, state, and ZIP or postal code remain visible by default.
+  - title: Government and tax identifiers
+    text: US Social Security numbers, tax IDs such as Brazilian CPF in context, government ID numbers, passport numbers, and driver’s license numbers.
+  - title: Payment and bank details
+    text: Credit card numbers, plus bank account and routing numbers when the surrounding text identifies them.
+  - title: Links and network addresses
+    text: URLs and IP addresses in scanned text. Structural JSON fields like url, image_url, and file_id are skipped by default.
+  - title: Languages
+    text: The model is scoped to English, Spanish, French, German, Italian, Portuguese, and Dutch. Context and spelling can affect detection, especially for names and addresses.
+coverage_url: https://github.com/nationaldesignstudio/rampart/blob/master/WHITEPAPER.md#24-defense-in-depth
+caveats:
+  - The hooks cover text and JSON fields that the harness passes through them. Attachments and skipped fields fall outside that scan.
+  - Session files store the original values locally so the reply can be restored. Keep that directory private and clear it when the session ends.
+  - Detection can miss personal information. A configured keep rule can also leave detected values visible to the model.
+keywords: [PII, privacy, redaction]

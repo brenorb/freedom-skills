@@ -11,21 +11,24 @@ Sources (the only files to edit by hand):
 - site/catalog/categories.yaml             category ids, names and blurbs, in display order
 - connectors/<slug>/PROMPT.md         a connector: the prompt a person pastes into their agent
 - site/catalog/connectors/<slug>.yaml      optional connector card: name, tagline, readme, works_with, upstream
+- site/catalog/hooks/<slug>.yaml           website card for a documented hook in hooks/<slug>/
 
 Cards live in site/catalog/, never in a skill folder: `npx skills add` copies the whole skill folder
 into the user's agent, so anything there that isn't for the agent is shipped for nothing.
 
 Outputs (never edit by hand):
+- site/llms.txt                                       Markdown index for agents (llmstxt.org)
+- site/llms-full.txt                                  full Markdown sources in one file
 - site/content/skills.json, skills.js                  the catalog every page reads
 - site/content/skill-details.json, skill-details.js    prompts, demo steps, caveats per skill
-- README.md, between <!-- skills:start --> and <!-- skills:end --> (and the connectors markers)
+- README.md, between the skills, connectors and hooks markers
 - Live pages: any site/**/*.html with <!--gen:...--> regions. Each region is rebuilt from a
   <template id="..."> in the same file. Pages without regions are left alone.
   Displayed global skill totals use data-skill-count elements or skills.length at runtime.
 
 Template syntax inside a <template>: {{field}} (HTML-escaped). In a category template,
 {{each:TEMPLATE_ID}} renders that template once per skill in the category.
-Region syntax:  <!--gen:KIND tpl=ID--> ... <!--/gen-->  where KIND is categories, skills or connectors.
+Region syntax:  <!--gen:KIND tpl=ID--> ... <!--/gen-->  where KIND is categories, skills, connectors or hooks.
 """
 from __future__ import annotations
 
@@ -35,14 +38,17 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlencode
 
 import yaml
 
 REPO = "https://github.com/brenorb/freedom-skills"
+RAW = "https://raw.githubusercontent.com/brenorb/freedom-skills/main"
 INSTALL = "npx skills add brenorb/freedom-skills"
 README_START, README_END = "<!-- skills:start -->", "<!-- skills:end -->"
 CONN_START, CONN_END = "<!-- connectors:start -->", "<!-- connectors:end -->"
-REGION = re.compile(r"(<!--gen:(categories|skills|connectors) tpl=([\w-]+)-->\n)(.*?)(<!--/gen-->)", re.S)
+HOOK_START, HOOK_END = "<!-- hooks:start -->", "<!-- hooks:end -->"
+REGION = re.compile(r"(<!--gen:(categories|skills|connectors|hooks) tpl=([\w-]+)-->\n)(.*?)(<!--/gen-->)", re.S)
 TEMPLATE = re.compile(r'<template id="([\w-]+)">\n?(.*?)\n?[ \t]*</template>', re.S)
 PLACEHOLDER = re.compile(r"\{\{([\w:-]+)\}\}")
 DETAIL_FIELDS = ("what_for", "prompts", "demo", "caveats", "needs", "music")
@@ -122,7 +128,7 @@ def load(root: Path) -> dict:
     skills.sort(key=lambda s: (order[s["category"]], s["order"], s["slug"]))
     for i, s in enumerate(skills, 1):
         s["no"] = i
-    return {"categories": categories, "skills": skills, "connectors": connectors}
+    return {"categories": categories, "skills": skills, "connectors": connectors, "hooks": load_hooks(root)}
 
 
 def load_connectors(root: Path) -> list[dict]:
@@ -144,6 +150,8 @@ def load_connectors(root: Path) -> list[dict]:
             "slug": d.name, "name": name, "order": int(card.get("order", 100)),
             "tagline": card.get("tagline") or first_sentence(para),
             "readme": card.get("readme") or first_sentence(para),
+            "description": card.get("description") or para,
+            "needs": card.get("needs", ""),
             "works_with": list(card.get("works_with") or []),
             "upstream": card.get("upstream", ""),
             "prompt": body.strip() + "\n",
@@ -152,7 +160,109 @@ def load_connectors(root: Path) -> list[dict]:
     return out
 
 
+def load_hooks(root: Path) -> list[dict]:
+    hooks = []
+    for path in (root / CATALOG / "hooks").glob("*.yaml"):
+        slug = path.stem
+        guide = f"hooks/{slug}/README.md"
+        if not (root / guide).is_file():
+            raise SiteDataError(f"{path.relative_to(root)} has no {guide}; document the hook or remove its card")
+        card = yaml.safe_load(path.read_text())
+        hooks.append({
+            "slug": slug, "name": card["name"], "tagline": card["tagline"],
+            "readme": card["readme"], "works_with": card["works_with"],
+            "description": card.get("description") or card["readme"],
+            "needs": card.get("needs", ""), "caveats": card.get("caveats", []),
+            "example": card.get("example"), "coverage": card.get("coverage", []),
+            "coverage_url": card.get("coverage_url", ""),
+            "keywords": card.get("keywords", []), "order": int(card.get("order", 100)),
+            "docs_url": f"{REPO}/blob/main/{guide}",
+        })
+    return sorted(hooks, key=lambda hook: (hook["order"], hook["slug"]))
+
+
 # ---------- building outputs ----------
+
+def markdown_text(value: str) -> str:
+    """Keep catalog text on one line and escape Markdown punctuation."""
+    return re.sub(r"([\\`*_{}\[\]<>()#!|])", r"\\\1", " ".join(value.split()))
+
+
+def llms_sources(root: Path, data: dict) -> list[tuple[str, str, str, str]]:
+    """Shared source list for the discovery index and its complete expansion."""
+    sources = [("Overview", "Project overview", "README.md",
+                "Purpose, skill catalog, hooks, connectors, and contributing.")]
+    categories = {c["id"]: c["name"] for c in data["categories"]}
+    sources.extend((categories[s["category"]], s["name"], f"skills/{s['slug']}/SKILL.md", s["readme"])
+                   for s in data["skills"])
+    for hook in sorted((root / "hooks").glob("*/README.md")):
+        text = hook.read_text()
+        title = re.search(r"^#\s+(.+)$", text, re.M)
+        paragraph = next((p.strip() for p in re.split(r"\n\s*\n", text)
+                          if p.strip() and not p.lstrip().startswith("#")), "")
+        description = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(paragraph.split()))
+        sources.append(("Hooks", title.group(1) if title else hook.parent.name,
+                        hook.relative_to(root).as_posix(), first_sentence(description)))
+    sources.extend(("Connectors", c["name"], f"connectors/{c['slug']}/PROMPT.md", c["tagline"])
+                   for c in data["connectors"])
+    return sources
+
+
+def llms_txt(root: Path, data: dict) -> str:
+    """A concise discovery index; detailed workflows stay in their source Markdown."""
+    parts = [
+        "# Freedom Skills",
+        "> Agent skills, hooks, and connectors for Bitcoin, Nostr, privacy, and other freedom technologies.",
+        f"Base URL: {RAW}/",
+        "Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. "
+        "Each SKILL.md documents its prerequisites and workflow; connector prompts configure an existing agent.",
+    ]
+    previous = None
+    for section, name, path, description in llms_sources(root, data):
+        if section != previous:
+            parts.extend([f"## {markdown_text(section)}", ""])
+            previous = section
+        entry = f"- [{markdown_text(name)}]({path}): {' '.join(description.split())}"
+        parts[-1] += ("\n" if parts[-1] else "") + entry
+        if path == "README.md" and (root / SITE / "about.html").is_file():
+            parts[-1] += "\n- [About](https://freedomskills.dev/about.html): How Freedom Skills turns tool documentation into agent workflows."
+    parts.extend([
+        "## Complete documentation",
+        "- [llms-full.txt](https://freedomskills.dev/llms-full.txt): Repository documentation, "
+        "skill instructions, and supporting Markdown references in one file.",
+    ])
+    return "\n\n".join(parts) + "\n"
+
+
+def llms_full_txt(root: Path, data: dict, readme: str) -> str:
+    """Expand repository docs and supporting Markdown using this build's README."""
+    parts = [
+        "# Freedom Skills — Full documentation",
+        "> Repository documentation, skill instructions, and supporting Markdown references.",
+        "Generated by scripts/build_site_data.py. Do not edit by hand. "
+        "Each document includes its source URL; resolve relative links against that URL.",
+    ]
+    included = set()
+    for _, name, path, _ in llms_sources(root, data):
+        text = readme if path == "README.md" else (root / path).read_text()
+        parts.append(f"---\n\n## {markdown_text(name)}\n\nSource: {RAW}/{path}\n\n{text.strip()}")
+        included.add(path)
+        if path == "README.md":
+            continue
+        # Runtime documentation stays with each package; benchmark artifacts are outside it.
+        for reference in sorted((root / path).parent.rglob("*.md")):
+            package_path = reference.relative_to((root / path).parent)
+            if reference.is_symlink() or any(part.startswith(".") or part == "node_modules"
+                                             for part in package_path.parts):
+                continue
+            relative = reference.relative_to(root).as_posix()
+            if relative == path or relative in included:
+                continue
+            parts.append(f"---\n\n## {markdown_text(relative)}\n\nSource: {RAW}/{relative}\n\n"
+                         f"{reference.read_text().strip()}")
+            included.add(relative)
+    return "\n\n".join(parts) + "\n"
+
 
 def catalog(data: dict) -> dict:
     skills = [{
@@ -163,6 +273,7 @@ def catalog(data: dict) -> dict:
     cats = [{**c, "count": sum(1 for s in skills if s["category"] == c["id"])} for c in data["categories"]]
     connectors = [{
         "slug": c["slug"], "name": c["name"], "tagline": c["tagline"], "works_with": c["works_with"],
+        "description": c["description"], "needs": c["needs"], "detail_url": entry_url("connector", c["slug"]),
         "upstream": c["upstream"], "url": f"{REPO}/tree/main/connectors/{c['slug']}",
         "prompt_url": f"{REPO}/blob/main/connectors/{c['slug']}/PROMPT.md", "prompt": c["prompt"],
     } for c in data["connectors"]]
@@ -172,6 +283,10 @@ def catalog(data: dict) -> dict:
         "categories": [c for c in cats if c["count"]],
         "skills": skills,
         "connectors": connectors,
+        "hooks": [{**{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url",
+                                              "description", "needs", "caveats", "example", "coverage", "coverage_url")},
+                   "detail_url": entry_url("hook", hook["slug"])}
+                  for hook in data["hooks"]],
     }
 
 
@@ -219,6 +334,9 @@ def update_readme(text: str, data: dict) -> str:
     if data["connectors"] or CONN_START in text:
         rows = "\n".join(f"| [`{c['slug']}`](connectors/{c['slug']}/) | {c['readme']} |" for c in data["connectors"])
         text = replace_between(text, CONN_START, CONN_END, f"| Connector | What it enables |\n|---|---|\n{rows}\n")
+    if data["hooks"] or HOOK_START in text:
+        rows = "\n".join(f"| [{h['name']}](hooks/{h['slug']}/) | {h['readme']} |" for h in data["hooks"])
+        text = replace_between(text, HOOK_START, HOOK_END, f"| Hook | What it enables |\n|---|---|\n{rows}\n")
     return text
 
 
@@ -226,6 +344,10 @@ def update_readme(text: str, data: dict) -> str:
 
 def two(n: int) -> str:
     return f"{n:02d}"
+
+
+def entry_url(kind: str, slug: str) -> str:
+    return "entry.html?" + urlencode({kind: slug})
 
 
 def skill_fields(s: dict, data: dict) -> dict:
@@ -244,6 +366,7 @@ def connector_fields(c: dict, data: dict) -> dict:
         "slug": c["slug"], "name": c["name"], "tagline": c["tagline"], "upstream": c["upstream"],
         "works_with": ", ".join(c["works_with"]), "prompt": c["prompt"],
         "no": two(data["connectors"].index(c) + 1),
+        "detail_url": entry_url("connector", c["slug"]),
         "url": f"{REPO}/tree/main/connectors/{c['slug']}",
         "prompt_url": f"{REPO}/blob/main/connectors/{c['slug']}/PROMPT.md",
         "total": str(len(data["connectors"])),
@@ -285,6 +408,10 @@ def update_page(text: str, data: dict, where: str) -> str:
             items = [render(templates[tid], skill_fields(s, data), templates, [], data, where) for s in data["skills"]]
         elif kind == "connectors":
             items = [render(templates[tid], connector_fields(c, data), templates, [], data, where) for c in data["connectors"]]
+        elif kind == "hooks":
+            items = [render(templates[tid], {**hook, "works_with": ", ".join(hook["works_with"]),
+                                             "no": two(index), "detail_url": entry_url("hook", hook["slug"])},
+                            templates, [], data, where) for index, hook in enumerate(data["hooks"], 1)]
         else:
             items = []
             for c in data["categories"]:
@@ -317,7 +444,7 @@ def build(root: Path) -> dict[Path, str]:
     data = load(root)
     content = root / SITE / "content"
     cat, det = catalog(data), details(data)
-    out = {}
+    out = {root / SITE / "llms.txt": llms_txt(root, data)}
     if content.is_dir():
         out[content / "skills.json"] = dump_json(cat)
         out[content / "skills.js"] = dump_js("FREEDOM_SKILLS", cat, "Same data as skills.json, usable from file:// without fetch().")
@@ -325,6 +452,7 @@ def build(root: Path) -> dict[Path, str]:
         out[content / "skill-details.js"] = dump_js("FREEDOM_SKILL_DETAILS", det, "Same data as skill-details.json.")
     readme = root / "README.md"
     out[readme] = update_readme(readme.read_text(), data)
+    out[root / SITE / "llms-full.txt"] = llms_full_txt(root, data, out[readme])
     for page in live_files(root):
         out[page] = update_page(page.read_text(), data, str(page.relative_to(root)))
     return out

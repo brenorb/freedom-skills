@@ -126,11 +126,14 @@ Connectors link an agent runtime you already run to an external service. They ar
 
 ## Hooks
 
-The repository also includes a portable [Rampart pre-send and post-send hook pair](hooks/rampart-pre-send/).
+Hooks run at the request and response boundary of a configured agent. Follow each hook’s setup guide for its supported clients and modes.
 
-The pre-send hook redacts selected personal information before a request reaches a model. The post-send hook restores placeholders in the model's reply. The pair supports raw text and JSON payloads, shared session state, configurable labels, and fail-open or fail-closed behavior.
-
-Read the [hook documentation](hooks/rampart-pre-send/README.md) for details.
+<!-- hooks:start -->
+| Hook | What it enables |
+|---|---|
+| [Key Redactor](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
+| [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
+<!-- hooks:end -->
 
 ## Evaluation evidence
 
@@ -141,3 +144,15 @@ See [benchmarks](benchmarks/README.md) for public eval definitions, per-model re
 Freedom Skills is an open-source community project. Anyone can propose a new skill for a freedom technology, improve an existing workflow, add scripts or references, write tests, or report issues.
 
 Contributions are made through pull requests. A useful contribution should explain the workflow, its intended users, prerequisites, safety assumptions, and any relevant tests or examples.
+
+The website provides an [llms.txt index](https://freedomskills.dev/llms.txt) following
+[llmstxt.org](https://llmstxt.org/), with catalog summaries grouped by category and short
+links resolved against the declared repository base URL.
+[llms-full.txt](https://freedomskills.dev/llms-full.txt) combines the freshly generated README,
+skill instructions, connector prompts, hook documentation, and supporting Markdown within
+each package. Hooks are discovered from `hooks/*/README.md`; categories and descriptions
+come from the website catalog. Each expanded document retains its source URL.
+`uv run --with pyyaml python scripts/build_site_data.py` regenerates both files from
+the same sources as the website and README. The Pages workflow runs this command before
+every deployment, and `--check` rejects either missing or stale file in CI. Edit the source
+skills and catalog cards; never edit `site/llms.txt` or `site/llms-full.txt` by hand.

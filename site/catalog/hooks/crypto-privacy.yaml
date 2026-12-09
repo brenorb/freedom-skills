@@ -1,0 +1,52 @@
+order: 10
+name: Key Redactor
+tagline: Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.
+readme: Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi.
+works_with: [Agent harnesses that run request and response commands]
+description: In filter mode, Key Redactor swaps recognized wallet data for placeholders on the way to the model. Repeated values use the same placeholder within a session. Configured local tools receive the originals. Tool results are filtered again, and ordinary replies keep the placeholders.
+needs: Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.
+example:
+  intro: This read-only example uses a public Bitcoin testnet address. The sample placeholder is illustrative. In a real session, your hook issues its own.
+  steps:
+    - title: You paste two addresses
+      code: |-
+        Validate the payee and tell me if the refund uses the same address.
+        Payee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn
+        Refund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn
+    - title: The model receives placeholders
+      text: The matching placeholders let the model see that both fields contain the same address.
+      code: |-
+        Validate the payee and tell me if the refund uses the same address.
+        Payee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END
+        Refund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END
+    - title: The model calls a configured local tool
+      code: "bitcoin-cli -testnet validateaddress 'CPRV_7f194dfc26934d35b8529c3e31a8cd69_END'"
+    - title: The local shell receives the original address
+      text: Key Redactor restores the address before the tool runs.
+      code: "bitcoin-cli -testnet validateaddress 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn'"
+    - title: The model sees the filtered result
+      text: This excerpt preserves the validation result and masks the address again. The model can answer that both fields use the same valid testnet address.
+      code: '{"isvalid":true,"address":"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"}'
+coverage:
+  - title: Bitcoin and Silent Payments
+    text: Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…).
+  - title: Wallet keys and recovery phrases
+    text: WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work.
+  - title: Descriptors and transactions
+    text: Keys and other sensitive components of multisig, Miniscript, and Taproot descriptors, plus labelled txids, wtxids, outpoints, and Base64 PSBT and PSET payloads. Descriptor structure and output indices stay visible.
+  - title: Lightning and reusable payment names
+    text: BOLT11 invoices, BOLT12 offers, invoice requests, invoices, and payer proofs, LNURL, Lightning addresses, BIP353 names, and BIP47 and BIP351 payment codes. Recognized destinations can also be masked inside supported payment URIs.
+  - title: Nostr
+    text: npub and nsec keys, ncryptsec encrypted keys, note, nprofile, nevent, naddr, and nrelay references, and Nostr Wallet Connect credentials.
+  - title: Liquid and Elements
+    text: Standard and confidential addresses, including Blech32 and Blech32m, plus labelled blinding keys and factors and SLIP77 master blinding keys. Custom networks can be configured explicitly.
+  - title: Ark, Spark, and Taproot Assets
+    text: Arkade and Bark Ark receive addresses, ArkNote bearer strings, Spark addresses including legacy prefixes, and Lightning Labs Taproot Assets receive addresses.
+  - title: Cashu and Fedimint
+    text: Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites.
+coverage_url: https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats
+caveats:
+  - Choose filter mode to redact or trusted mode to pass values through.
+  - Filter mode covers text routed through the hook. Local tools and client logs can still see originals.
+  - Unlabelled 32-byte hex generally requires --mask32. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition.
+keywords: [Crypto Privacy, Codex CLI, Claude Code, Oh My Pi, OMP, Bitcoin, Lightning, LN, Silent Payments, BIP39, seed phrase, Nostr, Liquid, Cashu, Fedimint, Ark, Spark, Taproot Assets, redaction]

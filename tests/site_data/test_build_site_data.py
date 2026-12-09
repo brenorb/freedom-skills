@@ -118,6 +118,45 @@ def test_readme_tables_are_regenerated_between_markers(tmp_path):
     assert text.index("### Talk") < text.index("### Pay") < text.index("## Hooks")
 
 
+def test_hook_card_generates_catalog_readme_and_live_page(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    guide = root / "hooks/crypto-privacy/README.md"
+    guide.parent.mkdir(parents=True)
+    guide.write_text("# Key Redactor\n\nFilter wallet data.\n")
+    cards = root / "site/catalog/hooks"
+    cards.mkdir()
+    (cards / "crypto-privacy.yaml").write_text(
+        "name: Key Redactor\ntagline: Filter wallet data.\nreadme: Keep wallet data private.\n"
+        "works_with: [Codex CLI, Claude Code]\nkeywords: [BIP39]\n")
+    (root / "README.md").write_text(README + "\n<!-- hooks:start -->\n<!-- hooks:end -->\n")
+    page = root / "site/index.html"
+    page.write_text(PAGE + '<!--gen:hooks tpl=t-hook-->\n<!--/gen-->\n'
+                    '<template id="t-hook">\n<a id="hook-{{slug}}" href="{{detail_url}}">'
+                    '{{no}} {{name}} ({{works_with}})</a>\n</template>\n')
+
+    assert run(root) == 0
+    site = root / "site"
+    catalog = json.loads((site / "content/skills.json").read_text())
+    docs_url = "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md"
+    assert len(catalog["skills"]) == 3
+    assert catalog["hooks"] == [{
+        "slug": "crypto-privacy", "name": "Key Redactor", "tagline": "Filter wallet data.",
+        "works_with": ["Codex CLI", "Claude Code"], "keywords": ["BIP39"], "docs_url": docs_url,
+        "detail_url": "entry.html?hook=crypto-privacy", "description": "Keep wallet data private.",
+        "needs": "", "caveats": [], "example": None, "coverage": [], "coverage_url": "",
+    }]
+    assert ('<a id="hook-crypto-privacy" href="entry.html?hook=crypto-privacy">'
+            '01 Key Redactor (Codex CLI, Claude Code)</a>') in page.read_text()
+    assert "| [Key Redactor](hooks/crypto-privacy/) | Keep wallet data private. |" in (root / "README.md").read_text()
+    assert "(hooks/crypto-privacy/README.md)" in (site / "llms.txt").read_text()
+    assert f"Source: {gen.RAW}/hooks/crypto-privacy/README.md" in (site / "llms-full.txt").read_text()
+    assert run(root, "--check") == 0
+
+    guide.unlink()
+    assert run(root, "--check") == 1
+    assert "has no hooks/crypto-privacy/README.md" in capsys.readouterr().err
+
+
 def test_live_page_regions_counts_and_escaping(tmp_path):
     root = make_repo(tmp_path)
     run(root)
@@ -270,3 +309,153 @@ def test_new_card_is_written_to_the_catalog_not_the_skill_folder(tmp_path):
     assert run(root, "--new", "gamma") == 0
     assert (root / "site/catalog/skills/gamma.yaml").exists()
     assert not (root / "skills/gamma/site.yaml").exists()
+
+
+def test_llms_index_format_order_and_markdown_sources(tmp_path):
+    root = make_repo(tmp_path)
+    add_connectors(root)
+    hooks = root / "hooks/rampart-pre-send"
+    hooks.mkdir(parents=True)
+    (hooks / "README.md").write_text("# Rampart\n")
+    assert run(root) == 0
+    text = (root / "site/llms.txt").read_text()
+    assert text.startswith("# Freedom Skills\n\n> ")
+    assert "`npx skills add brenorb/freedom-skills -s <slug>`" in text
+    assert text.index("## Overview") < text.index("## Talk") < text.index("## Pay") < text.index("## Connectors")
+    assert text.index("[Zeta]") < text.index("[beta]") < text.index("[Alpha]")
+    assert "- [Zeta](skills/zeta/SKILL.md): Zeta row." in text
+    assert "- [Chat](connectors/chat/PROMPT.md): Talk to your agent from Chat." in text
+    assert "[Rampart](hooks/rampart-pre-send/README.md)" in text
+    project = text.split("## Overview\n", 1)[1].split("\n## ", 1)[0]
+    assert "[Project overview]" in project and "[Rampart]" not in project
+    hooks_section = text.split("## Hooks\n", 1)[1].split("\n## ", 1)[0]
+    assert "[Rampart]" in hooks_section
+    assert f"Base URL: {gen.RAW}/" in text
+    # Every discovery link serves Markdown and maps to a source file in this build.
+    links = gen.re.findall(r"\]\(([^)]+)\)", text)
+    assert links
+    for url in links:
+        if url == "https://freedomskills.dev/llms-full.txt":
+            assert (root / "site/llms-full.txt").is_file()
+            continue
+        assert not url.startswith("http") and url.endswith(".md")
+        assert (root / url).is_file()
+    assert "https://freedomskills.dev/llms-full.txt" in links
+    assert run(root, "--check") == 0
+
+
+def test_llms_index_tracks_catalog_changes_and_removals(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    assert run(root) == 0
+    skill(root, "gamma", "category: pay\nname: Gamma\nreadme: Handle payments.\n")
+    assert run(root, "--check") == 1
+    assert "site/llms.txt" in capsys.readouterr().err
+    assert run(root) == 0
+    assert "[Gamma]" in (root / "site/llms.txt").read_text()
+    (root / "site/catalog/skills/gamma.yaml").write_text("category: talk\nname: Gamma\nreadme: Send a message.\n")
+    assert run(root) == 0
+    text = (root / "site/llms.txt").read_text()
+    assert text.index("[Gamma]") < text.index("## Pay")
+    assert "Send a message." in text and "Handle payments." not in text
+    (root / "skills/gamma/SKILL.md").unlink()
+    (root / "site/catalog/skills/gamma.yaml").unlink()
+    assert run(root) == 0
+    assert "[Gamma]" not in (root / "site/llms.txt").read_text()
+    assert run(root, "--check") == 0
+
+
+@pytest.mark.parametrize("filename", ["llms.txt", "llms-full.txt"])
+def test_llms_missing_or_manually_changed_index_is_stale(tmp_path, capsys, filename):
+    root = make_repo(tmp_path)
+    assert run(root) == 0
+    index = root / "site" / filename
+    for replacement in (None, "# Outdated\n"):
+        if replacement is None:
+            index.unlink()
+        else:
+            index.write_text(replacement)
+        assert run(root, "--check") == 1
+        assert f"site/{filename}" in capsys.readouterr().err
+        assert run(root) == 0
+    assert run(root, "--check") == 0
+
+
+def test_llms_omits_empty_sections_and_escapes_card_text(tmp_path):
+    root = make_repo(tmp_path)
+    (root / "site/catalog/skills/alpha.yaml").write_text(
+        'category: talk\nname: "Alpha [test]"\nreadme: "Line one.\\n## Not a section"\n')
+    assert run(root) == 0
+    text = (root / "site/llms.txt").read_text()
+    assert "## Pay" not in text and "## Connectors" not in text
+    assert "[Rampart hooks]" not in text
+    assert r"[Alpha \[test\]]" in text
+    assert "Line one. ## Not a section" in text
+    assert "\n## Not a section" not in text
+
+
+def test_llms_full_includes_every_indexed_source_and_fresh_readme(tmp_path):
+    root = make_repo(tmp_path)
+    add_connectors(root)
+    hooks = root / "hooks/rampart-pre-send"
+    hooks.mkdir(parents=True)
+    (hooks / "README.md").write_text("# Hooks\n\nFull hook instructions.\n")
+    assert run(root) == 0
+    full = (root / "site/llms-full.txt").read_text()
+    assert full.startswith("# Freedom Skills — Full documentation\n")
+    data = gen.load(root)
+    for _, _, path, _ in gen.llms_sources(root, data):
+        assert f"Source: {gen.RAW}/{path}\n" in full
+        assert (root / path).read_text().strip() in full
+    assert "old tables" not in full and "| [`zeta`](skills/zeta/) | Zeta row. |" in full
+    assert "Full hook instructions." in full and "Step 1. Do it." in full
+    assert "resolve relative links against that URL" in full
+    assert run(root, "--check") == 0
+
+
+def test_llms_full_tracks_body_edits_without_metadata_changes(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    assert run(root) == 0
+    index = (root / "site/llms.txt").read_text()
+    with (root / "skills/zeta/SKILL.md").open("a") as f:
+        f.write("\nNew workflow details without frontmatter changes.\n")
+    assert run(root, "--check") == 1
+    err = capsys.readouterr().err
+    assert "site/llms-full.txt" in err and "site/llms.txt\n" not in err
+    assert run(root) == 0
+    assert (root / "site/llms.txt").read_text() == index
+    assert "New workflow details" in (root / "site/llms-full.txt").read_text()
+    assert run(root, "--check") == 0
+
+
+def test_llms_discovers_hook_docs_without_registration(tmp_path):
+    root = make_repo(tmp_path)
+    hook = root / "hooks/new-hook"
+    hook.mkdir(parents=True)
+    (hook / "README.md").write_text("# New Hook\n\nRun [checks](https://example.com) before sending. More detail.\n")
+    assert run(root) == 0
+    index = (root / "site/llms.txt").read_text()
+    assert "## Hooks\n" in index
+    assert "[New Hook](hooks/new-hook/README.md): Run checks before sending." in index
+    assert "# New Hook" in (root / "site/llms-full.txt").read_text()
+
+
+def test_llms_full_includes_reference_changes_but_excludes_dependencies(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    assert run(root) == 0
+    references = root / "skills/zeta/references"
+    references.mkdir()
+    reference = references / "guide.md"
+    reference.write_text("# Guide\n\nDetailed setup instructions.\n")
+    dependency = root / "skills/zeta/node_modules/dependency"
+    dependency.mkdir(parents=True)
+    (dependency / "README.md").write_text("Dependency content must not be expanded.\n")
+    assert run(root, "--check") == 1
+    assert "site/llms-full.txt" in capsys.readouterr().err
+    assert run(root) == 0
+    full = (root / "site/llms-full.txt").read_text()
+    assert f"Source: {gen.RAW}/skills/zeta/references/guide.md" in full
+    assert "Detailed setup instructions." in full
+    assert "Dependency content must not be expanded." not in full
+    reference.unlink()
+    assert run(root) == 0
+    assert "Detailed setup instructions." not in (root / "site/llms-full.txt").read_text()
