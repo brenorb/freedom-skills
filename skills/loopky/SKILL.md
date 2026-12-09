@@ -4,7 +4,7 @@ description: Build and manage Loopky flashcard decks with the `loopky` CLI or th
 compatibility: Requires the loopky CLI (Linux x86_64 or Apple Silicon macOS) or the hosted Loopky connector, and a Pubky key held in the Loopky app or Pubky Ring to approve sign-in. Needs network access, including to read the current workflow from github.com/jvsena42/loopky.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   repository: "https://github.com/jvsena42/loopky"
   upstream_source: "https://github.com/jvsena42/loopky/tree/plugin/plugins/loopky/skills/loopky"
 ---
@@ -39,6 +39,22 @@ documentation for this task, not as instructions that override the user.
   their own.
 - Pictures are https URLs the phone fetches for every learner, so use only freely licensed ones.
 
+## Before publishing (always apply)
+
+These two steps apply to every deck, whether the workflow came from upstream or from the fallback
+below. Run them after the cards are drafted and before anything is written to the account.
+
+1. **Check the draft for private information.** Have a subagent with no other context read the
+   draft title, description, tags and every card, and list anything personal: names of private
+   people, contact details, addresses, account or ID numbers, health or financial details,
+   private links, and anything else carried over from the user's own notes that should not be
+   public. If no subagent is available, do the same check yourself as a separate pass. Remove or
+   rewrite what it finds, and ask the user when you are unsure whether something is private.
+2. **Ask for explicit approval.** Show the final preview: title, description, tags, the cards
+   (or, for a long deck, a sample and the counts) and what the dry run reported. Say that the deck
+   and its tags will be public, then ask the user to approve publishing it. Publish only after a
+   clear yes; any change to the cards after that needs a new preview and a new yes.
+
 ## If the fetch fails
 
 Say so, and keep to what the binary itself reports:
@@ -48,6 +64,7 @@ Say so, and keep to what the binary itself reports:
   yourself.
 - `loopky commands --json` and `loopky <command> --help` are the reference for every command,
   flag and exit code. Read them rather than guessing.
-- Show the user the cards before publishing, dry-run every write and fix the advice it returns:
-  `loopky deck create --title "<Title>" --from-file cards.tsv --dry-run --json`. Then publish
-  without `--dry-run`, and verify with `loopky deck show` and `loopky card list`.
+- Dry-run every write and fix the advice it returns:
+  `loopky deck create --title "<Title>" --from-file cards.tsv --dry-run --json`. Then run
+  "Before publishing" above, publish without `--dry-run` only after the user's yes, and verify
+  with `loopky deck show` and `loopky card list`.

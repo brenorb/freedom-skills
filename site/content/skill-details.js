@@ -1361,12 +1361,16 @@ window.FREEDOM_SKILL_DETAILS = {
           "cmd": "loopky deck create --title \"<Title>\" --from-file cards.tsv --dry-run --json"
         },
         {
+          "kind": "check",
+          "text": "A subagent checks the title, tags and cards for private information"
+        },
+        {
           "kind": "caveat",
-          "text": "Published decks are public."
+          "text": "The deck and its tags will be public."
         },
         {
           "kind": "confirm",
-          "text": "Publish \"Bones of the Hand\" with 30 cards?",
+          "text": "Publish \"Bones of the Hand\" with 30 cards? It and its tags will be public.",
           "action": "Publish"
         }
       ],
