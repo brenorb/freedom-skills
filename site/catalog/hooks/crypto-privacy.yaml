@@ -44,6 +44,7 @@ coverage:
     text: Arkade and Bark Ark receive addresses, ArkNote bearer strings, Spark addresses including legacy prefixes, and Lightning Labs Taproot Assets receive addresses.
   - title: Cashu and Fedimint
     text: Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites.
+coverage_url: https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats
 caveats:
   - Choose filter mode to redact or trusted mode to pass values through.
   - Filter mode covers text routed through the hook. Local tools and client logs can still see originals.
