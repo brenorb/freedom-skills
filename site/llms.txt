@@ -34,6 +34,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Security audit](skills/security-audit/SKILL.md): Cloudflare’s multi-phase codebase security audits with independent verification, coverage tracking, and structured findings.
 - [SkillSpector](skills/skillspector/SKILL.md): Security scans for individual skills or skill repositories before installation.
 - [timelock.sh](skills/timelock-sh/SKILL.md): Time-locking, inspecting, and decrypting files with `timelock.sh`.
+- [Stegg steganography](skills/stegg-steganography/SKILL.md): Local PNG steganography with byte-equal recovery, sequential compatibility, and optional capacity and attribution tools.
 
 ## Sharing, publishing, and preservation
 
