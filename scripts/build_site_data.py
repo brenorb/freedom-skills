@@ -173,6 +173,7 @@ def load_hooks(root: Path) -> list[dict]:
             "readme": card["readme"], "works_with": card["works_with"],
             "description": card.get("description") or card["readme"],
             "needs": card.get("needs", ""), "caveats": card.get("caveats", []),
+            "example": card.get("example"), "coverage": card.get("coverage", []),
             "keywords": card.get("keywords", []), "order": int(card.get("order", 100)),
             "docs_url": f"{REPO}/blob/main/{guide}",
         })
@@ -282,7 +283,7 @@ def catalog(data: dict) -> dict:
         "skills": skills,
         "connectors": connectors,
         "hooks": [{**{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url",
-                                              "description", "needs", "caveats")},
+                                              "description", "needs", "caveats", "example", "coverage")},
                    "detail_url": entry_url("hook", hook["slug"])}
                   for hook in data["hooks"]],
     }

@@ -25,14 +25,30 @@
     esc(entry.prompt) + '" data-what="setup prompt">Copy prompt</button></p><div class="cmd">' +
     '<pre><code>' + esc(entry.prompt) + '</code></pre></div></section>';
   var caveats = (entry.caveats || []).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('');
+  var example = entry.example, coverage = entry.coverage || [];
+  var exampleSteps = example && example.steps.map(function (step) {
+    return '<li><h3>' + esc(step.title) + '</h3>' + (step.text ? '<p>' + esc(step.text) + '</p>' : '') +
+      '<div class="cmd"><pre><code>' + esc(step.code) + '</code></pre></div></li>';
+  }).join('');
+  var formatRows = coverage.map(function (format) {
+    return '<div><dt>' + esc(format.title) + '</dt><dd>' + esc(format.text) + '</dd></div>';
+  }).join('');
+  var sectionLinks = (exampleSteps ? '<a href="#example-h">Worked example</a>' : '') +
+    (formatRows ? '<a href="#formats-h">Supported formats</a>' : '');
 
   root.innerHTML = '<p class="crumbs"><a href="index.html">Home</a> / <a href="index.html#' + section + '">' + sectionName +
     '</a> / ' + number + ' of ' + entries.length + '</p>' +
     '<header class="sk-head"><span class="sk-no" aria-hidden="true">' + number + '</span><div><h1>' + esc(entry.name) +
-    '</h1><p class="dek">' + esc(entry.tagline) + '</p></div></header>' +
+    '</h1><p class="dek">' + esc(entry.tagline) + '</p>' +
+    (sectionLinks ? '<nav class="entry-sections" aria-label="On this page">' + sectionLinks + '</nav>' : '') + '</div></header>' +
     '<div class="sk-grid"><div class="sk-main">' +
     (entry.description ? '<section class="sk-what" aria-labelledby="what-h"><h2 id="what-h">How it works</h2><p>' +
       esc(entry.description) + '</p></section>' : '') + prompt +
+    (exampleSteps ? '<section aria-labelledby="example-h"><h2 id="example-h">Worked example</h2><p>' +
+      esc(example.intro) + '</p><ol class="entry-example">' + exampleSteps + '</ol></section>' : '') +
+    (formatRows ? '<section aria-labelledby="formats-h"><h2 id="formats-h">Supported formats</h2>' +
+      '<dl class="entry-formats">' + formatRows + '</dl><p><a href="' + esc(entry.docs_url) +
+      '#tested-formats">Read the full format reference</a></p></section>' : '') +
     (caveats ? '<section aria-labelledby="caveats-h"><h2 id="caveats-h">Before you use it</h2><ul class="caveats">' +
       caveats + '</ul></section>' : '') + '</div>' +
     '<aside class="sk-side" aria-label="Compatibility and setup">' +

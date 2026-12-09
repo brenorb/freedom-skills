@@ -475,6 +475,16 @@ button { font: inherit; color: inherit; }
 .sk-main > section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
 .sk-main h2, .sk-side h2 { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 .9rem; padding-bottom: .5rem; border-bottom: 3px solid var(--ink); }
 .sk-what p { margin: 0 0 .8rem; font-size: clamp(1.1rem, 1rem + .35vw, 1.3rem); line-height: 1.5; max-width: 36em; }
+.entry-sections { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .8rem; font: 600 .9rem/1.4 var(--sans); }
+.entry-example { margin: 1rem 0 0; padding-inline-start: 1.5rem; }
+.entry-example li { padding-inline-start: .35rem; margin-block: 0 1rem; }
+.entry-example li::marker { color: var(--accent-text); font-family: var(--sans); font-weight: 700; }
+.entry-example h3 { font: 700 1rem/1.4 var(--sans); margin: 0 0 .35rem; }
+.entry-example p { margin: 0 0 .5rem; }
+.entry-formats { margin: 0; }
+.entry-formats > div { padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+.entry-formats dt { font: 700 .95rem/1.4 var(--sans); }
+.entry-formats dd { margin: .25rem 0 0; }
 .prompts { list-style: none; margin: 0; padding: 0; }
 .prompts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; align-items: center; border-bottom: 1px solid var(--rule); padding: .75rem 0; }
 .prompts .prompt-text { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.15rem; line-height: 1.3; }

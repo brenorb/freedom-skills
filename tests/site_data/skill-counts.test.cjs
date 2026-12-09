@@ -114,6 +114,32 @@ test('Key Redactor and Rampart detail views have the same compatibility and dist
   assert.match(key.entryRoot.innerHTML, /Codex CLI, Claude Code, and Oh My Pi/);
   assert.match(key.entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md/);
   assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
+  assert.doesNotMatch(rampart.entryRoot.innerHTML, /Worked example|Supported formats/);
+});
+
+test('Key Redactor displays supported formats and a worked example that matches the filter', async () => {
+  const { PrivacySession } = await import('../../hooks/crypto-privacy/lib/session.mjs');
+  const { testAddress } = await import('../../hooks/crypto-privacy/test/vectors.mjs');
+  const { entryRoot } = display('', 3, '?hook=crypto-privacy', entries);
+  assert.match(entryRoot.innerHTML, /id="example-h">Worked example/);
+  for (const stage of ['You paste two addresses', 'The model receives placeholders', 'The local shell receives the original address', 'The model sees the filtered result']) {
+    assert.ok(entryRoot.innerHTML.includes(stage));
+  }
+  assert.match(entryRoot.innerHTML, /id="formats-h">Supported formats/);
+  for (const format of ['BIP352', 'BIP39', 'BOLT12', 'ncryptsec', 'Blech32m', 'ArkNote', 'cashuB', 'Fedimint v1 and v2']) {
+    assert.ok(entryRoot.innerHTML.includes(format));
+  }
+  assert.match(entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md#tested-formats/);
+
+  const key = catalog.hooks.find(hook => hook.slug === 'crypto-privacy');
+  const [user, model, proposed, local, result] = key.example.steps.map(step => step.code);
+  const fixtureToken = model.match(/CPRV_[0-9a-f]{32}_END/)[0];
+  const session = new PrivacySession({ mode: 'filter' });
+  const actualToken = session.redact(testAddress);
+  const actual = text => text.replaceAll(fixtureToken, actualToken);
+  assert.equal(session.redact(user), actual(model));
+  assert.equal(session.restore(actual(proposed), { syntax: 'shell' }), local);
+  assert.equal(session.redact(JSON.stringify({ isvalid: true, address: testAddress })), actual(result));
 });
 
 test('connector detail view shows a copyable setup prompt', () => {
