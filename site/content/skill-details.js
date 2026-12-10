@@ -784,6 +784,7 @@ window.FREEDOM_SKILL_DETAILS = {
     "prompts": [
       "Audit my Bitcoin wallet's privacy with Stealth on my own node.",
       "My descriptor is in wallet.json. Scan it without reading the file or the report.",
+      "I started this session through Key Redactor. Audit the wallet in wallet.json.",
       "Did I reuse any of these addresses?",
       "Check these three coins before I spend them together.",
       "Explain the HIGH findings in this Stealth report and what I should change."
@@ -817,7 +818,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "result": "A privacy report of your wallet in a file only you read, built from your own node, and no scan wallet left behind."
     },
     "caveats": [
-      "With a hosted model, your xpub and the report pass through its provider; use a local model or keep them in files the agent does not read.",
+      "The model provider sees your xpub and report unless you use a local model, files the agent does not read, or Key Redactor's filter with --mask32, which replaces keys, addresses and txids, not amounts.",
       "Chain data comes only from your node; addresses and txids are never looked up on an explorer.",
       "Each scan leaves a wallet with the scanned keys on the node's disk until you remove it.",
       "Needs txindex=1; without it a scan of confirmed history stops with an error."
