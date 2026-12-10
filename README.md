@@ -16,6 +16,25 @@ The goal is to make freedom technologies as convenient to use as mainstream apps
 
 Freedom technologies can help people communicate, transact, preserve information, and coordinate with greater autonomy. By making these tools easier for agents to understand and operate, Freedom Skills aims to reduce the practical barriers that keep them out of reach for developers, researchers, and people working in sensitive contexts.
 
+## License
+
+The [MIT License](LICENSE) applies to original Freedom Skills material that the
+project has the rights to license. It is not a blanket license for every file in
+the repository.
+
+- Third-party material retains its original license and notices. See the
+  license or source information in the relevant folder or skill frontmatter.
+  This includes [inference-optimisation](skills/inference-optimisation/LICENSE),
+  [sayit](skills/sayit/LICENSE), [security-audit](skills/security-audit/LICENSE),
+  and the [site fonts](site/fonts/LICENSE.md).
+- Existing contributions or adaptations whose licensing has not been confirmed
+  are not newly licensed by this change. For example, the `nix` skill's
+  redistribution terms should be confirmed before it is represented as MIT.
+- The tools and services described by a skill are separate projects. This
+  repository's license does not change their terms.
+
+See [Contributing](CONTRIBUTING.md) for licensing new contributions.
+
 ## What is an Agent Skill?
 
 An Agent Skill is a portable package of instructions and resources that gives an AI agent specialized knowledge for a specific task.
