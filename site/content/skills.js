@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "sharing",
@@ -210,6 +210,17 @@ window.FREEDOM_SKILLS = {
       "tool": "timelock.sh",
       "upstream": "https://timelock.sh",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/timelock-sh"
+    },
+    {
+      "slug": "stealth",
+      "name": "Stealth",
+      "category": "privacy",
+      "summary": "Audit a Bitcoin wallet, address list or set of coins with Stealth against your own Bitcoin Core node, and explain each finding, its severity and its correction.",
+      "tagline": "See the privacy leaks in your Bitcoin wallet, checked against your own node.",
+      "example_prompt": "Audit my Bitcoin wallet's privacy with Stealth on my own node.",
+      "tool": "Stealth (stealth-cli and stealth-api)",
+      "upstream": "https://github.com/stealth-bitcoin/stealth",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/stealth"
     },
     {
       "slug": "hosted-nowhere",
