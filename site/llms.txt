@@ -40,6 +40,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Hosted Nowhere](skills/hosted-nowhere/SKILL.md): Create and operate Nowhere pages through one app router, with CLI and browser workflows; includes deprecated Store guidance.
 - [FilePizza](skills/p2p-transfer-filepizza/SKILL.md): Sharing local files through temporary peer-to-peer links with FilePizza.
 - [Croc](skills/croc/SKILL.md): Encrypted live file and folder transfers between two computers using a one-time code.
+- [rqbit](skills/rqbit/SKILL.md): Preview a magnet or torrent file and download only the requested files.
 - [Wayback archive](skills/wayback-archive/SKILL.md): Archiving webpages, checking snapshots, creating stable citation links, and batch archiving URLs.
 - [OpenTimestamps](skills/opentimestamps/SKILL.md): Timestamping files with OpenTimestamps, creating and upgrading `.ots` proofs, and verifying that a file was attested in Bitcoin.
 - [Blossom](skills/blossom-cli/SKILL.md): Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.

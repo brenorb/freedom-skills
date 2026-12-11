@@ -924,6 +924,51 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "croc on both computers; Python 3 for the automated helper; both online during the transfer",
     "music": null
   },
+  "rqbit": {
+    "slug": "rqbit",
+    "install": "npx skills add brenorb/freedom-skills -s rqbit",
+    "what_for": "Retrieve a chosen file or folder from a known torrent without downloading the entire collection.",
+    "prompts": [
+      "List the files and sizes in this magnet without downloading the files.",
+      "Download just the public-domain audio album inside this collection.",
+      "This magnet did not resolve. Tell me whether you got a file list or any data."
+    ],
+    "demo": {
+      "prompt": "Show me what is in this magnet, then get only the PDF guide.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: rqbit"
+        },
+        {
+          "kind": "run",
+          "text": "Read the manifest without downloading file payloads.",
+          "cmd": "rqbit -v info --disable-upnp-port-forward download --disable-http-api --list -- \"$SOURCE\""
+        },
+        {
+          "kind": "check",
+          "text": "Confirm the selector matches only the PDF and check destination space."
+        },
+        {
+          "kind": "caveat",
+          "text": "Torrent discovery contacts peers; download can also upload pieces."
+        },
+        {
+          "kind": "confirm",
+          "text": "Download just the chosen PDF into a fresh directory?",
+          "action": "Download"
+        }
+      ],
+      "result": "The selected file is verified in the destination; rqbit exits on completion."
+    },
+    "caveats": [
+      "Resolving a magnet requires network contact even in preview mode.",
+      "Peers and trackers can see the network address; uploads may happen during download.",
+      "A torrent without reachable peers may never complete; use a hard timeout."
+    ],
+    "needs": "rqbit CLI 9.1.0, an available peer for transfers, and a dedicated output directory",
+    "music": null
+  },
   "wayback-archive": {
     "slug": "wayback-archive",
     "install": "npx skills add brenorb/freedom-skills -s wayback-archive",
