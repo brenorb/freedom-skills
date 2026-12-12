@@ -77,6 +77,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 ## Connectors
 
 - [White Noise](connectors/whitenoise/PROMPT.md): Message your agent from White Noise, in end-to-end encrypted chats.
+- [SimpleX Chat](connectors/simplex-chat/PROMPT.md): Message your Hermes agent from SimpleX Chat in a private direct message.
 
 ## Complete documentation
 
