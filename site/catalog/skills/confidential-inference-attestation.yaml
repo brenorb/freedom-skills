@@ -1,0 +1,34 @@
+category: privacy
+order: 50
+name: Confidential Inference Attestation
+tagline: Verify a confidential inference endpoint before sending it a prompt.
+summary: Check a reviewed enclave digest and its attested TLS connection before using inference.
+readme: Verify a confidential inference endpoint and refuse unverified transport.
+tool: Tinfoil Python SDK
+upstream: https://github.com/tinfoilsh/tinfoil-python
+example_prompt: Verify this confidential inference endpoint against our approved release.
+what_for: Validate a reviewed enclave pin and optionally test a public model catalogue on attested TLS.
+needs: Python 3.11 or later, Tinfoil SDK 0.16.1, and a reviewed host and release digest.
+prompts:
+- Verify this confidential inference endpoint against our approved release.
+- Check whether this provider serves its model list over the attested connection.
+- Explain why this attestation failed without sending a prompt.
+caveats:
+- A router pin does not attest every model replica that the router may use.
+- A separate application request is not verified by a previous CLI check.
+- A passing attestation is not a no-logging or data-retention guarantee.
+demo:
+  prompt: Verify this confidential inference endpoint against our approved release.
+  steps:
+  - kind: match
+    text: Recognizes a request to verify an enclave before using it
+  - kind: run
+    text: Checks the independently reviewed pin without sending a prompt
+    cmd: python3 scripts/verify.py --host <enclave-host> --repo-pin <reviewed-repo-pin>
+  - kind: check
+    text: Confirms the measured release or stops on rejection
+  - kind: confirm
+    text: Use this verified transport for the approved synthetic request?
+    action: Send
+  result: The helper reports verified facts or exits without an unverified fallback.
+music: null

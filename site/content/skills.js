@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "sharing",
@@ -210,6 +210,17 @@ window.FREEDOM_SKILLS = {
       "tool": "timelock.sh",
       "upstream": "https://timelock.sh",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/timelock-sh"
+    },
+    {
+      "slug": "confidential-inference-attestation",
+      "name": "Confidential Inference Attestation",
+      "category": "privacy",
+      "summary": "Check a reviewed enclave digest and its attested TLS connection before using inference.",
+      "tagline": "Verify a confidential inference endpoint before sending it a prompt.",
+      "example_prompt": "Verify this confidential inference endpoint against our approved release.",
+      "tool": "Tinfoil Python SDK",
+      "upstream": "https://github.com/tinfoilsh/tinfoil-python",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/confidential-inference-attestation"
     },
     {
       "slug": "hosted-nowhere",

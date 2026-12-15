@@ -777,6 +777,47 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3 and OpenSSL 3.x; network access to timelock.sh",
     "music": null
   },
+  "confidential-inference-attestation": {
+    "slug": "confidential-inference-attestation",
+    "install": "npx skills add brenorb/freedom-skills -s confidential-inference-attestation",
+    "what_for": "Validate a reviewed enclave pin and optionally test a public model catalogue on attested TLS.",
+    "prompts": [
+      "Verify this confidential inference endpoint against our approved release.",
+      "Check whether this provider serves its model list over the attested connection.",
+      "Explain why this attestation failed without sending a prompt."
+    ],
+    "demo": {
+      "prompt": "Verify this confidential inference endpoint against our approved release.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognizes a request to verify an enclave before using it"
+        },
+        {
+          "kind": "run",
+          "text": "Checks the independently reviewed pin without sending a prompt",
+          "cmd": "python3 scripts/verify.py --host <enclave-host> --repo-pin <reviewed-repo-pin>"
+        },
+        {
+          "kind": "check",
+          "text": "Confirms the measured release or stops on rejection"
+        },
+        {
+          "kind": "confirm",
+          "text": "Use this verified transport for the approved synthetic request?",
+          "action": "Send"
+        }
+      ],
+      "result": "The helper reports verified facts or exits without an unverified fallback."
+    },
+    "caveats": [
+      "A router pin does not attest every model replica that the router may use.",
+      "A separate application request is not verified by a previous CLI check.",
+      "A passing attestation is not a no-logging or data-retention guarantee."
+    ],
+    "needs": "Python 3.11 or later, Tinfoil SDK 0.16.1, and a reviewed host and release digest.",
+    "music": null
+  },
   "hosted-nowhere": {
     "slug": "hosted-nowhere",
     "install": "npx skills add brenorb/freedom-skills -s hosted-nowhere",
