@@ -30,7 +30,7 @@ window.FREEDOM_SKILLS = {
       "id": "sharing",
       "name": "Sharing, publishing, and preservation",
       "blurb": "Publish without a host, share without a cloud, keep proof it existed.",
-      "count": 8
+      "count": 9
     },
     {
       "id": "research",
@@ -243,6 +243,17 @@ window.FREEDOM_SKILLS = {
       "tool": "croc",
       "upstream": "https://github.com/schollz/croc",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/croc"
+    },
+    {
+      "slug": "rqbit",
+      "name": "rqbit",
+      "category": "sharing",
+      "summary": "List a known torrent's contents, select files, and verify the download.",
+      "tagline": "Inspect a torrent and download only the files you choose.",
+      "example_prompt": "Show me what is in this magnet, then get only the PDF guide.",
+      "tool": "rqbit",
+      "upstream": "https://github.com/ikatson/rqbit",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/rqbit"
     },
     {
       "slug": "wayback-archive",
