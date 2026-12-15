@@ -17,6 +17,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Nostr CLI](skills/nostr-cli/SKILL.md): Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.
 - [nihao](skills/nihao/SKILL.md): Nostr identity setup and health checks, with optional Cashu wallet configuration.
 - [Signal](skills/signal-cli/SKILL.md): Private Signal messages and attachments, account and contact inspection, group workflows, setup, and troubleshooting.
+- [Buzz CLI](skills/buzz-cli/SKILL.md): Read channels, send approved messages, and inspect workflows and repositories in Block's Buzz.
 
 ## Money and payments
 

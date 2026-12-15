@@ -213,6 +213,49 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "signal-cli installed and linked as a secondary device to your Signal account",
     "music": null
   },
+  "buzz-cli": {
+    "slug": "buzz-cli",
+    "install": "npx skills add brenorb/freedom-skills -s buzz-cli",
+    "what_for": "Work with Buzz channels, threads, DMs, workflows, and Git repositories using the agent-first CLI.",
+    "prompts": [
+      "Catch me up on the last 20 messages in the Buzz release channel.",
+      "List the channels in the connected Buzz workspace.",
+      "Draft a reply to this Buzz thread and show me before you send it.",
+      "Show me the branch protections on our Buzz repository without changing them."
+    ],
+    "demo": {
+      "prompt": "Read the release channel and draft a reply about the test build.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Use the configured Buzz workspace and resolve the release channel."
+        },
+        {
+          "kind": "run",
+          "text": "List accessible channels and resolve the exact channel ID.",
+          "cmd": "buzz --format compact channels list"
+        },
+        {
+          "kind": "run",
+          "text": "Read the target channel before drafting a reply.",
+          "cmd": "buzz --format compact messages get --channel <UUID>"
+        },
+        {
+          "kind": "confirm",
+          "text": "Review the exact text, channel, and thread before sending.",
+          "action": "Send"
+        }
+      ],
+      "result": "The reply is sent only after approval."
+    },
+    "caveats": [
+      "Use a dedicated agent identity and never paste a private key into a chat or command line.",
+      "Confirm before sending, publishing, uploading files, or triggering workflows.",
+      "The imported upstream reference predates the desktop repo split; check installed CLI help for harness-specific features."
+    ],
+    "needs": "Buzz CLI and authorized access to a Buzz workspace; some commands require a managed Buzz agent.",
+    "music": null
+  },
   "btcdeb": {
     "slug": "btcdeb",
     "install": "npx skills add brenorb/freedom-skills -s btcdeb",
