@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 15
     }
   ],
   "skills": [
@@ -403,6 +403,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Simplex CLI and Rust/Cargo",
       "upstream": "https://github.com/BlockstreamResearch/smplx",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/simplicityhl-simplex"
+    },
+    {
+      "slug": "nak",
+      "name": "nak",
+      "category": "developer",
+      "summary": "Decode public identifiers, verify signatures, and query a chosen relay with fiatjaf's Nostr Army Knife.",
+      "tagline": "Inspect and verify raw Nostr events without posting anything.",
+      "example_prompt": "Check the signature on this Nostr event without going online.",
+      "tool": "nak",
+      "upstream": "https://github.com/fiatjaf/nak",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nak"
     },
     {
       "slug": "napplet-design",
