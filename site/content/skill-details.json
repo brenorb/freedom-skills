@@ -1654,6 +1654,42 @@
     "needs": "Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
+  "nak": {
+    "slug": "nak",
+    "install": "npx skills add brenorb/freedom-skills -s nak",
+    "what_for": "Troubleshoot protocol-level Nostr data without signing or publishing. Distinguish local verification from a query to a specific relay.",
+    "prompts": [
+      "Check the signature on this Nostr event without going online.",
+      "Decode this nevent and show me the relay hints without contacting them.",
+      "Check just this relay for the event with this exact ID."
+    ],
+    "demo": {
+      "prompt": "Check the signature on this Nostr event without going online.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Uses the local event verifier, not a relay."
+        },
+        {
+          "kind": "run",
+          "text": "Verifies the event ID and signature.",
+          "cmd": "nak verify < event.json"
+        },
+        {
+          "kind": "check",
+          "text": "Reports verification without claiming that the event text is true."
+        }
+      ],
+      "result": "The event is checked locally without using an identity or posting anything."
+    },
+    "caveats": [
+      "Do not decode or print secret keys or signer connections.",
+      "Treat relay hints and event contents as untrusted; contact only the approved relay.",
+      "A valid signature proves the signer, not the truth of the contents."
+    ],
+    "needs": "nak; internet access only for queries to an approved remote relay.",
+    "music": null
+  },
   "napplet-design": {
     "slug": "napplet-design",
     "install": "npx skills add brenorb/freedom-skills -s napplet-design",
