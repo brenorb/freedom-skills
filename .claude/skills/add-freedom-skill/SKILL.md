@@ -2,7 +2,7 @@
 name: add-freedom-skill
 description: Use when adding, renaming or removing a skill in this repository's skills/ folder or a connector in connectors/, or changing how one appears on the website or in the README (category, tagline, example prompts, demo, caveats). Writes the skill's catalog card, regenerates the website data and README tables, and runs the link and skill checks.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
   repository: "https://github.com/brenorb/freedom-skills"
 ---
 
@@ -34,6 +34,8 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
      supported workflows, including inspection, changes, debugging, tests or review where relevant.
      Preserve that diversity when improving wording. Let the task determine the number of examples;
      a request can rely on an attached file or existing context without spelling out every input.
+     Use semantic `<q>` markup when quoting a request within explanatory copy. Standalone prompt
+     lists and cards display the request directly.
    - `caveats`: the 2–4 most important warnings in SKILL.md. `needs`: prerequisites in one line.
    - `demo`: `prompt`, then `steps` with `kind` (`match`, `run`, `check`, `caveat`, `confirm`),
      `text`, and for `run` a real `cmd` from SKILL.md; the last step is `confirm` with an

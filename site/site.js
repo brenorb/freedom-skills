@@ -122,12 +122,16 @@
   var input = document.getElementById('q');
   if (input && D) {
     var list = document.getElementById('results'), stat = document.getElementById('q-status');
+    var hooks = D.hooks || [];
     var hay = FS.ordered.map(function (s) {
       var d = FS.details(s.slug), c = FS.catById[s.category];
       return [s.name, s.slug, s.tagline, s.summary, s.tool, c.name, d.prompts.join(' ')].join('   ').toLowerCase();
     });
     var connectorHay = (D.connectors || []).map(function (c) {
       return [c.name, c.slug, c.tagline, (c.works_with || []).join(' '), c.upstream, c.prompt].join('   ').toLowerCase();
+    });
+    var hookHay = hooks.map(function (hook) {
+      return [hook.name, hook.slug, hook.tagline, hook.works_with.join(' '), hook.keywords.join(' ')].join('   ').toLowerCase();
     });
     function hi(text, terms) {
       var out = esc(text);
@@ -140,7 +144,8 @@
       var terms = v.split(/\s+/);
       var hits = FS.ordered.filter(function (s, i) { return terms.every(function (t) { return hay[i].indexOf(t) !== -1; }); });
       var connectorHits = (D.connectors || []).filter(function (c, i) { return terms.every(function (t) { return connectorHay[i].indexOf(t) !== -1; }); });
-      var count = hits.length + connectorHits.length;
+      var hookHits = hooks.filter(function (hook, i) { return terms.every(function (t) { return hookHay[i].indexOf(t) !== -1; }); });
+      var count = hits.length + connectorHits.length + hookHits.length;
       stat.textContent = count ? count + (count === 1 ? ' result matches' : ' results match') + ' “' + input.value.trim() + '”' : 'Nothing matches “' + input.value.trim() + '”. Try a tool (White Noise, Signal, Lightning) or a verb (pay, archive, publish).';
       list.innerHTML = hits.map(function (s) {
         return '<li class="res"><div><h4><a href="skill.html?s=' + s.slug + '"><span class="no">' + FS.num(s.no) + '</span>' + hi(s.name, terms) + '</a></h4><p>' + hi(s.tagline, terms) + '</p></div>' +
@@ -148,9 +153,12 @@
           '<a class="mini" href="skill.html?s=' + s.slug + '">Skill page</a>' +
           '<a class="mini" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="vh"> (opens in a new tab)</span></a></div></li>';
       }).join('') + connectorHits.map(function (c) {
-        return '<li class="res"><div><h4><a href="#connector-' + esc(c.slug) + '"><span class="no">C</span>' + hi(c.name, terms) + '</a></h4><p>' + hi(c.tagline, terms) + '</p></div>' +
+        return '<li class="res"><div><h4><a href="' + esc(c.detail_url) + '"><span class="no" aria-hidden="true">' + FS.num(D.connectors.indexOf(c) + 1) + '</span>' + hi(c.name, terms) + '</a></h4><p>' + hi(c.tagline, terms) + '</p></div>' +
           '<div class="acts"><button class="mini solid" type="button" data-copy="' + esc(c.prompt) + '" data-what="setup prompt for ' + esc(c.name) + '">Copy prompt</button>' +
           '<a class="mini" href="' + esc(c.prompt_url) + '" target="_blank" rel="noopener noreferrer">Read prompt ↗<span class="vh"> (opens in a new tab)</span></a></div></li>';
+      }).join('') + hookHits.map(function (hook) {
+        return '<li class="res"><div><h4><a href="' + esc(hook.detail_url) + '"><span class="no" aria-hidden="true">' + FS.num(hooks.indexOf(hook) + 1) + '</span>' + hi(hook.name, terms) + '</a></h4><p>' + hi(hook.tagline, terms) + '</p></div>' +
+          '<div class="acts"><a class="mini" href="' + esc(hook.docs_url) + '">Setup guide</a></div></li>';
       }).join('');
       list.hidden = !count;
     }

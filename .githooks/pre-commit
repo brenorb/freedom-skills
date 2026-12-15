@@ -4,7 +4,7 @@
 # 1. Requires metadata and a version change for any changed skill file, reading the staged Git snapshot.
 # 2. Validates every skill the commit touches (scripts/validate_skills_ref.sh).
 # 3. Keeps the website and README in step with skills/: when the commit touches skills/,
-#    site/, connectors/ or README.md, it regenerates the site data, the README skill tables and live
+#    site/, connectors/, hooks/ or README.md, it regenerates the site data, the README tables and live
 #    pages, stages exactly the files it rewrote, and checks every link points at something
 #    that exists. Validation failures stop the commit and explain what needs fixing.
 
@@ -24,7 +24,7 @@ uv run --quiet --with pyyaml python scripts/check_skill_metadata.py --staged
 
 # --- website and README ---
 [ -f scripts/build_site_data.py ] || exit 0
-git diff --cached --quiet -- skills connectors site README.md && exit 0
+git diff --cached --quiet -- skills connectors hooks site README.md && exit 0
 
 if ! command -v uv >/dev/null 2>&1; then
   echo "pre-commit: uv is not installed, so the website wasn't regenerated." >&2

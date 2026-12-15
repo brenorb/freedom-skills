@@ -1,9 +1,10 @@
 ---
 name: nsyte-ci
 description: Deploy nsites (Nostr/Blossom static sites) from CI/CD pipelines. Covers generating an nbunksec CI credential with `nsyte ci`, the sandwichfarm/nsite-action GitHub Action (inputs, defaults, traps), building a pinned-binary pipeline for GitHub Actions, GitLab CI, or any other runner, post-deploy snapshots for release tagging, secret handling, and CI troubleshooting. Use when the user wants to deploy an nsite from GitHub Actions, GitLab CI, or another pipeline, mentions nsite-action, nbunksec, or automating nsyte deploys.
+compatibility: Examples target nsyte v0.29.0; NIP-77 site discovery requires v0.29.0 or newer.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "sandwichfarm"
   repository: "https://github.com/sandwichfarm/nsyte"
   homepage: "https://nsyte.run"
@@ -85,7 +86,7 @@ jobs:
         with:
           nbunksec: ${{ secrets.NBUNK_SECRET }}
           directory: ./dist
-          version: v0.28.1
+          version: v0.29.0
           skip_secrets_scan: "false"
           config_path: .nsite/config.json
 ```
@@ -97,7 +98,7 @@ pass `relays` and `servers` inline (newline-separated):
 with:
   nbunksec: ${{ secrets.NBUNK_SECRET }}
   directory: ./dist
-  version: v0.28.1
+  version: v0.29.0
   skip_secrets_scan: "false"
   title: My Site
   relays: |
@@ -114,7 +115,7 @@ with:
 | `nbunksec`                                                     | —            | The `nbunksec1…` from `nsyte ci`. Must start with `nbunksec1`; `sec1…` values are rejected.                                       |
 | `sec`                                                          | —            | Compatibility input passed straight to `--sec`. Prefer `nbunksec`.                                                                |
 | `directory`                                                    | —            | **Required.** Build output to upload.                                                                                             |
-| `version`                                                      | `latest`     | nsyte release tag (`v0.28.1`). **Always pin** — `latest` makes deploys non-reproducible.                                          |
+| `version`                                                      | `latest`     | nsyte release tag (`v0.29.0`). **Always pin** — `latest` makes deploys non-reproducible.                                          |
 | `config_path`                                                  | `''`         | Path to a config JSON, relative to the repo root, no `..`. Validated with `nsyte validate --file` before deploy.                  |
 | `relays`, `servers`                                            | `''`         | Newline-separated. When set they **replace** the config's arrays, not merge.                                                      |
 | `name`                                                         | `''`         | Deploy a named site (`--name`, kind 35128). Empty = root site.                                                                    |
@@ -160,7 +161,7 @@ nsyte directly. Asset names: `nsyte-linux-<ver>`, `nsyte-macos-arm64-<ver>`,
 
 ```bash
 # 1. Install a pinned release
-NSYTE_VERSION=0.28.1
+NSYTE_VERSION=0.29.0
 curl -fsSLo /usr/local/bin/nsyte \
   "https://github.com/sandwichfarm/nsyte/releases/download/v${NSYTE_VERSION}/nsyte-linux-${NSYTE_VERSION}"
 chmod +x /usr/local/bin/nsyte
@@ -184,7 +185,7 @@ yours. Never echo the variable or pass a literal.
 - name: Install nsyte
   run: |
     curl -fsSLo /usr/local/bin/nsyte \
-      https://github.com/sandwichfarm/nsyte/releases/download/v0.28.1/nsyte-linux-0.28.1
+      https://github.com/sandwichfarm/nsyte/releases/download/v0.29.0/nsyte-linux-0.29.0
     chmod +x /usr/local/bin/nsyte
 - run: nsyte scan ./dist --scan-level high --quiet
 - run: nsyte validate
@@ -202,7 +203,7 @@ deploy-nsite:
   before_script:
     - apt-get update -qq && apt-get install -y -qq curl ca-certificates
     - curl -fsSLo /usr/local/bin/nsyte
-      https://github.com/sandwichfarm/nsyte/releases/download/v0.28.1/nsyte-linux-0.28.1
+      https://github.com/sandwichfarm/nsyte/releases/download/v0.29.0/nsyte-linux-0.29.0
     - chmod +x /usr/local/bin/nsyte
   script:
     - nsyte scan ./dist --scan-level high --quiet
