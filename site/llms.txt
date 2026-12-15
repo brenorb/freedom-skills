@@ -44,6 +44,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [OpenTimestamps](skills/opentimestamps/SKILL.md): Timestamping files with OpenTimestamps, creating and upgrading `.ots` proofs, and verifying that a file was attested in Bitcoin.
 - [Blossom](skills/blossom-cli/SKILL.md): Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.
 - [nsyte](skills/nsyte/SKILL.md): Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers.
+- [zapstore-publish](skills/zapstore-publish/SKILL.md): Checking signed Android builds and publishing approved releases to Zapstore.
 - [nsyte CI](skills/nsyte-ci/SKILL.md): Deploying nsites from GitHub Actions, GitLab CI, or other pipelines with revocable credentials and pinned nsyte releases.
 
 ## Research and media

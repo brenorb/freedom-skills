@@ -1124,6 +1124,42 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "The nsyte CLI (Homebrew, Scoop, AUR or a pinned release binary) and a Nostr signer, preferably a NIP-46 bunker",
     "music": null
   },
+  "zapstore-publish": {
+    "slug": "zapstore-publish",
+    "install": "npx skills add brenorb/freedom-skills -s zapstore-publish",
+    "what_for": "Prepare an Android app release, check the APK and its signing certificate, and publish deliberately to the intended Zapstore catalog.",
+    "prompts": [
+      "Check this signed release APK for Zapstore, but don't publish it.",
+      "Update the summary in zapstore.yaml without building anything.",
+      "Prepare the signed Android release and preview what Zapstore would receive."
+    ],
+    "demo": {
+      "prompt": "Check this signed release APK for Zapstore, but don't publish it.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Selects the check-only workflow and the requested APK."
+        },
+        {
+          "kind": "run",
+          "text": "Checks the signed release without publishing.",
+          "cmd": "zsp check --json <signed-apk>"
+        },
+        {
+          "kind": "check",
+          "text": "Reports the artifact, version, certificate and any blocking issue."
+        }
+      ],
+      "result": "The signed APK is checked without publishing a release."
+    },
+    "caveats": [
+      "A check may query the configured catalog but does not publish the APK.",
+      "Confirm the exact APK, signing identity, and destination before publication.",
+      "Pending means accepted for review, not yet listed."
+    ],
+    "needs": "An Android release APK and zsp; building or signing also needs the project's configured build and signing tools.",
+    "music": null
+  },
   "nsyte-ci": {
     "slug": "nsyte-ci",
     "install": "npx skills add brenorb/freedom-skills -s nsyte-ci",

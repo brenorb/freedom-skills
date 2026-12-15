@@ -1,0 +1,31 @@
+category: sharing
+order: 65
+name: zapstore-publish
+tagline: Check and publish an Android release to Zapstore with the right signing key.
+summary: Build or verify an Android release and publish it to a chosen Zapstore catalog with zsp.
+readme: Checking signed Android builds and publishing approved releases to Zapstore.
+tool: zsp
+upstream: https://github.com/zapstore/zsp/blob/d9193ccbb2c45e84afd6c4902bbeedcf5011067f/SKILL.md
+example_prompt: "Check this signed release APK for Zapstore, but don't publish it."
+what_for: Prepare an Android app release, check the APK and its signing certificate, and publish deliberately to the intended Zapstore catalog.
+needs: An Android release APK and zsp; building or signing also needs the project's configured build and signing tools.
+prompts:
+- "Check this signed release APK for Zapstore, but don't publish it."
+- "Update the summary in zapstore.yaml without building anything."
+- "Prepare the signed Android release and preview what Zapstore would receive."
+caveats:
+- A check may query the configured catalog but does not publish the APK.
+- Confirm the exact APK, signing identity, and destination before publication.
+- Pending means accepted for review, not yet listed.
+demo:
+  prompt: "Check this signed release APK for Zapstore, but don't publish it."
+  steps:
+  - kind: match
+    text: Selects the check-only workflow and the requested APK.
+  - kind: run
+    text: Checks the signed release without publishing.
+    cmd: zsp check --json <signed-apk>
+  - kind: check
+    text: Reports the artifact, version, certificate and any blocking issue.
+  result: The signed APK is checked without publishing a release.
+music: null
