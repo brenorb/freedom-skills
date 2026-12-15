@@ -33,7 +33,7 @@ the repository.
 - The tools and services described by a skill are separate projects. This
   repository's license does not change their terms.
 
-See [Contributing](CONTRIBUTING.md) for licensing new contributions.
+See [Community and contributing](#community-and-contributing) for licensing new contributions.
 
 ## What is an Agent Skill?
 
@@ -154,3 +154,5 @@ See [benchmarks](benchmarks/README.md) for public eval definitions, per-model re
 Freedom Skills is an open-source community project. Anyone can propose a new skill for a freedom technology, improve an existing workflow, add scripts or references, write tests, or report issues.
 
 Contributions are made through pull requests. A useful contribution should explain the workflow, its intended users, prerequisites, safety assumptions, and any relevant tests or examples.
+
+Submit original contributions under MIT only if you have the right to license them. If you include or adapt third-party material, identify the upstream source, version or commit, and applicable license in your PR, and preserve required notices. If the licensing is unclear, flag it before submission. This does not relicense earlier contributions.
