@@ -111,6 +111,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
 | [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture. |
+| [`ngit`](skills/ngit/) | Cloning Git repositories and working with issues and pull requests over Nostr and GRASP. |
 | [`napplet-design`](skills/napplet-design/) | Plan safe, conformant sandboxed Nostr napplets before implementation. |
 | [`napplet-ui`](skills/napplet-ui/) | Design applet interfaces that work from compact widgets to full panes. |
 | [`napplet-build`](skills/napplet-build/) | Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds. |
