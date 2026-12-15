@@ -52,6 +52,10 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Fast transcript](skills/fast-transcript/SKILL.md): Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs.
 - [Say It](skills/sayit/SKILL.md): Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs.
 
+## Self-learning and homeschooling
+
+- [Loopky](skills/loopky/SKILL.md): Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key.
+
 ## Product and developer workflows
 
 - [Bitcoin UX review](skills/mo-ux-vibedesign-btc/SKILL.md): Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks.

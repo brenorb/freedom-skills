@@ -16,6 +16,9 @@ categories:
 - id: research
   name: Research and media
   blurb: Investigate quietly and transcribe locally.
+- id: learning
+  name: Self-learning and homeschooling
+  blurb: Learn and teach outside institutions.
 - id: developer
   name: Product and developer workflows
   blurb: Design, build, test, and review freedom-tech software.
