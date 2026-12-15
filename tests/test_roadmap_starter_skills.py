@@ -11,13 +11,11 @@ VALIDATOR = Path(
 )
 
 ROADMAP_STARTER_SKILLS = [
-    "ai-request-coach",
     "skill-auditor",
     "secure-project-bootstrap",
     "threat-model-lite",
     "private-comms-setup",
     "wallet-comparator",
-    "harness-chooser",
 ]
 
 
