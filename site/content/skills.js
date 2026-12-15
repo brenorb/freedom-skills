@@ -12,7 +12,7 @@ window.FREEDOM_SKILLS = {
       "id": "communication",
       "name": "Communication and coordination",
       "blurb": "Talk privately, coordinate without platforms.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "money",
@@ -95,6 +95,17 @@ window.FREEDOM_SKILLS = {
       "tool": "signal-cli",
       "upstream": "https://github.com/AsamK/signal-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/signal-cli"
+    },
+    {
+      "slug": "buzz-cli",
+      "name": "Buzz CLI",
+      "category": "communication",
+      "summary": "Use Block's Buzz CLI to read conversations, send approved messages, and inspect workflows and repositories in a Buzz workspace.",
+      "tagline": "Read channels and work with your team's self-hosted Buzz workspace.",
+      "example_prompt": "Catch me up on the last 20 messages in the Buzz release channel.",
+      "tool": "buzz",
+      "upstream": "https://github.com/block/buzz",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/buzz-cli"
     },
     {
       "slug": "btcdeb",
