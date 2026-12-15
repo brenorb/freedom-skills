@@ -28,6 +28,22 @@ The goal is to make freedom technologies as convenient to use as mainstream apps
 
 Freedom technologies can help people communicate, transact, preserve information, and coordinate with greater autonomy. By making these tools easier for agents to understand and operate, Freedom Skills aims to reduce the practical barriers that keep them out of reach for developers, researchers, and people working in sensitive contexts.
 
+## License
+
+[MIT](LICENSE) is the default license for Freedom Skills material that the project
+has the right to license, unless a skill specifies different terms in its
+`SKILL.md` metadata or license file. Third-party material keeps its original
+license and notices; if its license is unconfirmed, the MIT default does not
+relicense it. The tools and services documented by a skill have their own terms.
+
+If we got the license, attribution, or source of a skill wrong, please
+[open an issue][license-issue] with the skill name and any relevant source or
+licensing details so we can correct it.
+
+[license-issue]: https://github.com/brenorb/freedom-skills/issues/new
+
+See [Community and contributing](#community-and-contributing) for licensing new contributions.
+
 ## What is an Agent Skill?
 
 An Agent Skill is a portable package of instructions and resources that gives an AI agent specialized knowledge for a specific task.
@@ -150,6 +166,8 @@ See [benchmarks](benchmarks/README.md) for public eval definitions, per-model re
 Freedom Skills is an open-source community project. Anyone can propose a new skill for a freedom technology, improve an existing workflow, add scripts or references, write tests, or report issues.
 
 Contributions are made through pull requests. A useful contribution should explain the workflow, its intended users, prerequisites, safety assumptions, and any relevant tests or examples.
+
+Submit original contributions under MIT only if you have the right to license them. If you include or adapt third-party material, identify the upstream source, version or commit, and applicable license in your PR, and preserve required notices. If the licensing is unclear, flag it before submission. This does not relicense earlier contributions.
 
 The website provides an [llms.txt index](https://freedomskills.dev/llms.txt) following
 [llmstxt.org](https://llmstxt.org/), with catalog summaries grouped by category and short
