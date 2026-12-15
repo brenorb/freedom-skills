@@ -249,7 +249,7 @@
     "caveats": [
       "Use a dedicated agent identity and never paste a private key into a chat or command line.",
       "Confirm before sending, publishing, uploading files, or triggering workflows.",
-      "The imported upstream reference predates the desktop repo split; check installed CLI help for harness-specific features."
+      "Agent creation and updates use Buzz-managed tools in supported hosts, not CLI draft commands."
     ],
     "needs": "Buzz CLI and authorized access to a Buzz workspace; some commands require a managed Buzz agent.",
     "music": null
