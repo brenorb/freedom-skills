@@ -30,7 +30,7 @@ window.FREEDOM_SKILLS = {
       "id": "sharing",
       "name": "Sharing, publishing, and preservation",
       "blurb": "Publish without a host, share without a cloud, keep proof it existed.",
-      "count": 8
+      "count": 9
     },
     {
       "id": "research",
@@ -293,6 +293,17 @@ window.FREEDOM_SKILLS = {
       "tool": "nsyte",
       "upstream": "https://github.com/sandwichfarm/nsyte",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nsyte"
+    },
+    {
+      "slug": "zapstore-publish",
+      "name": "zapstore-publish",
+      "category": "sharing",
+      "summary": "Build or verify an Android release and publish it to a chosen Zapstore catalog with zsp.",
+      "tagline": "Check and publish an Android release to Zapstore with the right signing key.",
+      "example_prompt": "Check this signed release APK for Zapstore, but don't publish it.",
+      "tool": "zsp",
+      "upstream": "https://github.com/zapstore/zsp/blob/d9193ccbb2c45e84afd6c4902bbeedcf5011067f/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/zapstore-publish"
     },
     {
       "slug": "nsyte-ci",
