@@ -15,6 +15,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 
 - [BitChat](skills/bitchat/SKILL.md): BitChat Bluetooth mesh, direct messages, daemon receiving, geohash channels, and location-scoped messaging.
 - [Nostr CLI](skills/nostr-cli/SKILL.md): Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.
+- [Amber signing](skills/amber-signing/SKILL.md): Reviewing and signing individual Nostr events through an Amber NIP-46 signer.
 - [nihao](skills/nihao/SKILL.md): Nostr identity setup and health checks, with optional Cashu wallet configuration.
 - [Signal](skills/signal-cli/SKILL.md): Private Signal messages and attachments, account and contact inspection, group workflows, setup, and troubleshooting.
 

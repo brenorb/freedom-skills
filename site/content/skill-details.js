@@ -112,6 +112,36 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "nostr CLI (xdamman/nostr-cli) with at least one local account",
     "music": null
   },
+  "amber-signing": {
+    "slug": "amber-signing",
+    "install": "npx skills add brenorb/freedom-skills -s amber-signing",
+    "what_for": "Let an agent prepare a Nostr event while the user controls the account key and approves the exact event.",
+    "prompts": [
+      "Show me the exact event Amber would sign, but don't send the request yet.",
+      "Ask Amber to sign this approved event without publishing it."
+    ],
+    "demo": {
+      "prompt": "Preview this Nostr event for signing with Amber. Don't publish it.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Uses the Amber signing workflow and the explicit account."
+        },
+        {
+          "kind": "check",
+          "text": "Computes the event ID locally and previews the exact event without contacting Amber."
+        }
+      ],
+      "result": "An unsigned event preview; nothing was sent or published."
+    },
+    "caveats": [
+      "The account key stays in Amber; never share pairing URIs or session files with the agent.",
+      "A signed event is still publishable by someone who obtains it. Keep it private.",
+      "This skill does not publish events or grant blanket signing permissions."
+    ],
+    "needs": "Python 3, official Amber CLI, and a user-paired NIP-46 profile.",
+    "music": null
+  },
   "nihao": {
     "slug": "nihao",
     "install": "npx skills add brenorb/freedom-skills -s nihao",
