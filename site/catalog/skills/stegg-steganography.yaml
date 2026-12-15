@@ -1,0 +1,44 @@
+category: privacy
+order: 80
+name: Stegg steganography
+tagline: Hide files in PNG images and verify that every recovered byte matches.
+summary: Embed and recover local file payloads with ST3GG, use tested placement settings, and verify recovery before transferring an image.
+readme: Local PNG steganography with byte-equal recovery, sequential compatibility, and optional capacity and attribution tools.
+tool: ST3GG via uvx
+upstream: https://github.com/elder-plinius/ST3GG
+example_prompt: "Hide payload.bin in carrier.png and verify that I can recover it."
+what_for: Conceal a file payload in a lossless image while checking recoverability and preserving the originals.
+needs: uv, Python 3.9+, a lossless PNG, and a POSIX shell with cmp; optional pinned-source tools require Git
+prompts:
+- "Hide payload.bin in carrier.png and verify that I can recover it."
+- "Recover the data from this suspicious image without executing anything."
+- "Decode this sequential Stegg image using RGB and one bit per channel."
+- "Bundle these documents into one payload before embedding them."
+- "Check whether this PNG has enough capacity for my encrypted file."
+- "Add a readable attribution label to this PNG without changing its pixels."
+- "Check that the received image still contains the original payload."
+caveats:
+- Steganography does not provide encryption or a guarantee of undetectability; encrypt sensitive payloads separately.
+- Randomized and spread placement fail recovery in the tested release; use interleaved, or sequential with matching manual decode settings.
+- Resizing and lossy image processing can destroy the payload; preserve the image bytes in transit.
+- Capacity, JSON header detection and PNG attribution use pinned upstream source; the PyPI package lacks that CLI.
+demo:
+  prompt: Hide payload.bin in carrier.png and verify that I can recover it.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: stegg-steganography'
+  - kind: check
+    text: Chooses separate new output paths and keeps the input carrier and payload intact.
+  - kind: run
+    text: Embeds the file with the supported interleaved strategy.
+    cmd: uvx --from stegg==3.0.0 stegg encode-cmd -i carrier.png -f payload.bin -o stego.png -s interleaved -c RGB -b 1 -q
+  - kind: run
+    text: Recovers to a file and requires byte equality before reporting success.
+    cmd: uvx --from stegg==3.0.0 stegg decode-cmd -i stego.png -o extracted.bin -q && cmp -s payload.bin extracted.bin
+  - kind: caveat
+    text: Sensitive data should be independently encrypted, and the transfer must preserve the image bytes.
+  - kind: confirm
+    text: Review the verified local outputs and their file paths.
+    action: Review
+  result: A local stego PNG and a byte-equal recovered payload, or an explicit failure with the originals retained.
+music: null

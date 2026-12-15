@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "sharing",
@@ -210,6 +210,17 @@ window.FREEDOM_SKILLS = {
       "tool": "timelock.sh",
       "upstream": "https://timelock.sh",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/timelock-sh"
+    },
+    {
+      "slug": "stegg-steganography",
+      "name": "Stegg steganography",
+      "category": "privacy",
+      "summary": "Embed and recover local file payloads with ST3GG, use tested placement settings, and verify recovery before transferring an image.",
+      "tagline": "Hide files in PNG images and verify that every recovered byte matches.",
+      "example_prompt": "Hide payload.bin in carrier.png and verify that I can recover it.",
+      "tool": "ST3GG via uvx",
+      "upstream": "https://github.com/elder-plinius/ST3GG",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/stegg-steganography"
     },
     {
       "slug": "hosted-nowhere",
