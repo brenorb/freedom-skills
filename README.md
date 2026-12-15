@@ -18,27 +18,15 @@ Freedom technologies can help people communicate, transact, preserve information
 
 ## License
 
-The [MIT License](LICENSE) applies to original Freedom Skills material that the
-project has the rights to license. It is not a blanket license for every file in
-the repository.
+[MIT](LICENSE) is the default license for Freedom Skills material that the project
+has the right to license, unless a skill specifies different terms in its
+`SKILL.md` metadata or license file. Third-party material keeps its original
+license and notices; if its license is unconfirmed, the MIT default does not
+relicense it. The tools and services documented by a skill have their own terms.
 
-- Third-party material retains its original license and notices. See the
-  license or source information in the relevant folder or skill frontmatter.
-  This includes [inference-optimisation](skills/inference-optimisation/LICENSE),
-  [sayit](skills/sayit/LICENSE), [security-audit](skills/security-audit/LICENSE),
-  and the [site fonts](site/fonts/LICENSE.md).
-- Existing contributions or adaptations whose licensing has not been confirmed
-  are not newly licensed by this change. For example, the `nix` skill's
-  redistribution terms should be confirmed before it is represented as MIT.
-- The tools and services described by a skill are separate projects. This
-  repository's license does not change their terms.
-
-If you created or maintain a skill included here and its source, attribution,
-or license is missing or listed incorrectly, please [open an issue][license-issue]
-with the skill name and, if available, the upstream source and license. We'll
-review the report and correct the record or remove the material if permission to
-redistribute it cannot be confirmed. Public availability or the absence of a
-license notice does not make third-party material MIT-licensed.
+If we got the license, attribution, or source of a skill wrong, please
+[open an issue][license-issue] with the skill name and any relevant source or
+licensing details so we can correct it.
 
 [license-issue]: https://github.com/brenorb/freedom-skills/issues/new
 
