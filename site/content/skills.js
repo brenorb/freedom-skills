@@ -12,7 +12,7 @@ window.FREEDOM_SKILLS = {
       "id": "communication",
       "name": "Communication and coordination",
       "blurb": "Talk privately, coordinate without platforms.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "money",
@@ -73,6 +73,17 @@ window.FREEDOM_SKILLS = {
       "tool": "nostr (xdamman/nostr-cli)",
       "upstream": "https://github.com/xdamman/nostr-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nostr-cli"
+    },
+    {
+      "slug": "amber-signing",
+      "name": "Amber signing",
+      "category": "communication",
+      "summary": "Request a specific Nostr event signature through the official Amber CLI and an existing NIP-46 pairing.",
+      "tagline": "Review and sign one Nostr event without giving the agent your private key.",
+      "example_prompt": "Preview this Nostr event for signing with Amber. Don't publish it.",
+      "tool": "Amber CLI",
+      "upstream": "https://github.com/greenart7c3/Amber/tree/c627c4665b005f266b790c783129a518345ea28d/cli",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/amber-signing"
     },
     {
       "slug": "nihao",

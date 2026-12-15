@@ -1,0 +1,27 @@
+category: communication
+order: 25
+name: Amber signing
+tagline: Review and sign one Nostr event without giving the agent your private key.
+summary: Request a specific Nostr event signature through the official Amber CLI and an existing NIP-46 pairing.
+readme: Reviewing and signing individual Nostr events through an Amber NIP-46 signer.
+tool: Amber CLI
+upstream: https://github.com/greenart7c3/Amber/tree/c627c4665b005f266b790c783129a518345ea28d/cli
+example_prompt: "Preview this Nostr event for signing with Amber. Don't publish it."
+what_for: Let an agent prepare a Nostr event while the user controls the account key and approves the exact event.
+needs: Python 3, official Amber CLI, and a user-paired NIP-46 profile.
+prompts:
+- "Show me the exact event Amber would sign, but don't send the request yet."
+- "Ask Amber to sign this approved event without publishing it."
+caveats:
+- The account key stays in Amber; never share pairing URIs or session files with the agent.
+- A signed event is still publishable by someone who obtains it. Keep it private.
+- This skill does not publish events or grant blanket signing permissions.
+demo:
+  prompt: "Preview this Nostr event for signing with Amber. Don't publish it."
+  steps:
+  - kind: match
+    text: Uses the Amber signing workflow and the explicit account.
+  - kind: check
+    text: Computes the event ID locally and previews the exact event without contacting Amber.
+  result: An unsigned event preview; nothing was sent or published.
+music: null
