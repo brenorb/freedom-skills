@@ -1,0 +1,32 @@
+category: developer
+order: 25
+name: ngit
+tagline: Review code and collaborate on Git repositories over Nostr.
+summary: Use the official ngit skill for Git remotes, issues, and pull requests over Nostr and GRASP.
+readme: Cloning Git repositories and working with issues and pull requests over Nostr and GRASP.
+tool: ngit
+upstream: https://github.com/DanConwayDev/ngit-cli/blob/288b2a0a82a41bd2c10ffedfda0288ea4ee6feca/skills/ngit/SKILL.md
+example_prompt: "Review the open ngit pull request for this repository without posting anything."
+what_for: Git still handles the code and commits. Nostr carries signed repository announcements and collaboration such as issues and pull requests.
+needs: Git, the ngit CLI, and git-remote-nostr; signed writes need an approved Nostr signer.
+prompts:
+- "Clone this nostr:// repository."
+- "List open issues in this repository's Nostr remote."
+- "Review the open ngit pull request for this repository without posting anything."
+- "Explain which configured remote I would push to before I publish this change."
+caveats:
+- Read the installed CLI help for the workflow instead of guessing flags.
+- Pushing a branch under pr/ can open or update a public pull request.
+- Check the destination and signed identity before publishing; keep credentials out of output.
+demo:
+  prompt: "Review the open ngit pull request for this repository without posting anything."
+  steps:
+  - kind: match
+    text: Selects the ngit workflow for the repository's Nostr remote.
+  - kind: run
+    text: Reads the installed pull request help without posting anything.
+    cmd: ngit pr --help
+  - kind: check
+    text: Inspects the selected proposal and reports findings without commenting or pushing.
+  result: A local review of the Nostr pull request with nothing published.
+music: null

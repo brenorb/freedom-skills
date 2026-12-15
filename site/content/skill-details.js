@@ -1656,6 +1656,43 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
+  "ngit": {
+    "slug": "ngit",
+    "install": "npx skills add brenorb/freedom-skills -s ngit",
+    "what_for": "Git still handles the code and commits. Nostr carries signed repository announcements and collaboration such as issues and pull requests.",
+    "prompts": [
+      "Clone this nostr:// repository.",
+      "List open issues in this repository's Nostr remote.",
+      "Review the open ngit pull request for this repository without posting anything.",
+      "Explain which configured remote I would push to before I publish this change."
+    ],
+    "demo": {
+      "prompt": "Review the open ngit pull request for this repository without posting anything.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Selects the ngit workflow for the repository's Nostr remote."
+        },
+        {
+          "kind": "run",
+          "text": "Reads the installed pull request help without posting anything.",
+          "cmd": "ngit pr --help"
+        },
+        {
+          "kind": "check",
+          "text": "Inspects the selected proposal and reports findings without commenting or pushing."
+        }
+      ],
+      "result": "A local review of the Nostr pull request with nothing published."
+    },
+    "caveats": [
+      "Read the installed CLI help for the workflow instead of guessing flags.",
+      "Pushing a branch under pr/ can open or update a public pull request.",
+      "Check the destination and signed identity before publishing; keep credentials out of output."
+    ],
+    "needs": "Git, the ngit CLI, and git-remote-nostr; signed writes need an approved Nostr signer.",
+    "music": null
+  },
   "napplet-design": {
     "slug": "napplet-design",
     "install": "npx skills add brenorb/freedom-skills -s napplet-design",

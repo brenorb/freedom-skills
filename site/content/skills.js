@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 15
     }
   ],
   "skills": [
@@ -403,6 +403,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Simplex CLI and Rust/Cargo",
       "upstream": "https://github.com/BlockstreamResearch/smplx",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/simplicityhl-simplex"
+    },
+    {
+      "slug": "ngit",
+      "name": "ngit",
+      "category": "developer",
+      "summary": "Use the official ngit skill for Git remotes, issues, and pull requests over Nostr and GRASP.",
+      "tagline": "Review code and collaborate on Git repositories over Nostr.",
+      "example_prompt": "Review the open ngit pull request for this repository without posting anything.",
+      "tool": "ngit",
+      "upstream": "https://github.com/DanConwayDev/ngit-cli/blob/288b2a0a82a41bd2c10ffedfda0288ea4ee6feca/skills/ngit/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/ngit"
     },
     {
       "slug": "napplet-design",
