@@ -152,6 +152,10 @@ Connectors link an agent runtime you already run to an external service. They ar
 | [`whitenoise`](connectors/whitenoise/) | Chat with Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi or Goose from White Noise over end-to-end encrypted Marmot groups. |
 <!-- connectors:end -->
 
+## Plugins
+
+- [Nostr VPN](plugins/nostr-vpn/): the official instruction-only plugin by Sirius Business Ltd, packaged for Codex, Claude Code, and Hermes-compatible hosts. It uses a separately installed `nvpn`; it does not start a VPN or grant network permissions. [Freedom Skills installation instructions](plugins/README.md).
+
 ## Hooks
 
 Hooks run at the request and response boundary of a configured agent. Follow each hook’s setup guide for its supported clients and modes.
