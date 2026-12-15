@@ -33,6 +33,15 @@ the repository.
 - The tools and services described by a skill are separate projects. This
   repository's license does not change their terms.
 
+If you created or maintain a skill included here and its source, attribution,
+or license is missing or listed incorrectly, please [open an issue][license-issue]
+with the skill name and, if available, the upstream source and license. We'll
+review the report and correct the record or remove the material if permission to
+redistribute it cannot be confirmed. Public availability or the absence of a
+license notice does not make third-party material MIT-licensed.
+
+[license-issue]: https://github.com/brenorb/freedom-skills/issues/new
+
 See [Community and contributing](#community-and-contributing) for licensing new contributions.
 
 ## What is an Agent Skill?
