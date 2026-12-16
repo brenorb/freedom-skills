@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -150,6 +150,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@moneydevkit/nextjs",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-nextjs-checkout"
+    },
+    {
+      "slug": "alby-bitcoin-payments",
+      "name": "Alby Bitcoin Payments",
+      "category": "money",
+      "summary": "Check balances, receive Lightning payments, and approve individual payments and paid HTTP requests.",
+      "tagline": "Connect a compatible Lightning wallet through Nostr Wallet Connect.",
+      "example_prompt": "Check the balance of my writing wallet without making a payment.",
+      "tool": "Alby CLI",
+      "upstream": "https://github.com/getAlby/payments-skill",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/alby-bitcoin-payments"
     },
     {
       "slug": "mdk-replit-checkout",

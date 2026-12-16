@@ -25,6 +25,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Paid APIs \(L402\)](skills/mdk-l402-api/SKILL.md): Paid Next.js or Express APIs using HTTP 402 and Money Dev Kit Lightning payment flows.
 - [Money Dev Kit MCP](skills/mdk-mcp/SKILL.md): Connections between coding agents and Money Dev Kit MCP servers.
 - [Next.js checkout](skills/mdk-nextjs-checkout/SKILL.md): Money Dev Kit Lightning checkout in Next.js App Router applications.
+- [Alby Bitcoin Payments](skills/alby-bitcoin-payments/SKILL.md): Nostr Wallet Connect wallet operations, Lightning invoices, and explicitly approved paid requests.
 - [Replit checkout](skills/mdk-replit-checkout/SKILL.md): Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.
 - [Bitcoin PIR](skills/bitcoin-pir/SKILL.md): Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
 

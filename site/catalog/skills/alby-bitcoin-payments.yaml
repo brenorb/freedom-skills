@@ -1,0 +1,22 @@
+category: money
+order: 50
+name: Alby Bitcoin Payments
+tagline: Connect a compatible Lightning wallet through Nostr Wallet Connect.
+summary: Check balances, receive Lightning payments, and approve individual payments and paid HTTP requests.
+readme: Nostr Wallet Connect wallet operations, Lightning invoices, and explicitly approved paid requests.
+tool: Alby CLI
+upstream: https://github.com/getAlby/payments-skill
+example_prompt: "Check the balance of my writing wallet without making a payment."
+what_for: Use a NIP-47 wallet from the terminal for balance, invoices, and explicitly approved payments.
+needs: Node.js 20+ and npm; a compatible NWC connection for wallet operations
+prompts:
+- "Check the balance of my writing wallet without making a payment."
+- "Inspect this Lightning invoice and show me the amount and destination before paying."
+- "Create a Lightning invoice for 500 sats from my writing wallet."
+- "Show me the price and destination before paying for this HTTP resource."
+caveats:
+- Choose the wallet explicitly and never expose the connection URI.
+- Ask for explicit approval before each payment, swap, or paid HTTP request.
+- Use an explicit spend cap for a paid HTTP request and confirm any third-party bridge.
+- Check transaction status rather than retrying after a timeout.
+music: null

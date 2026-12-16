@@ -471,6 +471,26 @@
     "needs": "A Next.js App Router project and a Money Dev Kit account (MDK_ACCESS_TOKEN, MDK_MNEMONIC)",
     "music": null
   },
+  "alby-bitcoin-payments": {
+    "slug": "alby-bitcoin-payments",
+    "install": "npx skills add brenorb/freedom-skills -s alby-bitcoin-payments",
+    "what_for": "Use a NIP-47 wallet from the terminal for balance, invoices, and explicitly approved payments.",
+    "prompts": [
+      "Check the balance of my writing wallet without making a payment.",
+      "Inspect this Lightning invoice and show me the amount and destination before paying.",
+      "Create a Lightning invoice for 500 sats from my writing wallet.",
+      "Show me the price and destination before paying for this HTTP resource."
+    ],
+    "demo": {},
+    "caveats": [
+      "Choose the wallet explicitly and never expose the connection URI.",
+      "Ask for explicit approval before each payment, swap, or paid HTTP request.",
+      "Use an explicit spend cap for a paid HTTP request and confirm any third-party bridge.",
+      "Check transaction status rather than retrying after a timeout."
+    ],
+    "needs": "Node.js 20+ and npm; a compatible NWC connection for wallet operations",
+    "music": null
+  },
   "mdk-replit-checkout": {
     "slug": "mdk-replit-checkout",
     "install": "npx skills add brenorb/freedom-skills -s mdk-replit-checkout",
