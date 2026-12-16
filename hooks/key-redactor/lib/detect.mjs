@@ -14,6 +14,9 @@ const WIF_PREFIXES = new Set([128, 239]);
 const WITNESS_HRPS = new Set(["bc", "tb", "bcrt", "ex", "tex", "ert"]);
 const CONFIDENTIAL_HRPS = new Set(["lq", "tlq", "el"]);
 const KEY_FIELD = /^(?:txids?|wtxids?|transactionids?|prevtxids?|outpoint|blockhash|assetids?|assetblinder|valueblinder|commitmentnonce|paymenthash|paymentpreimage|preimage|pubkeys?|publickeys?|privkeys?|privatekeys?|secretkeys?|spendkeys?|blindingkeys?|masterblindingkey|blindingprivatekey|blindingpubkey|spendprivatekey|scanprivatekey|nostrpubkey|nostrsecret|rootsecret|eventids?|keysetid|federationid|operationid)$/i;
+// Only affirmative public evidence allows recovery in watch-only mode.
+const PUBLIC_HEX_FIELD = /^(?:txids?|wtxids?|transactionids?|prevtxids?|outpoint|blockhash|assetids?|paymenthash|pubkeys?|publickeys?|blindingpubkey|nostrpubkey|eventids?|keysetid|federationid|operationid)$/i;
+const PUBLIC_HEX_LABEL = /^(?:txid|wtxid|(?:previous[ _-]?)?transaction|prev|public|pubkey|blinding[ _-]?public|block|asset|event|federation|operation|payment[ _-]?hash|\/)/i;
 const FINGERPRINT_FIELD = /^(?:masterfingerprint|fingerprint)$/i;
 const SECRET_FIELD = /^(?:mnemonic(?:words|phrase|passphrase)?|seedphrase|recoveryphrase|walletseed|rootsecret|blindingprivatekey|masterblindingkey|spendprivatekey|scanprivatekey|fedimintsecret|fedimintapisecret)$/i;
 const LABELED_HEX = /(?:\b(?:txids?|wtxids?|(?:previous[ _-]?)?transaction[ _-]?id|prev[ _-]?txid|public[ _-]?key|pubkey|private[ _-]?key|privkey|secret[ _-]?key|spend[ _-]?key|(?:master[ _-]?)?blinding[ _-]?(?:(?:private|public)[ _-]?)?key|(?:asset|value)[ _-]?blinder|block[ _-]?hash|asset[ _-]?id|event[ _-]?id|federation[ _-]?id|operation[ _-]?id|payment[ _-]?(?:hash|preimage)|preimage)["']?(?:\s*[:=]\s*|\s+)|\/(?:tx|transaction|block|asset)\/)["']?(?:0x)?([a-f0-9]{64})(?![\da-z_])/gi;
@@ -32,6 +35,14 @@ const DEFAULT_ADDRESSES = {
 const BLOB = /(?<![A-Za-z0-9_])(?:cashu[AB][A-Za-z0-9_-]+={0,2}|[fF][eE][dD][iI][mM][iI][nN][tT][0-9a-vA-V]{8,}|(?:cHNidP|cHNldP)[A-Za-z0-9_+/-]+={0,2}|[A-Za-z0-9_+/-]{115,}={0,2})(?![A-Za-z0-9_=])/g;
 const DESCRIPTOR = /(?<![A-Za-z0-9_])(?:pk|pkh|wpkh|sh|wsh|combo|multi|sortedmulti|multi_a|sortedmulti_a|addr|raw|tr|rawtr|sp|ct|elpk|elpkh|elwpkh|elsh|elwsh|eltr|elraw|eladdr|elcombo|elrawtr)\(/g;
 const DESCRIPTOR_HASH = /\b(?:sha256|hash256|ripemd160|hash160|raw|elraw|slip77)\(([a-f0-9]+)\)/gi;
+
+// Treat a structured credential field as sensitive before parsing any JSON
+// nested in it, even if its value also looks like a public identifier.
+export function credentialField(field) {
+  const name = field.replace(/[_ -]/g, "");
+  return SECRET_FIELD.test(name)
+    || /^(?:seed|privatekeys?|privkeys?|secretkeys?|nostrsecret|preimage|paymentpreimage|assetblinder|valueblinder|commitmentnonce)$/i.test(name);
+}
 
 export function addressProfile(networks = []) {
   if (!Array.isArray(networks)) throw new Error("Expected a list of custom Elements networks");
@@ -77,18 +88,18 @@ function base58Kind(token, profile) {
   if (!data) return false;
   const version = data[0];
   if (version === 0x47 && data.length === 81) {
-    return [1, 2].includes(data[1]) && publicKey(data.subarray(3, 36));
+    return [1, 2].includes(data[1]) && publicKey(data.subarray(3, 36)) && "public";
   }
-  if (data.length === 21) return profile.addresses.has(version);
+  if (data.length === 21) return profile.addresses.has(version) && "public";
   if (data.length === 55) return profile.confidentialVersions.get(version)?.includes(data[1])
-    && publicKey(data.subarray(2, 35));
+    && publicKey(data.subarray(2, 35)) && "public";
   if ([33, 34].includes(data.length) && profile.wif.has(version)) {
-    return scalar(data.subarray(1, 33)) && (data.length === 33 || data[33] === 1);
+    return scalar(data.subarray(1, 33)) && (data.length === 33 || data[33] === 1) && "hidden";
   }
   if (data.length !== 78 || (data[4] === 0 && data.subarray(5, 13).some(byte => byte !== 0))) return false;
   const prefix = data.subarray(0, 4).toString("hex");
-  if (PUBLIC_HD.has(prefix)) return publicKey(data.subarray(45));
-  return PRIVATE_HD.has(prefix) && data[45] === 0 && scalar(data.subarray(46));
+  if (PUBLIC_HD.has(prefix)) return publicKey(data.subarray(45)) && "public";
+  return PRIVATE_HD.has(prefix) && data[45] === 0 && scalar(data.subarray(46)) && "hidden";
 }
 
 function witness(token, groups, modern, confidential) {
@@ -147,29 +158,31 @@ function checksummed(token, profile) {
   const hrp = lower.slice(0, lower.lastIndexOf("1"));
   if (profile.confidentialHrps.has(hrp)) {
     const confidential = bech(token, true);
-    if (confidential && witness(token, confidential.groups, confidential.modern, true)) return true;
+    if (confidential && witness(token, confidential.groups, confidential.modern, true)) return "public";
   }
   const decoded = bech(token);
   if (decoded) {
     const { groups, modern } = decoded;
-    if (profile.witnessHrps.has(hrp) && witness(token, groups, modern, false)) return true;
-    if (isExtensionAddress(token, decoded)) return true;
+    if (profile.witnessHrps.has(hrp) && witness(token, groups, modern, false)) return "public";
+    if (isExtensionAddress(token, decoded)) return "public";
     if (["sp", "tsp"].includes(hrp)) {
       const version = groups[0];
       if (!modern || token.length > 1023 || version >= 31) return false;
       const keys = bytesFromGroups(groups.slice(1));
       if (!keys || keys.length < 66 || (version === 0 && keys.length !== 66)) return false;
-      return publicKey(keys.subarray(0, 33)) && publicKey(keys.subarray(33, 66));
+      return publicKey(keys.subarray(0, 33)) && publicKey(keys.subarray(33, 66)) && "public";
     }
-    if (/^ln(?:bcrt|tbsb|tbs|bc|tb|sb)(?:[1-9]\d*[munp]?)?$/.test(hrp)) return !modern && invoice(groups);
+    if (/^ln(?:bcrt|tbsb|tbs|bc|tb|sb)(?:[1-9]\d*[munp]?)?$/.test(hrp)) return !modern && invoice(groups) && "public";
     const bytes = bytesFromGroups(groups);
     if (bytes) {
-      if (hrp === "fed1") return modern && fedimintInvite(bytes);
-      if (hrp === "lnurl") return !modern && isLnurl(bytes);
+      if (hrp === "fed1") return modern && fedimintInvite(bytes) && "hidden";
+      if (hrp === "lnurl") return !modern && isLnurl(bytes) && "hidden";
       if (hrp === "pay" || hrp === "payt") {
-        return modern && bytes.length === 35 && bytes.readUInt16BE() !== 0 && publicKey(bytes.subarray(2));
+        return modern && bytes.length === 35 && bytes.readUInt16BE() !== 0 && publicKey(bytes.subarray(2)) && "public";
       }
-      if (!modern && nip19(hrp, bytes)) return true;
+      if (!modern && nip19(hrp, bytes)) {
+        return ["npub", "note"].includes(hrp) ? "public" : "hidden";
+      }
     }
   }
   return base58Kind(token, profile);
@@ -207,7 +220,7 @@ function descriptorSpans(text, add) {
     const body = text.slice(open, end);
     for (const leaf of body.matchAll(/\[([a-f0-9]{8})(?=\/|\])/gi)) {
       const from = open + leaf.index + 1;
-      add(from, from + 8);
+      add(from, from + 8, "public");
     }
     for (const leaf of body.matchAll(HEX_32)) {
       const from = open + leaf.index + leaf[0].length - 64;
@@ -219,39 +232,42 @@ function descriptorSpans(text, add) {
       if (value.length % 2 === 0) add(from, from + value.length);
     }
     const checksum = depth === 0 && /^#([a-z0-9]{8})(?![a-z0-9])/i.exec(text.slice(end + 1, end + 12));
-    if (checksum) add(end + 2, end + 10);
+    if (checksum) add(end + 2, end + 10, "public");
   }
 }
 
 export function discover(text, { field = "", force = false, mask32 = false, known = () => false,
   addresses = DEFAULT_ADDRESSES } = {}) {
   const spans = [];
-  const add = (start, end) => spans.push({ start, end });
+  const add = (start, end, policy = "hidden") => spans.push({ start, end, policy });
   const normalized = field.replace(/[_ -]/g, "");
-  if (text && (force || SECRET_FIELD.test(normalized) || known(text))) {
+  if (text && (force || SECRET_FIELD.test(normalized))) {
     add(0, text.length);
     return spans;
   }
-  if (FINGERPRINT_FIELD.test(normalized) && /^[a-f0-9]{8}$/i.test(text)) add(0, text.length);
+  if (known(text)) add(0, text.length, "unspecified");
+  if (FINGERPRINT_FIELD.test(normalized) && /^[a-f0-9]{8}$/i.test(text)) add(0, text.length, "public");
   for (const match of text.matchAll(HEX_32)) {
     if (mask32 || KEY_FIELD.test(normalized) || known(match[1])) {
       const from = match.index + match[0].length - 64;
-      add(from, from + 64);
+      const policy = PUBLIC_HEX_FIELD.test(normalized) ? "public" : KEY_FIELD.test(normalized) ? "hidden" : "unspecified";
+      add(from, from + 64, policy);
     }
   }
-  for (const match of text.matchAll(OUTPOINT)) add(match.index, match.index + match[0].length);
+  for (const match of text.matchAll(OUTPOINT)) add(match.index, match.index + match[0].length, "public");
   for (const match of text.matchAll(LABELED_HEX)) {
     const from = match.index + match[0].length - 64;
-    add(from, from + 64);
+    add(from, from + 64, PUBLIC_HEX_LABEL.test(match[0]) ? "public" : "hidden");
   }
   for (const match of text.matchAll(addresses.pattern)) {
     const token = match[0];
     const bytes = /^(?:0[23][0-9a-f]{64}|04[0-9a-f]{128})$/i.test(token) && Buffer.from(token, "hex");
-    if ((bytes && publicKey(bytes)) || checksummed(token, addresses)) add(match.index, match.index + token.length);
+    const kind = bytes && publicKey(bytes) ? "public" : checksummed(token, addresses);
+    if (kind) add(match.index, match.index + token.length, kind);
   }
   // Uncompressed SEC keys are longer than the generic Base58 candidate.
   for (const match of text.matchAll(/(?<![A-Za-z0-9_])04[a-f0-9]{128}(?![A-Za-z0-9_])/gi)) {
-    if (publicKey(Buffer.from(match[0], "hex"))) add(match.index, match.index + match[0].length);
+    if (publicKey(Buffer.from(match[0], "hex"))) add(match.index, match.index + match[0].length, "public");
   }
   for (const match of text.matchAll(BLOB)) {
     if (blob(match[0])) add(match.index, match.index + match[0].length);
@@ -269,7 +285,7 @@ export function discover(text, { field = "", force = false, mask32 = false, know
     }
   }
   descriptorSpans(text, add);
-  findPayments(text, add, token => checksummed(token, addresses) || isArkNote(token));
+  findPayments(text, add, token => checksummed(token, addresses) || (isArkNote(token) && "hidden"));
   findArkNotes(text, add);
   findMnemonics(text, add);
   return spans;

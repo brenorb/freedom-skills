@@ -1,0 +1,21 @@
+name: Key Redactor hook
+
+on:
+  pull_request:
+    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".github/workflows/test-key-redactor.yml"]
+  push:
+    branches: [main]
+    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".github/workflows/test-key-redactor.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  hook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test --prefix hooks/key-redactor

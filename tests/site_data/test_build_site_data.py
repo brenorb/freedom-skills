@@ -120,12 +120,12 @@ def test_readme_tables_are_regenerated_between_markers(tmp_path):
 
 def test_hook_card_generates_catalog_readme_and_live_page(tmp_path, capsys):
     root = make_repo(tmp_path)
-    guide = root / "hooks/crypto-privacy/README.md"
+    guide = root / "hooks/key-redactor/README.md"
     guide.parent.mkdir(parents=True)
     guide.write_text("# Key Redactor\n\nFilter wallet data.\n")
     cards = root / "site/catalog/hooks"
     cards.mkdir()
-    (cards / "crypto-privacy.yaml").write_text(
+    (cards / "key-redactor.yaml").write_text(
         "name: Key Redactor\ntagline: Filter wallet data.\nreadme: Keep wallet data private.\n"
         "works_with: [Codex CLI, Claude Code]\nkeywords: [BIP39]\n")
     (root / "README.md").write_text(README + "\n<!-- hooks:start -->\n<!-- hooks:end -->\n")
@@ -137,24 +137,24 @@ def test_hook_card_generates_catalog_readme_and_live_page(tmp_path, capsys):
     assert run(root) == 0
     site = root / "site"
     catalog = json.loads((site / "content/skills.json").read_text())
-    docs_url = "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md"
+    docs_url = "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md"
     assert len(catalog["skills"]) == 3
     assert catalog["hooks"] == [{
-        "slug": "crypto-privacy", "name": "Key Redactor", "tagline": "Filter wallet data.",
+        "slug": "key-redactor", "name": "Key Redactor", "tagline": "Filter wallet data.",
         "works_with": ["Codex CLI", "Claude Code"], "keywords": ["BIP39"], "docs_url": docs_url,
-        "detail_url": "entry.html?hook=crypto-privacy", "description": "Keep wallet data private.",
-        "needs": "", "caveats": [], "example": None, "coverage": [], "coverage_url": "",
+        "detail_url": "entry.html?hook=key-redactor", "description": "Keep wallet data private.",
+        "needs": "", "caveats": [], "aliases": [], "modes": [], "report": None, "example": None, "coverage": [], "coverage_url": "",
     }]
-    assert ('<a id="hook-crypto-privacy" href="entry.html?hook=crypto-privacy">'
+    assert ('<a id="hook-key-redactor" href="entry.html?hook=key-redactor">'
             '01 Key Redactor (Codex CLI, Claude Code)</a>') in page.read_text()
-    assert "| [Key Redactor](hooks/crypto-privacy/) | Keep wallet data private. |" in (root / "README.md").read_text()
-    assert "(hooks/crypto-privacy/README.md)" in (site / "llms.txt").read_text()
-    assert f"Source: {gen.RAW}/hooks/crypto-privacy/README.md" in (site / "llms-full.txt").read_text()
+    assert "| [Key Redactor](hooks/key-redactor/) | Keep wallet data private. |" in (root / "README.md").read_text()
+    assert "(hooks/key-redactor/README.md)" in (site / "llms.txt").read_text()
+    assert f"Source: {gen.RAW}/hooks/key-redactor/README.md" in (site / "llms-full.txt").read_text()
     assert run(root, "--check") == 0
 
     guide.unlink()
     assert run(root, "--check") == 1
-    assert "has no hooks/crypto-privacy/README.md" in capsys.readouterr().err
+    assert "has no hooks/key-redactor/README.md" in capsys.readouterr().err
 
 
 def test_live_page_regions_counts_and_escaping(tmp_path):

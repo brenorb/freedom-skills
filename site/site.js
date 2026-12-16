@@ -9,6 +9,12 @@
 
   var FS = window.FS = { esc: esc, repo: REPO };
   if (D) {
+    // Bookmarks pointing at a renamed hook on the catalog page.
+    if (location.hash && location.hash.startsWith('#hook-')) {
+      var oldSlug = location.hash.slice(6);
+      var target = (D.hooks || []).find(function (hook) { return (hook.aliases || []).includes(oldSlug); });
+      if (target && document.getElementById('hook-' + target.slug)) location.replace('#hook-' + target.slug);
+    }
     FS.skills = D.skills;
     Array.prototype.forEach.call(document.querySelectorAll('[data-skill-count]'), function (element) {
       element.textContent = D.skills.length;

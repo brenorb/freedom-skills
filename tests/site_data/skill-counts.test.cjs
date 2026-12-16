@@ -20,7 +20,7 @@ function element() {
   };
 }
 
-function display(html, count, search, entries) {
+function display(html, count, search, entries, hash = '') {
   const pattern = /<span data-skill-count>(.*?)<\/span>/gs;
   const counters = [...html.matchAll(pattern)].map(element);
   const skillRoot = element(), entryRoot = element();
@@ -34,6 +34,7 @@ function display(html, count, search, entries) {
     getElementById(id) {
       if (id === 'skill-root' && search !== undefined) return skillRoot;
       if (id === 'entry-root' && entries) return entryRoot;
+      if (id === 'hook-key-redactor' && search === undefined) return element();
       return { q: finder, results, 'q-status': status }[id] || null;
     },
     addEventListener() {}, createElement: element,
@@ -50,11 +51,12 @@ function display(html, count, search, entries) {
       })),
     },
   };
-  const context = vm.createContext({ window, document, location: { search }, URLSearchParams, setTimeout, clearTimeout });
+  const location = { search, hash, replace(url) { this.redirect = url; } };
+  const context = vm.createContext({ window, document, location, URLSearchParams, setTimeout, clearTimeout });
   vm.runInContext(sharedScript, context, { filename: 'site.js' });
   if (search !== undefined) vm.runInContext(entries ? entryScript : skillScript, context);
   let i = 0;
-  return { document, skillRoot, entryRoot, counters, html: html.replace(pattern, () => counters[i++].textContent),
+  return { document, skillRoot, entryRoot, counters, location, html: html.replace(pattern, () => counters[i++].textContent),
     find(query) { finder.value = query; finderEvents.input(); return { results, status }; } };
 }
 
@@ -97,14 +99,36 @@ test('home finder links hook and connector results to their detail views', () =>
   const { results, status } = find('bip39 oh my pi');
   assert.equal(results.hidden, false);
   assert.match(status.textContent, /^1 result matches/);
-  assert.match(results.innerHTML, /href="entry\.html\?hook=crypto-privacy"/);
-  assert.match(results.innerHTML, /href="https:\/\/github\.com\/brenorb\/freedom-skills\/blob\/main\/hooks\/crypto-privacy\/README\.md">Setup guide/);
+  assert.match(results.innerHTML, /href="entry\.html\?hook=key-redactor"/);
+  assert.match(results.innerHTML, /href="https:\/\/github\.com\/brenorb\/freedom-skills\/blob\/main\/hooks\/key-redactor\/README\.md">Setup guide/);
   assert.match(find('white noise').results.innerHTML, /href="entry\.html\?connector=whitenoise"/);
   assert.equal(find('').results.hidden, true);
 });
 
+test('Old Key Redactor bookmarks redirect once and preserve query parameters and fragments', () => {
+  const alias = display('', 3, '?hook=crypto-privacy&source=docs', entries, '#formats-h');
+  assert.equal(alias.location.redirect, 'entry.html?hook=key-redactor&source=docs#formats-h');
+  assert.equal(display('', 3, undefined, entries, '#hook-crypto-privacy').location.redirect, '#hook-key-redactor');
+  assert.equal(display('', 3, '?hook=key-redactor', entries).location.redirect, undefined);
+  assert.equal(display('', 3, '?hook=unknown', entries).location.redirect, undefined);
+  assert.equal(display('', 3, '?connector=crypto-privacy', entries).location.redirect, undefined);
+  assert.equal(catalog.hooks.filter(hook => hook.name === 'Key Redactor').length, 1);
+  assert.ok(!catalog.hooks.some(hook => hook.slug === 'crypto-privacy'));
+});
+
+test('The legacy CLI and library paths still use Key Redactor', async () => {
+  const { execFileSync } = require('node:child_process');
+  const legacy = await import('../../hooks/crypto-privacy/lib/session.mjs');
+  const current = await import('../../hooks/key-redactor/lib/session.mjs');
+  assert.equal(legacy.PrivacySession, current.PrivacySession);
+  const { testAddress } = await import('../../hooks/key-redactor/test/vectors.mjs');
+  const cli = resolve(root, 'hooks/crypto-privacy/crypto-privacy.mjs');
+  const output = execFileSync(process.execPath, [cli, 'report', '--mode', 'redact'], { input: testAddress, encoding: 'utf8' });
+  assert.match(output, /^CPRV_[0-9a-f]{32}_END$/);
+});
+
 test('Key Redactor and Rampart detail views have the same compatibility and distinct setup details', () => {
-  const key = display('', 3, '?hook=crypto-privacy', entries);
+  const key = display('', 3, '?hook=key-redactor', entries);
   const rampart = display('', 3, '?hook=rampart-pre-send', entries);
   assert.equal(key.document.title, 'Key Redactor — Freedom Skills');
   assert.match(key.entryRoot.innerHTML, /01 of 2/);
@@ -112,33 +136,62 @@ test('Key Redactor and Rampart detail views have the same compatibility and dist
   const compatibility = /id="compat-h">Works with<\/h2><p>([^<]+)/;
   assert.equal(key.entryRoot.innerHTML.match(compatibility)[1], rampart.entryRoot.innerHTML.match(compatibility)[1]);
   assert.match(key.entryRoot.innerHTML, /Codex CLI, Claude Code, and Oh My Pi/);
-  assert.match(key.entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md/);
+  assert.match(key.entryRoot.innerHTML, /hooks\/key-redactor\/README\.md/);
   assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
 });
 
-test('Key Redactor displays supported formats and a worked example that matches the filter', async () => {
-  const { PrivacySession } = await import('../../hooks/crypto-privacy/lib/session.mjs');
-  const { testAddress } = await import('../../hooks/crypto-privacy/test/vectors.mjs');
-  const { entryRoot } = display('', 3, '?hook=crypto-privacy', entries);
+test('Only Key Redactor shows a mode comparison and a copyable report command', () => {
+  const html = display('', 3, '?hook=key-redactor', entries).entryRoot.innerHTML;
+  assert.match(html, /href="#modes-h">Compare modes/);
+  assert.ok(html.indexOf('id="modes-h"') < html.indexOf('id="example-h"'));
+  const table = html.match(/<table class="entry-modes" aria-labelledby="modes-h">(.+?)<\/table>/)[1];
+  assert.match(table, /Model sees/);
+  assert.match(table, /Configured tool receives/);
+  assert.deepEqual([...table.matchAll(/scope="row"><code>([^<]+)/g)].map(match => match[1]),
+    ['watch-only', 'redact', 'filter', 'trusted']);
+  assert.match(table, /watch-only<\/code><span>Recommended/);
+  assert.equal(table.match(/Recommended/g).length, 1);
+  assert.match(html, /href="#report-h">Sanitize a log/);
+  const command = 'node hooks/key-redactor/key-redactor.mjs report --mode redact &lt; wallet.log &gt; support.log';
+  assert.ok(html.includes('<code>' + command + '</code>'));
+  assert.ok(html.includes('data-copy="' + command + '"'));
+  for (const query of ['?hook=rampart-pre-send', '?connector=' + catalog.connectors[0].slug]) {
+    assert.doesNotMatch(display('', 3, query, entries).entryRoot.innerHTML, /modes-h|report-h/);
+  }
+});
+
+test('Key Redactor shows a mixed address and private key example that matches both modes', async () => {
+  const { PrivacySession } = await import('../../hooks/key-redactor/lib/session.mjs');
+  const { testAddress, base58check, hexSecret } = await import('../../hooks/key-redactor/test/vectors.mjs');
+  const { entryRoot } = display('', 3, '?hook=key-redactor', entries);
   assert.match(entryRoot.innerHTML, /id="example-h">Worked example/);
-  for (const stage of ['You paste two addresses', 'The model receives placeholders', 'The local shell receives the original address', 'The model sees the filtered result']) {
+  for (const stage of ['A local file contains an address and a private key', 'The model receives placeholders', 'The tool receives only the original address', 'The model sees the filtered result']) {
     assert.ok(entryRoot.innerHTML.includes(stage));
   }
   assert.match(entryRoot.innerHTML, /id="formats-h">Supported formats/);
   for (const format of ['BIP352', 'BIP39', 'BOLT12', 'ncryptsec', 'Blech32m', 'ArkNote', 'cashuB', 'Fedimint v1 and v2']) {
     assert.ok(entryRoot.innerHTML.includes(format));
   }
-  assert.match(entryRoot.innerHTML, /hooks\/crypto-privacy\/README\.md#tested-formats/);
+  assert.match(entryRoot.innerHTML, /hooks\/key-redactor\/README\.md#tested-formats/);
 
-  const key = catalog.hooks.find(hook => hook.slug === 'crypto-privacy');
+  const key = catalog.hooks.find(hook => hook.slug === 'key-redactor');
   const [user, model, proposed, local, result] = key.example.steps.map(step => step.code);
-  const fixtureToken = model.match(/CPRV_[0-9a-f]{32}_END/)[0];
-  const session = new PrivacySession({ mode: 'filter' });
-  const actualToken = session.redact(testAddress);
-  const actual = text => text.replaceAll(fixtureToken, actualToken);
-  assert.equal(session.redact(user), actual(model));
-  assert.equal(session.restore(actual(proposed), { syntax: 'shell' }), local);
-  assert.equal(session.redact(JSON.stringify({ isvalid: true, address: testAddress })), actual(result));
+  const wif = base58check(Buffer.from('ef' + hexSecret + '01', 'hex'));
+  assert.ok(user.includes(wif));
+  const [addressMarker, repeated, keyMarker] = model.match(/CPRV_[0-9a-f]{32}_END/g);
+  assert.equal(addressMarker, repeated);
+  assert.notEqual(addressMarker, keyMarker);
+  assert.deepEqual(JSON.parse(proposed), { address: addressMarker, private_key: keyMarker });
+  assert.deepEqual(JSON.parse(local), { address: testAddress, private_key: keyMarker });
+  for (const mode of ['watch-only', 'redact']) {
+    const session = new PrivacySession({ mode });
+    const masked = session.redact(user);
+    const actual = text => text.replaceAll(addressMarker, session.redact(testAddress)).replaceAll(keyMarker, session.redact(wif));
+    assert.equal(masked, actual(model));
+    assert.ok(!masked.includes(wif) && !masked.includes(testAddress));
+    assert.deepEqual(session.restore(JSON.parse(actual(proposed))), JSON.parse(actual(mode === 'watch-only' ? local : proposed)));
+    assert.equal(session.redact(JSON.stringify({ isvalid: true, address: testAddress })), actual(result));
+  }
 });
 
 test('Rampart displays its own supported formats, defaults, and reply-restoration example', () => {

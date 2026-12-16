@@ -11,6 +11,7 @@ const filter = () => new PrivacySession({ mode: "filter" });
 for (const [language, cases] of Object.entries(vectors)) {
   test("BIP39 round trips 12 and 24 words in " + language, () => {
     const session = filter();
+    const watch = new PrivacySession({ mode: "watch-only" });
     for (const [count, vector] of Object.entries(cases)) {
       const words = vector.split(/\s+/u);
       assert.equal(words.length, Number(count));
@@ -28,6 +29,9 @@ for (const [language, cases] of Object.entries(vectors)) {
         const token = session.redact(rendering);
         assert.match(token, marker);
         assert.equal(session.restore(token), rendering);
+        const permanent = watch.redact(rendering);
+        assert.match(permanent, marker);
+        assert.equal(watch.restore(permanent), permanent);
         assert.equal(session.redact("wallet recovery: " + rendering + "."), "wallet recovery: " + token + ".");
       }
     }
