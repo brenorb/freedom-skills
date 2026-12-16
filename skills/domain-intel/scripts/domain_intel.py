@@ -6,19 +6,23 @@ Usage:
     python domain_intel.py subdomains example.com
     python domain_intel.py ssl example.com
     python domain_intel.py whois example.com
-    python domain_intel.py dns example.com
-    python domain_intel.py available example.com
-    python domain_intel.py bulk example.com github.com google.com --checks ssl,dns
+    python domain_intel.py dns example.com [--no-doh]
+    python domain_intel.py available example.com [--no-doh]
+    python domain_intel.py bulk example.com github.com google.com --checks ssl,dns [--no-doh]
+
+Set DOMAIN_INTEL_DOH_URL to a JSON DNS-over-HTTPS endpoint (default dns.google).
+Use --no-doh to skip queries that need it. Other checks still use the network.
 
 All output is structured JSON. No dependencies beyond Python stdlib.
 Works on Linux, macOS, and Windows.
 """
 
+import argparse
 import json
+import os
 import re
 import socket
 import ssl
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -361,10 +365,67 @@ def whois_lookup(domain):
 
 # --- DNS Records ----------------------------------------------------------
 
-def dns_records(domain, types=None):
-    """Resolve DNS records using system DNS + Google DoH."""
+DEFAULT_DOH_URL = "https://dns.google/resolve"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Keep DNS queries on the endpoint the user selected."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _doh_endpoint():
+    url = os.environ.get("DOMAIN_INTEL_DOH_URL", DEFAULT_DOH_URL)
+    try:
+        endpoint = urllib.parse.urlsplit(url)
+        if (endpoint.scheme != "https" or not endpoint.hostname or endpoint.port == 0
+                or endpoint.username is not None or "#" in url or "%" in endpoint.netloc
+                or re.search(r"[\s\\\x00-\x1f\x7f]", url)
+                or any(k.lower() in ("name", "type") for k, _ in
+                       urllib.parse.parse_qsl(endpoint.query, keep_blank_values=True))):
+            raise ValueError
+    except ValueError:
+        # Never include a private endpoint path, token or parser error in output.
+        raise ValueError("DOMAIN_INTEL_DOH_URL must be an HTTPS JSON resolver URL "
+                         "without credentials, fragments or name/type parameters") from None
+    return endpoint
+
+
+def _doh_records(domain, types, no_doh):
+    records = {qtype: [] for qtype in types}
+    if no_doh or not types:
+        return records, {"resolver": "system", "skipped": list(types)}
+
+    endpoint = _doh_endpoint()
+    info = {"resolver": endpoint.hostname}
+    opener = urllib.request.build_opener(_NoRedirect)
+    for qtype in types:
+        params = urllib.parse.urlencode({"name": domain, "type": qtype})
+        query = "&".join(filter(None, (endpoint.query, params)))
+        req = urllib.request.Request(endpoint._replace(query=query).geturl(), headers={
+            "User-Agent": "domain-intel-skill/1.0", "Accept": "application/dns-json",
+        })
+        try:
+            with opener.open(req, timeout=10) as response:
+                data = json.loads(response.read())
+            if data.get("Status") not in (0, 3):
+                raise ValueError("DNS query failed")
+            values = [a["data"] for a in data.get("Answer", []) if a.get("data")]
+            if not all(isinstance(value, str) for value in values):
+                raise ValueError("Invalid DNS answer")
+            records[qtype] = values
+        except (OSError, HTTPException, ValueError, TypeError, AttributeError):
+            info.setdefault("doh_failed", []).append(qtype)
+    return records, info
+
+
+def dns_records(domain, types=None, *, no_doh=False):
+    """Use the system resolver for addresses and optional JSON DoH for other records."""
     if not types:
         types = ["A", "AAAA", "MX", "NS", "TXT", "CNAME"]
+    doh_types = [t for t in types if t not in ("A", "AAAA")]
+    answers, info = _doh_records(domain, doh_types, no_doh)
     records = {}
 
     for qtype in types:
@@ -383,24 +444,14 @@ def dns_records(domain, types=None):
             except Exception:
                 records["AAAA"] = []
         else:
-            url = f"https://dns.google/resolve?name={urllib.parse.quote(domain)}&type={qtype}"
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "domain-intel-skill/1.0"})
-                with urllib.request.urlopen(req, timeout=10) as r:
-                    data = json.loads(r.read())
-                records[qtype] = [
-                    a.get("data", "").strip().rstrip(".")
-                    for a in data.get("Answer", []) if a.get("data")
-                ]
-            except Exception:
-                records[qtype] = []
+            records[qtype] = [value.strip().rstrip(".") for value in answers[qtype]]
 
-    return {"domain": domain, "records": records}
+    return {"domain": domain, "records": records, **info}
 
 
 # --- Domain Availability Check --------------------------------------------
 
-def check_available(domain):
+def check_available(domain, *, no_doh=False):
     """Estimate availability from DNS, TLS and registration data."""
     original = domain
     domain = _domain_key(domain)
@@ -409,18 +460,12 @@ def check_available(domain):
     signals = {}
 
     # DNS
+    answers, info = _doh_records(domain, ["NS"], no_doh)
+    ns = answers["NS"]
     try:
         a = [i[4][0] for i in socket.getaddrinfo(domain, None, socket.AF_INET)]
     except Exception:
         a = []
-
-    try:
-        ns_url = f"https://dns.google/resolve?name={urllib.parse.quote(domain)}&type=NS"
-        req = urllib.request.Request(ns_url, headers={"User-Agent": "domain-intel-skill/1.0"})
-        with urllib.request.urlopen(req, timeout=10) as r:
-            ns = [x.get("data", "") for x in json.loads(r.read()).get("Answer", [])]
-    except Exception:
-        ns = []
 
     signals["dns_a"] = a
     signals["dns_ns"] = ns
@@ -479,7 +524,7 @@ def check_available(domain):
     else:
         verdict, conf = "UNCERTAIN", "low"
 
-    return {"domain": original, "verdict": verdict, "confidence": conf, "signals": signals}
+    return {"domain": original, "verdict": verdict, "confidence": conf, "signals": signals, **info}
 
 
 # --- Bulk Analysis --------------------------------------------------------
@@ -493,7 +538,14 @@ COMMAND_MAP = {
 }
 
 
-def bulk_check(domains, checks=None, max_workers=5):
+def _run_check(check, domain, no_doh):
+    fn = COMMAND_MAP[check]
+    if check in ("dns", "available"):
+        return fn(domain, no_doh=no_doh)
+    return fn(domain)
+
+
+def bulk_check(domains, checks=None, max_workers=5, *, no_doh=False):
     """Run multiple checks across multiple domains in parallel."""
     if not checks:
         checks = ["ssl", "whois", "dns"]
@@ -501,10 +553,9 @@ def bulk_check(domains, checks=None, max_workers=5):
     def run_one(d):
         entry = {"domain": d}
         for check in checks:
-            fn = COMMAND_MAP.get(check)
-            if fn:
+            if check in COMMAND_MAP:
                 try:
-                    entry[check] = fn(d)
+                    entry[check] = _run_check(check, d, no_doh)
                 except Exception as e:
                     entry[check] = {"error": str(e)}
         return entry
@@ -521,35 +572,25 @@ def bulk_check(domains, checks=None, max_workers=5):
 # --- CLI Entry Point ------------------------------------------------------
 
 def main():
-    if len(sys.argv) < 3:
-        print(__doc__)
-        sys.exit(1)
-
-    command = sys.argv[1].lower()
-    args = sys.argv[2:]
-
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", type=str.lower, choices=[*COMMAND_MAP, "bulk"])
+    parser.add_argument("domains", nargs="+")
+    parser.add_argument("--checks", help="Comma-separated checks for bulk")
+    parser.add_argument("--no-doh", action="store_true", help="Skip DNS-over-HTTPS queries")
+    args = parser.parse_intermixed_args()
+    command = args.command
     if command == "bulk":
-        # Parse --checks flag
-        checks = None
-        domains = []
-        i = 0
-        while i < len(args):
-            if args[i] == "--checks" and i + 1 < len(args):
-                checks = [c.strip() for c in args[i + 1].split(",")]
-                i += 2
-            else:
-                domains.append(args[i])
-                i += 1
-        result = bulk_check(domains, checks)
-    elif command in COMMAND_MAP:
-        try:
-            result = COMMAND_MAP[command](args[0])
-        except Exception as e:
-            result = {"domain": args[0], "error": f"{type(e).__name__}: {e}"}
+        checks = [c.strip() for c in args.checks.split(",")] if args.checks else None
+        result = bulk_check(args.domains, checks, no_doh=args.no_doh)
     else:
-        print(f"Unknown command: {command}")
-        print(f"Available: {', '.join(COMMAND_MAP.keys())}, bulk")
-        sys.exit(1)
+        if len(args.domains) != 1 or args.checks is not None:
+            parser.error("Multiple domains and --checks require bulk")
+        domain = args.domains[0]
+        try:
+            result = _run_check(command, domain, args.no_doh)
+        except Exception as e:
+            result = {"domain": domain, "error": f"{type(e).__name__}: {e}"}
 
     print(json.dumps(result, indent=2))
 

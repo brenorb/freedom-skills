@@ -1279,7 +1279,8 @@ window.FREEDOM_SKILL_DETAILS = {
       "Check when the TLS certificate for my site expires.",
       "Is coolstartup.io available to register?",
       "Compare the DNS and certificates for the domains in domains.txt.",
-      "What mail servers and SPF records does example.com publish?"
+      "What mail servers and SPF records does example.com publish?",
+      "Check the addresses for example.com using only my system resolver."
     ],
     "demo": {
       "prompt": "Who registered this phishing domain, and what can we learn from its public DNS and certificates?",
@@ -1319,9 +1320,9 @@ window.FREEDOM_SKILL_DETAILS = {
       "Both SSL and availability checks connect directly to the requested host over TLS.",
       "Registration data (RDAP or WHOIS) often redacts registrant info under GDPR.",
       "The availability check is a heuristic, not authoritative like a registrar API.",
-      "crt.sh can be slow for very popular domains."
+      "DNS-over-HTTPS sends domain names to Google by default. Set DOMAIN_INTEL_DOH_URL to change the provider or use --no-doh to skip those queries."
     ],
-    "needs": "Python 3 only; no dependencies or API keys",
+    "needs": "Python 3.7 or later, no dependencies or API keys",
     "music": null
   },
   "fast-transcript": {
