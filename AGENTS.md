@@ -10,12 +10,22 @@
 ## Adding or changing a skill
 
 - Every added or changed `SKILL.md` needs a nonempty frontmatter `metadata` mapping with nonempty string keys and values, including a quoted `version`. Each skill chooses its additional metadata fields; `repository` is optional and can be omitted when none exists. The pre-commit hook validates the staged snapshot; CI validates the PR head snapshot.
-- Any tracked file added, modified, deleted, or renamed inside a skill folder requires a change to that skill's `metadata.version` in `SKILL.md`. New or previously unversioned skills need an initial nonempty string version. The hook compares the staged snapshot with `HEAD`; CI compares the PR head with its base. Untouched skills and entirely deleted skills are exempt.
+- Apply the version rules below whenever a tracked file is added, modified, deleted or renamed inside a skill folder. The hook checks the staged snapshot against `HEAD` and CI checks the PR. Untouched skills and entirely deleted skills are exempt.
 - Follow `.claude/skills/add-freedom-skill/SKILL.md` for skills and for connectors (`connectors/<slug>/PROMPT.md`). Every skill has a website card in `site/catalog/skills/<slug>.yaml`; the website data, the README skill tables and the live site pages are generated from those cards by `scripts/build_site_data.py`.
 - Keep runtime instructions and references focused on reusable procedures. Store dated validation results, captured responses and test answers in benchmarks or PR validation notes.
 - Never put website, README or catalog files inside `skills/<slug>/`. `npx skills add` copies the whole skill folder into the user's agent, so a skill folder holds only what the agent needs.
 - Never hand-edit `site/content/skills.json`, `skill-details.json`, their `.js` twins, or the README between `<!-- skills:start -->`/`<!-- skills:end -->` and `<!-- connectors:start -->`/`<!-- connectors:end -->`.
 - Before committing: `uv run --with pyyaml python scripts/build_site_data.py` and `python3 scripts/check_site_links.py`. Turn on the hooks once per clone with `git config core.hooksPath .githooks` to have this done on every commit.
+
+## Skill versions
+
+On the next change to a published skill, set `version_source` in `site/catalog/skills/<slug>.yaml`. Choose the first applicable rule and put the resulting quoted version in `SKILL.md` under `metadata.version`.
+
+1. **Exact copy of a versioned upstream skill.** Use `version_source: {upstream: "1.2.3"}` and preserve upstream's `metadata.version` exactly, even when unchanged. Local edits or an unversioned upstream fall through to the next rules.
+2. **Specific CLI or app.** Use `version_source: {tool: "1.2.3"}` for the release you verified. Start at `"1.2.3"`. For edits on that release, increment the numeric suffix by one (`"1.2.3+1"`, `"1.2.3+2"`, …). When the tool changes, update the card and reset to the new release, e.g. `"1.2.4"`.
+3. **Other skills.** Use `version_source: independent` and bump the skill's own version. Internal authoring skills use their own versions without a catalog card.
+
+Verify the release or upstream metadata before recording it. Lint compares the Git snapshots against the declared source offline. Run `uv run --with pyyaml python scripts/check_skill_metadata.py --staged` after staging the skill and card.
 
 ## Language
 

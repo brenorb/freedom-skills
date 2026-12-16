@@ -468,6 +468,7 @@ summary: {summary}
 readme: {summary}
 tool: ""
 upstream: {upstream}
+version_source:         # See AGENTS.md. Use {{upstream: "1.2.3"}}, {{tool: "1.2.3"}} or independent.
 example_prompt: ""
 what_for: ""
 needs: ""

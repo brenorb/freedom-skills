@@ -19,6 +19,27 @@ MISSING = "---\nname: example\ndescription: Example skill.\n---\n# Example\n"
 
 
 class MetadataRulesTests(unittest.TestCase):
+    def test_tool_revision_sequence_and_reset(self):
+        source = {"tool": "1.2.3"}
+        for old, new in [(None, "1.2.3"), ("0.1.0", "1.2.3"), ("1.2.2+7", "1.2.3"),
+                         ("1.2.3", "1.2.3+1"), ("1.2.3+9", "1.2.3+10")]:
+            with self.subTest(old=old, new=new):
+                self.assertIsNone(checker.version_error(source, new, old, changed=True))
+        for old, new in [(None, "1.2.3+1"), ("1.2.2+7", "1.2.3+8"),
+                         ("1.2.3", "1.2.4"), ("1.2.3", "1.2.3+2"),
+                         ("1.2.3+1", "1.2.3"), ("1.2.3+10", "1.2.3+2")]:
+            with self.subTest(old=old, new=new):
+                self.assertIsNotNone(checker.version_error(source, new, old, changed=True))
+        for suffix in ("", "+0", "+01", "+skill.1", "a", ".1", "-1", "+1+1"):
+            with self.subTest(suffix=suffix):
+                self.assertIsNotNone(checker.version_error(source, "1.2.3" + suffix, "1.2.3", changed=True))
+
+    def test_source_must_be_explicit_and_unambiguous(self):
+        for source in (None, "tool", {}, {"tool": 1}, {"tool": " "}, {"upstream": None},
+                       {"tool": "1.2.3", "upstream": "1.2.3"}):
+            with self.subTest(source=source):
+                self.assertIsNotNone(checker.version_error(source, "1.2.3", None, changed=True))
+
     def test_requires_nonempty_string_mapping(self):
         self.assertIsNone(checker.metadata_error(VALID))
         for metadata in ("", "metadata: null\n", "metadata: {}\n", "metadata: text\n",
@@ -84,6 +105,12 @@ class GitSnapshotTests(unittest.TestCase):
     def stage(self, *paths):
         self.command("git", "add", "--", *paths, check=True)
 
+    def stage_source(self, source="independent", slug="example"):
+        card = f"site/catalog/skills/{slug}.yaml"
+        self.write(card, f"version_source: {source}\n")
+        self.stage(card)
+        return card
+
     def test_hook_blocks_staged_missing_metadata_even_when_working_tree_is_fixed(self):
         path = "skills/example/SKILL.md"
         self.write(path, MISSING); self.stage(path)
@@ -94,6 +121,7 @@ class GitSnapshotTests(unittest.TestCase):
         self.assertNotEqual(self.command("git", "rev-parse", "--verify", "HEAD").returncode, 0)
 
     def test_hook_accepts_valid_staged_metadata_even_when_working_tree_differs(self):
+        self.stage_source()
         path = "skills/example/SKILL.md"
         self.write(path, VALID); self.stage(path)
         self.write(path, MISSING)
@@ -115,6 +143,7 @@ class GitSnapshotTests(unittest.TestCase):
         self.command("git", "commit", "--quiet", "-m", "Baseline", check=True)
         base = self.command("git", "rev-parse", "HEAD", check=True).stdout.strip()
         path = "skills/no-repository/SKILL.md"
+        self.stage_source(slug="no-repository")
         text = VALID.replace("  repository: 'https://example.com/repo'\n", "")
         self.write(path, text); self.stage(path)
         self.command("git", "commit", "--quiet", "-m", "Skill without repository", check=True)
@@ -123,7 +152,9 @@ class GitSnapshotTests(unittest.TestCase):
         result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", head, check=True)
         self.assertIn("OK: metadata and versions in 1 changed skill(s).", result.stdout)
 
-    def baseline_skill(self, root="skills/example", text=VALID):
+    def baseline_skill(self, root="skills/example", text=VALID, source="independent"):
+        if root.startswith("skills/"):
+            self.stage_source(source, Path(root).name)
         self.write(f"{root}/SKILL.md", text)
         self.write(f"{root}/references/guide.md", "Original guide\n")
         self.stage(root)
@@ -134,6 +165,65 @@ class GitSnapshotTests(unittest.TestCase):
         path = f"{root}/SKILL.md"
         self.write(path, VALID.replace("'0.1.0'", "'0.1.1'"))
         self.stage(path)
+
+    def test_tool_hook_and_ci_use_snapshot_pins_and_allow_multiple_commits(self):
+        base = self.baseline_skill(source='{tool: "0.1.0"}')
+        path = "skills/example/SKILL.md"
+        self.bump()
+        self.write("site/catalog/skills/example.yaml", 'version_source: {tool: "0.1.1"}\n')
+        result = self.command("git", "commit", "--quiet", "-m", "Unstaged tool release")
+        self.assertIn("expected metadata.version '0.1.0+1'", result.stderr)
+        for n in (1, 2):
+            self.write(path, VALID.replace("0.1.0", f"0.1.0+{n}"))
+            self.stage(path)
+            self.command("git", "commit", "--quiet", "-m", f"Revision {n}", check=True)
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD", check=True)
+        self.stage_source('{tool: "0.1.1"}')
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--staged")
+        self.assertIn("does not track tool", result.stderr)
+        self.bump()
+        self.command("git", "commit", "--quiet", "-m", "New tool release", check=True)
+
+    def test_ci_rejects_skipped_revision_with_working_tree_fix(self):
+        base = self.baseline_skill(source='{tool: "0.1.0"}')
+        path = "skills/example/SKILL.md"
+        self.write(path, VALID + "Extra instructions.\n")
+        self.stage(path)
+        self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Body only", check=True)
+        self.write(path, VALID.replace("0.1.0", "0.1.0+2"))
+        self.stage(path)
+        self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Skip", check=True)
+        self.write(path, VALID.replace("0.1.0", "0.1.0+1"))
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("expected metadata.version '0.1.0+1'", result.stderr)
+
+    def test_upstream_copy_preserves_exact_version_even_when_unchanged(self):
+        base = self.baseline_skill(source='{upstream: "0.1.0"}')
+        self.write("skills/example/references/guide.md", "Updated upstream guide\n")
+        self.stage("skills/example")
+        self.command("git", "commit", "--quiet", "-m", "Sync upstream", check=True)
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD", check=True)
+        self.bump()
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--staged")
+        self.assertIn("match upstream exactly", result.stderr)
+        self.stage_source('{upstream: "0.1.1"}')
+        self.command("git", "commit", "--quiet", "-m", "Sync new release", check=True)
+
+    def test_legacy_card_requires_source_on_first_skill_change_only(self):
+        card = "site/catalog/skills/example.yaml"
+        self.write(card, "name: Example\n")
+        self.write("skills/example/SKILL.md", VALID)
+        self.stage(card, "skills/example")
+        self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Legacy", check=True)
+        self.write(card, "name: New title\n")
+        self.stage(card)
+        self.command("git", "commit", "--quiet", "-m", "Website edit", check=True)
+        self.bump()
+        result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--staged")
+        self.assertIn("set version_source", result.stderr)
+        self.stage_source('{tool: "0.1.1"}')
+        self.command("git", "commit", "--quiet", "-m", "Adopt tool version", check=True)
 
     def test_reference_change_requires_staged_version_change(self):
         self.baseline_skill()
@@ -206,6 +296,7 @@ class GitSnapshotTests(unittest.TestCase):
         self.command("git", "commit", "--quiet", "-m", "Add script with version change", check=True)
 
     def test_previously_unversioned_skill_requires_initial_version(self):
+        self.stage_source()
         text = VALID.replace("  version: '0.1.0'\n", "")
         self.write("skills/example/SKILL.md", text)
         self.stage("skills/example/SKILL.md")
@@ -220,6 +311,7 @@ class GitSnapshotTests(unittest.TestCase):
         self.command("git", "commit", "--quiet", "-m", "Initial version", check=True)
 
     def test_new_skill_requires_initial_version(self):
+        self.stage_source()
         self.write("skills/example/SKILL.md", VALID.replace("  version: '0.1.0'\n", ""))
         self.stage("skills/example/SKILL.md")
         result = self.command("git", "commit", "--quiet", "-m", "Unversioned new skill")
@@ -251,6 +343,7 @@ class GitSnapshotTests(unittest.TestCase):
     def test_skill_folder_rename_requires_version_change(self):
         base = self.baseline_skill()
         self.command("git", "mv", "skills/example", "skills/renamed", check=True)
+        self.command("git", "mv", "site/catalog/skills/example.yaml", "site/catalog/skills/renamed.yaml", check=True)
         result = self.command("git", "commit", "--quiet", "-m", "Rename skill")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("skills/renamed/SKILL.md", result.stderr)

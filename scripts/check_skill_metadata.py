@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Validate skill metadata and require version changes for modified skill files."""
+"""Validate skill metadata and version sources in staged or committed Git snapshots."""
 
 import argparse
 from pathlib import PurePosixPath
+import re
 import subprocess
 import sys
 
 import yaml
+
+CARDS = PurePosixPath("site/catalog/skills")
 
 
 def frontmatter(text):
@@ -60,6 +63,68 @@ def version(text):
     return metadata.get("version") if isinstance(metadata, dict) else None
 
 
+def card_source(card, files, revision):
+    if str(card) not in files:
+        return None
+    try:
+        data = yaml.safe_load(git("show", f"{revision or ''}:{card}"))
+    except yaml.YAMLError as error:
+        raise ValueError(f"{card}: invalid YAML") from error
+    if not isinstance(data, dict):
+        raise ValueError(f"{card}: expected a mapping")
+    return data.get("version_source")
+
+
+def tool_revision(version, release):
+    if version == release:
+        return 0
+    match = re.fullmatch(re.escape(release) + r"\+([1-9][0-9]*)", str(version))
+    return int(match[1]) if match else None
+
+
+def intermediate_versions(base, head, path):
+    """Read earlier PR versions only when the final revision spans several bumps."""
+    if head:
+        commits = git("log", "--reverse", "--format=%H", "--diff-filter=AMRT", f"{base}..{head}", "--", path)
+        for commit in commits.decode().splitlines()[:-1]:
+            yield version(git("show", f"{commit}:{path}").decode("utf-8"))
+
+
+def version_error(source, current, previous, *, changed, history=()):
+    if source == "independent":
+        if changed and previous is not None and current.strip() == str(previous).strip():
+            return f"metadata.version is still {current!r}; change the skill version"
+        return None
+    if not isinstance(source, dict) or set(source) not in ({"upstream"}, {"tool"}):
+        return 'set version_source in the catalog card to {upstream: "1.2.3"}, {tool: "1.2.3"} or independent'
+    kind, release = next(iter(source.items()))
+    if not isinstance(release, str) or not release.strip() or release.strip() != release:
+        return f"version_source.{kind} must be a nonempty version string without surrounding whitespace"
+    if kind == "upstream":
+        if current != release:
+            return f"metadata.version must match upstream exactly ({release!r}), got {current!r}"
+        return None
+
+    revision = tool_revision(current, release)
+    if not changed:
+        if revision is None:
+            return f"metadata.version {current!r} does not track tool {release!r}"
+        return None
+    prior = tool_revision(previous, release)
+    expected_revision = 0 if prior is None else prior + 1
+    if revision is not None and revision > expected_revision:
+        # A PR may include several +1 bumps. Require evidence of each intermediate one.
+        for value in history:
+            if tool_revision(value, release) == expected_revision:
+                expected_revision += 1
+                if revision == expected_revision:
+                    break
+    if revision != expected_revision:
+        expected = release if expected_revision == 0 else f"{release}+{expected_revision}"
+        return f"expected metadata.version {expected!r} for tool {release!r}, got {current!r}"
+    return None
+
+
 def snapshot_errors(base, head):
     # Disabling rename detection includes both the source and destination paths.
     options = ["diff", "--no-renames", "--name-only", "--diff-filter=ACMDT", "-z"]
@@ -78,14 +143,26 @@ def snapshot_errors(base, head):
             old_root, new_root = PurePosixPath(source).parent, PurePosixPath(destination).parent
             if old_root in old_roots - new_roots and new_root in new_roots - old_roots:
                 previous_roots[new_root] = old_root
-    touched = sorted(root for root in new_roots
-                     if any(root in path.parents for path in changed))
+    touched = {root for root in new_roots if any(root in path.parents for path in changed)}
+    # A card-only edit can change a source pin, but ordinary website edits need no bump.
+    card_edits = {PurePosixPath("skills") / path.stem for path in changed
+                  if path.parent == CARDS and path.suffix == ".yaml"}
     errors = []
     for root in sorted(old_roots - new_roots):
         if any(root in PurePosixPath(path).parents for path in after):
             errors.append(f"{root}/SKILL.md: removed while files remain inside the skill; restore SKILL.md and change metadata.version, or delete the entire skill")
-    for root in touched:
+    for root in sorted(touched | (card_edits & new_roots)):
         path = str(root / "SKILL.md")
+        source = "independent"
+        if root.parent == PurePosixPath("skills"):
+            card = CARDS / f"{root.name}.yaml"
+            try:
+                source = card_source(card, after, head)
+                if root not in touched and source == card_source(card, before, base):
+                    continue
+            except ValueError as error:
+                errors.append(str(error))
+                continue
         revision = f"{head}:{path}" if head else f":{path}"
         text = git("show", revision).decode("utf-8")
         error = metadata_error(text)
@@ -96,11 +173,14 @@ def snapshot_errors(base, head):
         if not isinstance(current_version, str) or not current_version.strip():
             errors.append(f"{path}: metadata.version must be a non-empty string; add an initial version for a new or previously unversioned skill")
             continue
+        previous_version = None
         if root in previous_roots:
             previous_path = previous_roots[root] / "SKILL.md"
             previous_version = version(git("show", f"{base}:{previous_path}").decode("utf-8"))
-            if previous_version is not None and current_version.strip() == str(previous_version).strip():
-                errors.append(f"{path}: files inside {root} changed but metadata.version is still {current_version!r}; change the skill version")
+        error = version_error(source, current_version, previous_version,
+                              changed=root in touched, history=intermediate_versions(base, head, path))
+        if error:
+            errors.append(f"{path}: {error}")
     return touched, errors
 
 

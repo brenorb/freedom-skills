@@ -2,7 +2,7 @@
 name: add-freedom-skill
 description: Use when adding, renaming or removing a skill in this repository's skills/ folder or a connector in connectors/, or changing how one appears on the website or in the README (category, tagline, example prompts, demo, caveats). Writes the skill's catalog card, regenerates the website data and README tables, and runs the link and skill checks.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   repository: "https://github.com/brenorb/freedom-skills"
 ---
 
@@ -19,7 +19,7 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
 1. Write `skills/<slug>/SKILL.md` (frontmatter `name: <slug>`, a `description`, and a nonempty
    `metadata` mapping with nonempty string keys and values, such as a quoted `version`; workflow
    action-first, as `AGENTS.md` asks). Choose the metadata fields that apply to the skill.
-   Include an initial nonempty string `metadata.version`. `repository` is optional; omit it
+   Choose `metadata.version` using the "Skill versions" rules in `AGENTS.md`. `repository` is optional; omit it
    when no repository exists. Apply the portability rules below to the skill and every
    bundled runtime resource.
 2. Create its website card:
@@ -27,6 +27,7 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
    uv run --with pyyaml python scripts/build_site_data.py --new <slug>
    ```
 3. Fill in `site/catalog/skills/<slug>.yaml` from the SKILL.md and its references. Invent nothing:
+   - `version_source`: record the exact upstream skill version, verified tool version or `independent` as described in `AGENTS.md`.
    - `category`: one id from `site/catalog/categories.yaml` (add a category there only if none fits).
    - `order`: position inside the category; look at the neighbours' values.
    - `name`, `tagline` (≤ 90 characters, says what a person gets), `readme` (the README row).
@@ -50,11 +51,8 @@ between `<!-- skills:start -->` and `<!-- skills:end -->` by hand.
    python3 scripts/check_site_links.py
    ./scripts/validate_skills_ref.sh skills/<slug>/SKILL.md
    ```
-   The pre-commit hook validates the staged snapshot against `HEAD`; CI compares the PR head
-   with its base. Any tracked file change inside a skill folder requires changing that
-   skill's `metadata.version`, including additions, deletions, and renames of references,
-   scripts, or assets. New or previously unversioned skills need an initial version.
-   Untouched skills and entirely deleted skills are exempt.
+   After staging the skill and card, run `uv run --with pyyaml python scripts/check_skill_metadata.py --staged`.
+   The pre-commit hook checks the staged snapshot against `HEAD` and CI checks the PR.
    Review the installable package against the portability checklist below before calling
    it ready; record the environments actually tested in PR validation notes.
 6. Commit the skill folder, its card and the regenerated files together.
@@ -107,8 +105,10 @@ A connector is a prompt that links an agent runtime someone already runs to anot
 
 ## Change or remove a skill
 
-- Change any tracked file inside a skill folder: change `metadata.version` in that skill's
-  `SKILL.md` in the same commit and PR. This also applies to this authoring skill.
+- For any tracked change inside a skill folder, including references, scripts and assets,
+  apply "Skill versions" in `AGENTS.md` in the same commit. Preserve the version for an
+  exact upstream copy, increment `+1`, `+2`, … for edits on the same tool release,
+  or bump the independent version for a general skill such as this authoring skill.
 - Change wording on the site: edit `site/catalog/skills/<slug>.yaml`, then step 4.
 - Remove a skill: delete `skills/<slug>/` and `site/catalog/skills/<slug>.yaml`, then step 4. Counts, numbering, category ranges and
   README rows update themselves.

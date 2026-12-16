@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "skills/**"
+      - "site/catalog/skills/**"
+      - "AGENTS.md"
       - "scripts/validate_skills_ref.sh"
       - "scripts/check_skill_metadata.py"
       - "tests/skill_metadata/**"
@@ -31,14 +33,15 @@ jobs:
           base_sha="${{ github.event.pull_request.base.sha }}"
           head_sha="${{ github.event.pull_request.head.sha }}"
 
-          mapfile -t changed_files < <(git diff --name-only "$base_sha" "$head_sha")
+          mapfile -t changed_files < <(git diff --name-only "$base_sha...$head_sha")
+          if (( ${#changed_files[@]} == 0 )); then exit 0; fi
           ./scripts/validate_skills_ref.sh "${changed_files[@]}"
 
       - name: Test metadata validation and commit hook
         run: uv run --with pyyaml python -m unittest discover -s tests/skill_metadata -v
 
-      - name: Require metadata and version changes in touched skills
+      - name: Check skill metadata and version sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: uv run --with pyyaml python scripts/check_skill_metadata.py --base "$BASE_SHA" --head "$HEAD_SHA"
+        run: uv run --with pyyaml python scripts/check_skill_metadata.py --base "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" --head "$HEAD_SHA"
