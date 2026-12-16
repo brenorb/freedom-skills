@@ -12529,7 +12529,7 @@ RGB uses separately versioned invoice, recipient-seal and consignment encodings.
 
 A random per-session HMAC key yields the same opaque placeholder for each exact recognized string in one process. The inverse lookup accepts only markers issued by that process. A collision rejects the operation, and capacity checks run before committing new mappings. Other sessions and restarts use fresh keys and maps. Only recoverable entries retain original strings. Permanent entries retain keyed HMAC fingerprints, lengths and policy metadata in memory for repeat detection, without a reverse mapping. The process still handles input in memory and cannot promise secure erasure of JavaScript strings. A gateway in any filtering mode binds to the first accepted Codex thread or Claude Code session ID, even if another thread shares its provider cache key. A bare Responses client without thread or session headers uses the whole process as its conversation scope. [Codex request headers](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/requests/headers.rs)
 
-Limits are 8 MiB of input, 16 MiB of HTTP output, 8,192 distinct values or 16 MiB of distinct input values (including masked-only entries), four simultaneous HTTP requests and a three-minute upstream timeout. In trusted mode the gateway retains the same frame limits and forwards valid request and response bodies as received.
+Limits are 8 MiB of input, 16 MiB of HTTP output, 8,192 map entries or 16 MiB of distinct input values (permanent placeholders count toward both limits), four simultaneous HTTP requests and a three-minute upstream timeout. In trusted mode the gateway retains the same frame limits and forwards valid request and response bodies as received.
 
 ## Verify
 
