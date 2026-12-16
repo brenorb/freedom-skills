@@ -3,9 +3,12 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -27,6 +30,14 @@ def load_module():
 
 
 domain_intel = load_module()
+
+
+@pytest.fixture
+def doh_open(monkeypatch):
+    monkeypatch.delenv("DOMAIN_INTEL_DOH_URL", raising=False)
+    opener = MagicMock()
+    monkeypatch.setattr(domain_intel.urllib.request, "build_opener", lambda handler: opener)
+    return opener.open
 
 
 class FakeResponse:
@@ -175,9 +186,9 @@ def test_bad_optional_fields_preserve_valid_registration(monkeypatch):
     (True, False, "REGISTERED / IN USE", "high"),
     (None, False, "UNCERTAIN", "low"),
 ])
-def test_availability_with_no_dns_records(monkeypatch, registration, tls, verdict, confidence):
+def test_availability_with_no_dns_records(monkeypatch, doh_open, registration, tls, verdict, confidence):
     monkeypatch.setattr(domain_intel.socket, "getaddrinfo", lambda *args: [])
-    monkeypatch.setattr(domain_intel.urllib.request, "urlopen", lambda *a, **kw: FakeResponse({}))
+    doh_open.return_value = FakeResponse({"Status": 0})
     monkeypatch.setattr(domain_intel.ssl, "create_default_context", MagicMock())
     connect = MagicMock(side_effect=None if tls else OSError("unreachable"))
     monkeypatch.setattr(domain_intel.socket, "create_connection", connect)
@@ -186,6 +197,8 @@ def test_availability_with_no_dns_records(monkeypatch, registration, tls, verdic
 
     result = domain_intel.check_available("example.dev")
 
+    assert result["resolver"] == "dns.google"
+    assert doh_open.call_args.args[0].full_url == "https://dns.google/resolve?name=example.dev&type=NS"
     assert result["signals"]["ssl_reachable"] is tls
     assert (result["verdict"], result["confidence"]) == (verdict, confidence)
 
@@ -212,19 +225,17 @@ def test_cli_prints_json_on_unexpected_lookup_error(monkeypatch, capsys):
     assert output.err == ""
 
 
-def test_dns_records_returns_empty_lists_when_lookups_fail(monkeypatch):
+def test_dns_records_returns_empty_lists_when_lookups_fail(monkeypatch, doh_open):
     def fake_getaddrinfo(*args, **kwargs):
         raise OSError("no record")
 
-    def fake_urlopen(*args, **kwargs):
-        raise OSError("doh unavailable")
-
     monkeypatch.setattr(domain_intel.socket, "getaddrinfo", fake_getaddrinfo)
-    monkeypatch.setattr(domain_intel.urllib.request, "urlopen", fake_urlopen)
+    doh_open.side_effect = OSError("doh unavailable")
 
     result = domain_intel.dns_records("example.com")
 
     assert result["domain"] == "example.com"
+    assert result["doh_failed"] == ["MX", "NS", "TXT", "CNAME"]
     assert result["records"] == {
         "A": [],
         "AAAA": [],
@@ -251,19 +262,105 @@ def test_bulk_check_limits_domains_to_first_twenty(monkeypatch):
     assert sorted(seen) == sorted(domains[:20])
 
 
-def test_dns_records_trims_trailing_dots_from_doh_answers(monkeypatch):
+def test_dns_records_trims_trailing_dots_from_doh_answers(monkeypatch, doh_open):
     def fake_getaddrinfo(*args, **kwargs):
         if args[2] == domain_intel.socket.AF_INET:
             return [(None, None, None, None, ("93.184.216.34", 0))]
         raise OSError("no ipv6")
 
-    def fake_urlopen(*args, **kwargs):
-        return FakeResponse({"Answer": [{"data": "ns1.example.com."}]})
-
     monkeypatch.setattr(domain_intel.socket, "getaddrinfo", fake_getaddrinfo)
-    monkeypatch.setattr(domain_intel.urllib.request, "urlopen", fake_urlopen)
+    doh_open.return_value = FakeResponse({"Status": 0, "Answer": [{"data": "ns1.example.com."}]})
 
     result = domain_intel.dns_records("example.com", types=["A", "NS"])
 
     assert result["records"]["A"] == ["93.184.216.34"]
     assert result["records"]["NS"] == ["ns1.example.com"]
+
+
+@pytest.mark.parametrize("no_doh", [False, True])
+def test_bulk_resolver_policy_applies_to_both_checks(monkeypatch, doh_open, no_doh):
+    monkeypatch.setenv("DOMAIN_INTEL_DOH_URL", "https://resolver.test:8443/private?key=secret")
+    monkeypatch.setattr(domain_intel.socket, "getaddrinfo", lambda *a: [])
+    monkeypatch.setattr(domain_intel.socket, "create_connection", MagicMock(side_effect=OSError))
+    monkeypatch.setattr(domain_intel, "rdap_lookup", lambda d: {"registered": True})
+    doh_open.return_value = FakeResponse({"Status": 0, "Answer": [{"data": "answer."}]})
+
+    result = domain_intel.bulk_check(["example.test"], ["dns", "available"], no_doh=no_doh)
+    entry = result["results"][0]
+    assert "secret" not in json.dumps(result)
+    for check in ("dns", "available"):
+        assert entry[check]["resolver"] == ("system" if no_doh else "resolver.test")
+    if no_doh:
+        doh_open.assert_not_called()
+        assert entry["dns"]["skipped"] == ["MX", "NS", "TXT", "CNAME"]
+        assert entry["available"]["skipped"] == ["NS"]
+        return
+
+    assert entry["available"]["signals"]["dns_ns"] == ["answer."]
+    assert entry["dns"]["records"]["NS"] == ["answer"]
+    assert doh_open.call_count == 5
+    for call, qtype in zip(doh_open.call_args_list, ["MX", "NS", "TXT", "CNAME", "NS"]):
+        req = call.args[0]
+        url = urlsplit(req.full_url)
+        assert (url.scheme, url.netloc, url.path) == ("https", "resolver.test:8443", "/private")
+        assert parse_qs(url.query) == {"key": ["secret"], "name": ["example.test"], "type": [qtype]}
+        assert req.get_header("Accept") == "application/dns-json"
+
+
+@pytest.mark.parametrize("url", [
+    "", "http://resolver.test", "https://user:secret@resolver.test",
+    "https://resolver.test:secret", "https://resolver.test?name=secret",
+    "https://resolver.test#secret", "https://[secret",
+])
+def test_invalid_resolver_fails_before_lookup(monkeypatch, doh_open, url):
+    monkeypatch.setenv("DOMAIN_INTEL_DOH_URL", url)
+    system = MagicMock()
+    monkeypatch.setattr(domain_intel.socket, "getaddrinfo", system)
+    for lookup in (domain_intel.dns_records, domain_intel.check_available):
+        with pytest.raises(ValueError, match="DOMAIN_INTEL_DOH_URL") as exc:
+            lookup("example.test")
+        assert "secret" not in str(exc.value)
+    system.assert_not_called()
+    doh_open.assert_not_called()
+
+
+def test_failed_resolver_does_not_fall_back(monkeypatch, doh_open):
+    monkeypatch.setenv("DOMAIN_INTEL_DOH_URL", "https://resolver.test/secret")
+    doh_open.side_effect = [OSError("secret"), FakeResponse({"Status": 2}), FakeResponse({"Status": 3})]
+    result = domain_intel.dns_records("example.test", ["TXT", "NS", "MX"])
+    assert result["resolver"] == "resolver.test"
+    assert result["doh_failed"] == ["TXT", "NS"]
+    assert "secret" not in json.dumps(result)
+    assert doh_open.call_count == 3
+    assert all(urlsplit(c.args[0].full_url).hostname == "resolver.test" for c in doh_open.call_args_list)
+
+
+@pytest.mark.parametrize("args", [
+    ["dns", "localhost", "--no-doh"],
+    ["bulk", "--no-doh", "localhost", "--checks", "dns"],
+])
+def test_system_only_cli_from_unrelated_directory(tmp_path, args):
+    run = subprocess.run(
+        [sys.executable, domain_intel.__file__, *args], cwd=tmp_path,
+        env={**os.environ, "DOMAIN_INTEL_DOH_URL": "invalid"},
+        capture_output=True, text=True, timeout=10, check=True,
+    )
+    result = json.loads(run.stdout)
+    if args[0] == "bulk":
+        assert result["total"] == 1
+        result = result["results"][0]["dns"]
+    assert result["resolver"] == "system"
+    assert result["records"]["A"] or result["records"]["AAAA"]
+    assert result["skipped"] == ["MX", "NS", "TXT", "CNAME"]
+
+
+def test_resolver_redirect_is_not_followed(monkeypatch):
+    monkeypatch.setenv("DOMAIN_INTEL_DOH_URL", "https://resolver.test/query")
+    redirect = MagicMock(code=302, msg="Found", headers={"Location": "https://other.test/query"})
+    send = MagicMock(side_effect=[redirect, OSError("unexpected second request")])
+    monkeypatch.setattr(domain_intel.urllib.request.HTTPSHandler, "https_open", send)
+
+    result = domain_intel.dns_records("example.test", ["NS"])
+
+    assert result["doh_failed"] == ["NS"]
+    send.assert_called_once()

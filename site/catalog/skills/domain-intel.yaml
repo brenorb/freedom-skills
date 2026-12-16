@@ -13,7 +13,7 @@ upstream: https://github.com/brenorb/freedom-skills/tree/main/skills/domain-inte
 example_prompt: "Who registered this phishing domain, and what can we learn from its public DNS and certificates?"
 what_for: Look up who's behind a domain and what it runs (WHOIS, DNS, SSL certificates, subdomains from
   certificate logs, availability) with no API keys.
-needs: Python 3 only; no dependencies or API keys
+needs: Python 3.7 or later, no dependencies or API keys
 prompts:
 - "Who registered this phishing domain, and what can we learn from its public DNS and certificates?"
 - "Find the subdomains of example.com in certificate logs."
@@ -21,11 +21,12 @@ prompts:
 - "Is coolstartup.io available to register?"
 - "Compare the DNS and certificates for the domains in domains.txt."
 - "What mail servers and SPF records does example.com publish?"
+- "Check the addresses for example.com using only my system resolver."
 caveats:
 - Both SSL and availability checks connect directly to the requested host over TLS.
 - Registration data (RDAP or WHOIS) often redacts registrant info under GDPR.
 - The availability check is a heuristic, not authoritative like a registrar API.
-- crt.sh can be slow for very popular domains.
+- DNS-over-HTTPS sends domain names to Google by default. Set DOMAIN_INTEL_DOH_URL to change the provider or use --no-doh to skip those queries.
 demo:
   prompt: "Who registered this phishing domain, and what can we learn from its public DNS and certificates?"
   steps:
