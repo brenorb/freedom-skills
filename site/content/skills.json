@@ -417,7 +417,7 @@
       "slug": "simplicityhl-simplex",
       "name": "SimplicityHL with Simplex",
       "category": "developer",
-      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.",
+      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.4.0, the standard library, fuzz tests, and regtest guidance.",
       "tagline": "Write and test Liquid spending conditions with SimplicityHL and Simplex.",
       "example_prompt": "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "tool": "Simplex CLI and Rust/Cargo",

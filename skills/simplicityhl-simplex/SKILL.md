@@ -1,8 +1,9 @@
 ---
 name: simplicityhl-simplex
-description: Write, debug, and audit SimplicityHL contracts and Simplex projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
+description: Write, debug, and audit SimplicityHL contracts and Simplex Elements projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
+compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements/Liquid.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
@@ -25,9 +26,15 @@ Respect the user's access restrictions. Everything needed offline is here and in
 
 ## Workflow
 
-1. Set up in one pass; the scaffold is always the same, so there is nothing to inspect. `simplex init NAME`, delete `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml` (keep its `smplx-std` version), copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml` (the generated one is only comments), and run `simplex install`:
+1. Run `simplex init NAME --target elements` for a new Liquid project. In the new directory, delete the sample `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml`, copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml`, and run `simplex install`:
 
    ```toml
+   [project]
+   target = "elements"
+
+   [build]
+   unstable_features = ["imports"]
+
    [dependencies]
    std = { git = "https://github.com/BlockstreamResearch/simplicityhl-std.git" }
    ```
@@ -47,4 +54,4 @@ Run one Simplex command at a time and wait for it. A running command keeps its b
 - Matching an output's script does not preserve its asset or amount. Bind each one the request names, and unwrap `Option` results.
 - A contract cannot see the chain height or a UTXO's age. Locks are lower bounds, so a deadline cannot be enforced.
 
-Sources: [provenance.md](references/provenance.md). Tested with Simplex 0.3.0. If the project uses another version, follow the project.
+See [provenance.md](references/provenance.md) for sources. If the project uses another version, follow the project.

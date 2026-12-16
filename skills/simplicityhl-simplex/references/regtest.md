@@ -5,13 +5,14 @@
 `simplex test` without flags starts a local Elements and Electrs, funds a default signer, and runs every `#[simplex::test]`. Add `anyhow = "1"` to `[dependencies]`. A complete `tests/p2pk_test.rs` for the `simf/p2pk.simf` of `simplex init p2pk`:
 
 ```rust
-use simplex::transaction::{FinalTransaction, PartialInput, ProgramInput, ProgramSignature};
+use simplex::elements::{FinalTransaction, PartialInput, ProgramInput, TestContext};
+use simplex::transaction::ProgramSignature;
 use simplex_p2pk::artifacts::p2pk::P2pkProgram;
 use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
 
 /// Funds the program locked to `public_key`, then tries to spend it as the default signer.
-fn fund_and_spend(context: &simplex::TestContext, public_key: [u8; 32]) -> anyhow::Result<()> {
-    let signer = context.get_default_signer();
+fn fund_and_spend(context: &TestContext, public_key: [u8; 32]) -> anyhow::Result<()> {
+    let signer = context.get_default_wallet();
     let provider = context.get_default_provider();
     let program = P2pkProgram::new(P2pkArguments { public_key });
     let script = program.get_script_pubkey(context.get_network());
@@ -34,14 +35,14 @@ fn fund_and_spend(context: &simplex::TestContext, public_key: [u8; 32]) -> anyho
 }
 
 #[simplex::test]
-fn owner_spends(context: simplex::TestContext) -> anyhow::Result<()> {
-    let owner = context.get_default_signer().get_schnorr_public_key().serialize();
+fn owner_spends(context: TestContext) -> anyhow::Result<()> {
+    let owner = context.get_default_wallet().get_schnorr_public_key().serialize();
     fund_and_spend(&context, owner)
 }
 
 #[simplex::test]
-fn other_key_cannot_spend(context: simplex::TestContext) -> anyhow::Result<()> {
-    let other = context.random_signer().get_schnorr_public_key().serialize();
+fn other_key_cannot_spend(context: TestContext) -> anyhow::Result<()> {
+    let other = context.random_wallet().get_schnorr_public_key().serialize();
     let error = fund_and_spend(&context, other).expect_err("spend with the wrong key must fail");
     assert!(format!("{error:?}").contains("did not execute"), "unexpected failure: {error:?}");
     Ok(())

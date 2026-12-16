@@ -1,6 +1,10 @@
 # Project, modules and standard library
 
-`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. `init` looks up the newest library on crates.io; with no network, write the files by hand with the version `simplex --version` prints. Pin only when a version is required: `cargo add smplx-std@=VERSION`.
+For Liquid, use `simplex init NAME --target elements`. Elements is also the default when the target is omitted.
+
+In Simplex 0.4.0, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
+
+`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Continue with the workflow's fixture and `Simplex.toml`. Offline builds need cached dependencies.
 
 `simplex build` compiles every file that has a `fn main`, and writes `src/artifacts/CONTRACT.rs` and `metadata.json`. It exits nonzero on any error. Errors from `build` have no line numbers; the test fixture reports the same error with file, line and column. A file without `main` is a module and gets no artifact. `IO error: No such file or directory` means no file has a `main`.
 

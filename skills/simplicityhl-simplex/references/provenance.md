@@ -9,7 +9,7 @@ Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; the
 - https://docs.simplicity-lang.org/documentation/simplex/
 - https://docs.simplicity-lang.org/documentation/witness-format/
 - https://github.com/BlockstreamResearch/smplx at `64f5fe738ae5b61de667d2ed8fb946c4812789fc` (tag `v0.3.0`)
-- Simplex release https://github.com/BlockstreamResearch/smplx/releases/tag/v0.3.0
+- Simplex 0.4.0 [release](https://github.com/BlockstreamResearch/smplx/releases/tag/v0.4.0) and [Elements examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/elements/tests) for the target, wallet and testing APIs
 - Standard library https://github.com/BlockstreamResearch/simplicityhl-std at `b04a022420d81f094f49bbb8439b4e4eb679f6b7` (tag `v0.2.0`), used for the install and import instructions only
 - SimplicityHL 0.9.0, the compiler library in that release: https://crates.io/crates/simplicityhl/0.9.0
 

@@ -1718,7 +1718,7 @@ window.FREEDOM_SKILL_DETAILS = {
         {
           "kind": "run",
           "text": "Initializes a Simplex project, installs the standard library, and copies the execution fixture.",
-          "cmd": "simplex init purchase_escrow"
+          "cmd": "simplex init purchase_escrow --target elements"
         },
         {
           "kind": "check",
@@ -1751,7 +1751,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "Offline execution tests do not establish blockchain inclusion or consensus validation on a node.",
       "Deployment keys must be committed parameters or constants, not unbound witnesses."
     ],
-    "needs": "Simplex 0.3.0, smplx-std 0.3.0 (SimplicityHL 0.9.0), and Rust/Cargo; install the standard library or use cached dependencies offline",
+    "needs": "Simplex 0.4.0 with the Elements target, smplx-std 0.4.0, and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
   "napplet-design": {

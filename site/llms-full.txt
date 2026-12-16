@@ -124,7 +124,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`inference-optimisation`](skills/inference-optimisation/) | Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks. |
 | [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
-| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.3.0, modules, the standard library, and an execution fixture. |
+| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.4.0, modules, the standard library, and an execution fixture. |
 | [`napplet-design`](skills/napplet-design/) | Plan safe, conformant sandboxed Nostr napplets before implementation. |
 | [`napplet-ui`](skills/napplet-ui/) | Design applet interfaces that work from compact widgets to full panes. |
 | [`napplet-build`](skills/napplet-build/) | Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds. |
@@ -10110,9 +10110,10 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 ---
 name: simplicityhl-simplex
-description: Write, debug, and audit SimplicityHL contracts and Simplex projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
+description: Write, debug, and audit SimplicityHL contracts and Simplex Elements projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
+compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements/Liquid.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
@@ -10135,9 +10136,15 @@ Respect the user's access restrictions. Everything needed offline is here and in
 
 ## Workflow
 
-1. Set up in one pass; the scaffold is always the same, so there is nothing to inspect. `simplex init NAME`, delete `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml` (keep its `smplx-std` version), copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml` (the generated one is only comments), and run `simplex install`:
+1. Run `simplex init NAME --target elements` for a new Liquid project. In the new directory, delete the sample `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml`, copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml`, and run `simplex install`:
 
    ```toml
+   [project]
+   target = "elements"
+
+   [build]
+   unstable_features = ["imports"]
+
    [dependencies]
    std = { git = "https://github.com/BlockstreamResearch/simplicityhl-std.git" }
    ```
@@ -10157,7 +10164,7 @@ Run one Simplex command at a time and wait for it. A running command keeps its b
 - Matching an output's script does not preserve its asset or amount. Bind each one the request names, and unwrap `Option` results.
 - A contract cannot see the chain height or a UTXO's age. Locks are lower bounds, so a deadline cannot be enforced.
 
-Sources: [provenance.md](references/provenance.md). Tested with Simplex 0.3.0. If the project uses another version, follow the project.
+See [provenance.md](references/provenance.md) for sources. If the project uses another version, follow the project.
 
 ---
 
@@ -10220,10 +10227,12 @@ fn main() {
 ```
 
 ```rust
-use simplex::fuzz::{Expect, FuzzCase, Mutations, Scenario};
-use simplex::simplicityhl::elements::{AssetId, OutPoint, Script};
-use simplex::transaction::{FinalTransaction, PartialInput, PartialOutput, ProgramInput, ProgramSignature, UTXO};
-use simplex::{FuzzMode, TestContext};
+use simplex::elements::{
+    AssetId, FinalTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
+    ProgramInput, Scenario, Script, TestContext, Utxo,
+};
+use simplex::fuzz::{Expect, Mutations};
+use simplex::transaction::ProgramSignature;
 use simplex_contract::artifacts::contract::ContractProgram;
 use simplex_contract::artifacts::contract::derived_contract::{ContractArguments, ContractWitness};
 
@@ -10231,13 +10240,13 @@ const MAX_FEE: u64 = 50;
 
 /// A balanced transaction: input 0 is the contract, output 0 its successor, output 1 the fee.
 fn scenario(context: &TestContext<FuzzMode>, fee: u64) -> Scenario {
-    let owner = context.get_default_signer().get_schnorr_public_key().serialize();
+    let owner = context.get_default_wallet().get_schnorr_public_key().serialize();
     let args = move || ContractArguments { owner, max_fee: MAX_FEE };
     let asset = AssetId::from_byte_array([1; 32]);
     let program = ContractProgram::new(args()).as_ref().clone();
     let mut tx = FinalTransaction::new();
     tx.add_program_input(
-        PartialInput::new(UTXO::explicit(OutPoint::default(), Script::new(), 1000, asset)),
+        PartialInput::new(Utxo::explicit(OutPoint::default(), Script::new(), 1000, asset)),
         ProgramInput::new(Box::new(program), ContractWitness::default()),
         Some(ProgramSignature::new("SIGNATURE")),
     );
@@ -10297,13 +10306,13 @@ Engine, from `context.engine(scenario)`: `.spec(rule)`, `.mutations(m)`, `.allow
 
 `Mutations::none()` or `::default()` (amounts, assets, timelocks), plus `.amounts() .assets() .timelocks() .layout()` (extra and swapped inputs and outputs) and `.everywhere()` (also UTXOs no program owns). Mutations need a transaction balanced per asset.
 
-`FuzzCase`: `input_amount input_asset input_script_hash input_sequence output_amount output_asset output_script_hash (index)`, `lock_height() lock_time()` as the jets read them, `input_index(old) output_index(old)` after reordering, `mutations() transaction() signer()`. `case.program::<P>(name)`: `arguments() witness() script_hash() inputs() outputs() cmr()`.
+`FuzzCase`: `input_amount input_asset input_script_hash input_sequence output_amount output_asset output_script_hash (index)`, `lock_height() lock_time()` as the jets read them, `input_index(old) output_index(old)` after reordering, `mutations() transaction() wallet()`. `case.program::<P>(name)`: `arguments() witness() script_hash() inputs() outputs() cmr()`.
 
-Transaction: `tx.add_input(PartialInput, None)` for a program without a signature or a plain input, `tx.add_program_input(...)` to have the signer fill a witness, `ProgramSignature::new("PATH").at_path(["Left", "1"])` inside a sum or tuple, `tx.set_locktime(LockTime::from_consensus(n))`, `PartialInput::new(utxo).with_sequence(s)`. Give each input its own `OutPoint { vout: n, ..OutPoint::default() }`. `Script::new()` as an output script is a fee; for a plain destination use `Script::new_op_return(b"name")`, and hash it with `sha256::Hash::hash(script.as_bytes()).to_byte_array()` (`elements::hashes::sha256`).
+Transaction: `tx.add_input(PartialInput, None)` for a plain input, `tx.add_program_input(input, program, None)` for a program with a supplied witness, or pass `Some(ProgramSignature::new("SIGNATURE"))` as the third argument to have the wallet sign, `ProgramSignature::new("PATH").at_path(["Left", "1"])` inside a sum or tuple, `tx.set_locktime(LockTime::from_consensus(n))`, `PartialInput::new(utxo).with_sequence(s)`. Give each input its own `OutPoint { vout: n, ..OutPoint::default() }`. `Script::new()` as an output script is a fee; for a plain destination use `Script::new_op_return(b"name")`, and hash it with `sha256::Hash::hash(script.as_bytes()).to_byte_array()` (`elements::hashes::sha256`).
 
 ## Writing tests that catch bugs
 
-- Give the signer only the key the branch needs and `context.random_signer()` keys for the others, with the keys fixed in `bind_arguments`. Otherwise a missing check on one key goes unnoticed.
+- Give the signer only the key the branch needs and `context.random_wallet()` keys for the others, with the keys fixed in `bind_arguments`. Otherwise a missing check on one key goes unnoticed.
 - Random values almost never hit an exact boundary. Add one test per boundary: the exact limit, one past it, and each field wrong on its own (script, asset, amount, count, position, branch, key).
 - For a hash or key, also test a value that differs only in the first byte and one that differs only in the last.
 - For a program that must be at an index, put it at another one and expect rejection.
@@ -10682,7 +10691,11 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 # Project, modules and standard library
 
-`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. `init` looks up the newest library on crates.io; with no network, write the files by hand with the version `simplex --version` prints. Pin only when a version is required: `cargo add smplx-std@=VERSION`.
+For Liquid, use `simplex init NAME --target elements`. Elements is also the default when the target is omitted.
+
+In Simplex 0.4.0, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
+
+`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Continue with the workflow's fixture and `Simplex.toml`. Offline builds need cached dependencies.
 
 `simplex build` compiles every file that has a `fn main`, and writes `src/artifacts/CONTRACT.rs` and `metadata.json`. It exits nonzero on any error. Errors from `build` have no line numbers; the test fixture reports the same error with file, line and column. A file without `main` is a module and gets no artifact. `IO error: No such file or directory` means no file has a `main`.
 
@@ -10763,7 +10776,7 @@ Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; the
 - https://docs.simplicity-lang.org/documentation/simplex/
 - https://docs.simplicity-lang.org/documentation/witness-format/
 - https://github.com/BlockstreamResearch/smplx at `64f5fe738ae5b61de667d2ed8fb946c4812789fc` (tag `v0.3.0`)
-- Simplex release https://github.com/BlockstreamResearch/smplx/releases/tag/v0.3.0
+- Simplex 0.4.0 [release](https://github.com/BlockstreamResearch/smplx/releases/tag/v0.4.0) and [Elements examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/elements/tests) for the target, wallet and testing APIs
 - Standard library https://github.com/BlockstreamResearch/simplicityhl-std at `b04a022420d81f094f49bbb8439b4e4eb679f6b7` (tag `v0.2.0`), used for the install and import instructions only
 - SimplicityHL 0.9.0, the compiler library in that release: https://crates.io/crates/simplicityhl/0.9.0
 
@@ -10786,13 +10799,14 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 `simplex test` without flags starts a local Elements and Electrs, funds a default signer, and runs every `#[simplex::test]`. Add `anyhow = "1"` to `[dependencies]`. A complete `tests/p2pk_test.rs` for the `simf/p2pk.simf` of `simplex init p2pk`:
 
 ```rust
-use simplex::transaction::{FinalTransaction, PartialInput, ProgramInput, ProgramSignature};
+use simplex::elements::{FinalTransaction, PartialInput, ProgramInput, TestContext};
+use simplex::transaction::ProgramSignature;
 use simplex_p2pk::artifacts::p2pk::P2pkProgram;
 use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
 
 /// Funds the program locked to `public_key`, then tries to spend it as the default signer.
-fn fund_and_spend(context: &simplex::TestContext, public_key: [u8; 32]) -> anyhow::Result<()> {
-    let signer = context.get_default_signer();
+fn fund_and_spend(context: &TestContext, public_key: [u8; 32]) -> anyhow::Result<()> {
+    let signer = context.get_default_wallet();
     let provider = context.get_default_provider();
     let program = P2pkProgram::new(P2pkArguments { public_key });
     let script = program.get_script_pubkey(context.get_network());
@@ -10815,14 +10829,14 @@ fn fund_and_spend(context: &simplex::TestContext, public_key: [u8; 32]) -> anyho
 }
 
 #[simplex::test]
-fn owner_spends(context: simplex::TestContext) -> anyhow::Result<()> {
-    let owner = context.get_default_signer().get_schnorr_public_key().serialize();
+fn owner_spends(context: TestContext) -> anyhow::Result<()> {
+    let owner = context.get_default_wallet().get_schnorr_public_key().serialize();
     fund_and_spend(&context, owner)
 }
 
 #[simplex::test]
-fn other_key_cannot_spend(context: simplex::TestContext) -> anyhow::Result<()> {
-    let other = context.random_signer().get_schnorr_public_key().serialize();
+fn other_key_cannot_spend(context: TestContext) -> anyhow::Result<()> {
+    let other = context.random_wallet().get_schnorr_public_key().serialize();
     let error = fund_and_spend(&context, other).expect_err("spend with the wrong key must fail");
     assert!(format!("{error:?}").contains("did not execute"), "unexpected failure: {error:?}");
     Ok(())
@@ -10932,6 +10946,8 @@ fn signature_covers_every_input() {
 - To test what a signature covers, sign one transaction and execute a variant with `signed_tx`, once per field. Expect acceptance for a field the request leaves uncommitted.
 - For a fixed literal you cannot satisfy (a hash, someone's key), replace only that literal in a copy of the source: `SOURCE.replace(...)`. With modules, use `ContractProgram::SOURCE`, the flattened source.
 - Test helpers alone: `Spend::new("use crate::lib::math::f; fn main() { ... }")`.
+
+Simplex 0.4.0 also provides `simplex test --unit` and `#[simplex::unit]` for testing a library function through a mock Simplicity program with `TestContext<UnitMode>`. Use that path for isolated helper behavior; keep the `Spend` fixture above for full contract acceptance and rejection against a transaction environment.
 
 Cover each authorized path at its exact boundary, one rejection per requirement, and acceptance when something the request does not restrict changes. Never leave an acceptance test ignored: without it the contract is unverified.
 

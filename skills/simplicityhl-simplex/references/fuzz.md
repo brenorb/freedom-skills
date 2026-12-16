@@ -18,10 +18,12 @@ fn main() {
 ```
 
 ```rust
-use simplex::fuzz::{Expect, FuzzCase, Mutations, Scenario};
-use simplex::simplicityhl::elements::{AssetId, OutPoint, Script};
-use simplex::transaction::{FinalTransaction, PartialInput, PartialOutput, ProgramInput, ProgramSignature, UTXO};
-use simplex::{FuzzMode, TestContext};
+use simplex::elements::{
+    AssetId, FinalTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
+    ProgramInput, Scenario, Script, TestContext, Utxo,
+};
+use simplex::fuzz::{Expect, Mutations};
+use simplex::transaction::ProgramSignature;
 use simplex_contract::artifacts::contract::ContractProgram;
 use simplex_contract::artifacts::contract::derived_contract::{ContractArguments, ContractWitness};
 
@@ -29,13 +31,13 @@ const MAX_FEE: u64 = 50;
 
 /// A balanced transaction: input 0 is the contract, output 0 its successor, output 1 the fee.
 fn scenario(context: &TestContext<FuzzMode>, fee: u64) -> Scenario {
-    let owner = context.get_default_signer().get_schnorr_public_key().serialize();
+    let owner = context.get_default_wallet().get_schnorr_public_key().serialize();
     let args = move || ContractArguments { owner, max_fee: MAX_FEE };
     let asset = AssetId::from_byte_array([1; 32]);
     let program = ContractProgram::new(args()).as_ref().clone();
     let mut tx = FinalTransaction::new();
     tx.add_program_input(
-        PartialInput::new(UTXO::explicit(OutPoint::default(), Script::new(), 1000, asset)),
+        PartialInput::new(Utxo::explicit(OutPoint::default(), Script::new(), 1000, asset)),
         ProgramInput::new(Box::new(program), ContractWitness::default()),
         Some(ProgramSignature::new("SIGNATURE")),
     );
@@ -95,13 +97,13 @@ Engine, from `context.engine(scenario)`: `.spec(rule)`, `.mutations(m)`, `.allow
 
 `Mutations::none()` or `::default()` (amounts, assets, timelocks), plus `.amounts() .assets() .timelocks() .layout()` (extra and swapped inputs and outputs) and `.everywhere()` (also UTXOs no program owns). Mutations need a transaction balanced per asset.
 
-`FuzzCase`: `input_amount input_asset input_script_hash input_sequence output_amount output_asset output_script_hash (index)`, `lock_height() lock_time()` as the jets read them, `input_index(old) output_index(old)` after reordering, `mutations() transaction() signer()`. `case.program::<P>(name)`: `arguments() witness() script_hash() inputs() outputs() cmr()`.
+`FuzzCase`: `input_amount input_asset input_script_hash input_sequence output_amount output_asset output_script_hash (index)`, `lock_height() lock_time()` as the jets read them, `input_index(old) output_index(old)` after reordering, `mutations() transaction() wallet()`. `case.program::<P>(name)`: `arguments() witness() script_hash() inputs() outputs() cmr()`.
 
-Transaction: `tx.add_input(PartialInput, None)` for a program without a signature or a plain input, `tx.add_program_input(...)` to have the signer fill a witness, `ProgramSignature::new("PATH").at_path(["Left", "1"])` inside a sum or tuple, `tx.set_locktime(LockTime::from_consensus(n))`, `PartialInput::new(utxo).with_sequence(s)`. Give each input its own `OutPoint { vout: n, ..OutPoint::default() }`. `Script::new()` as an output script is a fee; for a plain destination use `Script::new_op_return(b"name")`, and hash it with `sha256::Hash::hash(script.as_bytes()).to_byte_array()` (`elements::hashes::sha256`).
+Transaction: `tx.add_input(PartialInput, None)` for a plain input, `tx.add_program_input(input, program, None)` for a program with a supplied witness, or pass `Some(ProgramSignature::new("SIGNATURE"))` as the third argument to have the wallet sign, `ProgramSignature::new("PATH").at_path(["Left", "1"])` inside a sum or tuple, `tx.set_locktime(LockTime::from_consensus(n))`, `PartialInput::new(utxo).with_sequence(s)`. Give each input its own `OutPoint { vout: n, ..OutPoint::default() }`. `Script::new()` as an output script is a fee; for a plain destination use `Script::new_op_return(b"name")`, and hash it with `sha256::Hash::hash(script.as_bytes()).to_byte_array()` (`elements::hashes::sha256`).
 
 ## Writing tests that catch bugs
 
-- Give the signer only the key the branch needs and `context.random_signer()` keys for the others, with the keys fixed in `bind_arguments`. Otherwise a missing check on one key goes unnoticed.
+- Give the signer only the key the branch needs and `context.random_wallet()` keys for the others, with the keys fixed in `bind_arguments`. Otherwise a missing check on one key goes unnoticed.
 - Random values almost never hit an exact boundary. Add one test per boundary: the exact limit, one past it, and each field wrong on its own (script, asset, amount, count, position, branch, key).
 - For a hash or key, also test a value that differs only in the first byte and one that differs only in the last.
 - For a program that must be at an index, put it at another one and expect rejection.

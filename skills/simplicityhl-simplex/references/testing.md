@@ -64,6 +64,8 @@ fn signature_covers_every_input() {
 - For a fixed literal you cannot satisfy (a hash, someone's key), replace only that literal in a copy of the source: `SOURCE.replace(...)`. With modules, use `ContractProgram::SOURCE`, the flattened source.
 - Test helpers alone: `Spend::new("use crate::lib::math::f; fn main() { ... }")`.
 
+Simplex 0.4.0 also provides `simplex test --unit` and `#[simplex::unit]` for testing a library function through a mock Simplicity program with `TestContext<UnitMode>`. Use that path for isolated helper behavior; keep the `Spend` fixture above for full contract acceptance and rejection against a transaction environment.
+
 Cover each authorized path at its exact boundary, one rejection per requirement, and acceptance when something the request does not restrict changes. Never leave an acceptance test ignored: without it the contract is unverified.
 
 ## Custom digests
