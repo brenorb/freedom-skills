@@ -8271,7 +8271,7 @@ license: MIT
 compatibility: Needs network access to read the reference files from github.com/pubky/agent-skills.
 metadata:
   author: "pubky"
-  version: "0.1.0"
+  version: "0.1.1"
   repository: "https://github.com/pubky/agent-skills"
   upstream_source: "https://github.com/pubky/agent-skills/tree/main/skills/pubky-infra"
 ---
@@ -12118,7 +12118,7 @@ license: MIT
 compatibility: Needs network access to read the reference files from github.com/pubky/agent-skills.
 metadata:
   author: "pubky"
-  version: "0.1.0"
+  version: "0.1.1"
   repository: "https://github.com/pubky/agent-skills"
   upstream_source: "https://github.com/pubky/agent-skills/tree/main/skills/pubky"
 ---
