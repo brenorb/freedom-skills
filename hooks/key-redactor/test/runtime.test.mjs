@@ -291,3 +291,19 @@ for (const mode of ["watch-only", "redact"]) {
     assert.ok(!(await forbidden.text()).includes(address));
   });
 }
+
+test("watch-only gateway keeps the blinder masked when a tool receives the asset ID", async t => {
+  const blinder = "42".repeat(32);
+  const input = "asset ID: " + txid + " | ASSET_BLINDER: " + blinder;
+  let tokens;
+  const { gateway, stub } = await setup(t, body => {
+    tokens = body.input.match(new RegExp(tokenPattern, "g"));
+    return responseFor(body.model, [invoke(tool.name, { action: "a", nested: { values: tokens } })]);
+  }, { mode: "watch-only", restoreTools: [tool.name] });
+  const response = await send(gateway, { model: "fixture", input, tools: [tool], stream: true });
+  assert.equal(response.status, 200);
+  assert.equal(tokens.length, 2);
+  assert.ok(!stub.requests[0].raw.includes(blinder) && !stub.requests[0].raw.includes(txid));
+  const result = completedResponse(await response.text());
+  assert.deepEqual(JSON.parse(result.output[0].arguments).nested.values, [txid, tokens[1]]);
+});
