@@ -16,6 +16,22 @@ The goal is to make freedom technologies as convenient to use as mainstream apps
 
 Freedom technologies can help people communicate, transact, preserve information, and coordinate with greater autonomy. By making these tools easier for agents to understand and operate, Freedom Skills aims to reduce the practical barriers that keep them out of reach for developers, researchers, and people working in sensitive contexts.
 
+## License
+
+[MIT](LICENSE) is the default license for Freedom Skills material that the project
+has the right to license, unless a skill specifies different terms in its
+`SKILL.md` metadata or license file. Third-party material keeps its original
+license and notices; if its license is unconfirmed, the MIT default does not
+relicense it. The tools and services documented by a skill have their own terms.
+
+If we got the license, attribution, or source of a skill wrong, please
+[open an issue][license-issue] with the skill name and any relevant source or
+licensing details so we can correct it.
+
+[license-issue]: https://github.com/brenorb/freedom-skills/issues/new
+
+See [Community and contributing](#community-and-contributing) for licensing new contributions.
+
 ## What is an Agent Skill?
 
 An Agent Skill is a portable package of instructions and resources that gives an AI agent specialized knowledge for a specific task.
@@ -58,6 +74,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`security-audit`](skills/security-audit/) | Cloudflare’s multi-phase codebase security audits with independent verification, coverage tracking, and structured findings. |
 | [`skillspector`](skills/skillspector/) | Security scans for individual skills or skill repositories before installation. |
 | [`timelock-sh`](skills/timelock-sh/) | Time-locking, inspecting, and decrypting files with `timelock.sh`. |
+| [`stealth`](skills/stealth/) | Auditing a Bitcoin wallet's on-chain privacy (address reuse, change detection, input merging, dust) on your own node. |
 
 ### Sharing, publishing, and preservation
 
@@ -80,6 +97,12 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`domain-intel`](skills/domain-intel/) | Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks. |
 | [`fast-transcript`](skills/fast-transcript/) | Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs. |
 | [`sayit`](skills/sayit/) | Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs. |
+
+### Self-learning and homeschooling
+
+| Skill | What it enables |
+|---|---|
+| [`loopky`](skills/loopky/) | Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key. |
 
 ### Product and developer workflows
 
@@ -122,11 +145,14 @@ Connectors link an agent runtime you already run to an external service. They ar
 
 ## Hooks
 
-The repository also includes a portable [Rampart pre-send and post-send hook pair](hooks/rampart-pre-send/).
+Hooks run at the request and response boundary of a configured agent. Follow each hook’s setup guide for its supported clients and modes.
 
-The pre-send hook redacts selected personal information before a request reaches a model. The post-send hook restores placeholders in the model's reply. The pair supports raw text and JSON payloads, shared session state, configurable labels, and fail-open or fail-closed behavior.
-
-Read the [hook documentation](hooks/rampart-pre-send/README.md) for details.
+<!-- hooks:start -->
+| Hook | What it enables |
+|---|---|
+| [Key Redactor](hooks/crypto-privacy/) | Filter wallet addresses, transaction IDs, keys, recovery phrases, and payment credentials before model requests. Restore exact placeholders for configured local tools in Codex CLI, Claude Code, and Oh My Pi. |
+| [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
+<!-- hooks:end -->
 
 ## Evaluation evidence
 
@@ -137,3 +163,17 @@ See [benchmarks](benchmarks/README.md) for public eval definitions, per-model re
 Freedom Skills is an open-source community project. Anyone can propose a new skill for a freedom technology, improve an existing workflow, add scripts or references, write tests, or report issues.
 
 Contributions are made through pull requests. A useful contribution should explain the workflow, its intended users, prerequisites, safety assumptions, and any relevant tests or examples.
+
+Submit original contributions under MIT only if you have the right to license them. If you include or adapt third-party material, identify the upstream source, version or commit, and applicable license in your PR, and preserve required notices. If the licensing is unclear, flag it before submission. This does not relicense earlier contributions.
+
+The website provides an [llms.txt index](https://freedomskills.dev/llms.txt) following
+[llmstxt.org](https://llmstxt.org/), with catalog summaries grouped by category and short
+links resolved against the declared repository base URL.
+[llms-full.txt](https://freedomskills.dev/llms-full.txt) combines the freshly generated README,
+skill instructions, connector prompts, hook documentation, and supporting Markdown within
+each package. Hooks are discovered from `hooks/*/README.md`; categories and descriptions
+come from the website catalog. Each expanded document retains its source URL.
+`uv run --with pyyaml python scripts/build_site_data.py` regenerates both files from
+the same sources as the website and README. The Pages workflow runs this command before
+every deployment, and `--check` rejects either missing or stale file in CI. Edit the source
+skills and catalog cards; never edit `site/llms.txt` or `site/llms-full.txt` by hand.

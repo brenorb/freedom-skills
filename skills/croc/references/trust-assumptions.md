@@ -16,4 +16,6 @@ The saved choice still applies: do not override private because inference is loc
 
 If an invite escapes the intended boundary, stop the sender and generate a new invite before continuing.
 
-In [Croc v11.6.6](https://github.com/schollz/croc/blob/v11.6.6/src/croc/croc.go#L1753-L1778), the sender can put a code-bearing receive command and web URL on stderr and attempts to copy the invite by default. The [tagged CLI guide](https://github.com/schollz/croc/blob/v11.6.6/README.md#clipboard-options) documents the clipboard switch and what the extended option copies.
+In [Croc v11.7.2](https://github.com/schollz/croc/blob/v11.7.2/README.md#clipboard-options), sender output can include code-bearing receive commands and web URLs, and invite copying is enabled by default. `--disable-clipboard` controls copying; it does not sanitize output.
+
+Croc v11.7.2 defaults to `--pake auto`: new peers negotiate an experimental P-384/ML-KEM-1024 hybrid exchange, with SPAKE2/P-384 for older peers. Upstream describes the hybrid protocol as an unaudited draft. The helper retains that upstream default; successful transfer tests do not constitute a cryptographic audit. See the [tagged key-exchange guidance](https://github.com/schollz/croc/blob/v11.7.2/README.md#experimental-post-quantum-key-exchange).

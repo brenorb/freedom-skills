@@ -174,3 +174,24 @@ def test_catalog_connector_without_folder(tmp_path):
     data["connectors"] = [{"slug": "ghost"}]
     path.write_text(json.dumps(data))
     assert any("lists connector 'ghost'" in m for m in messages(root))
+
+
+def test_llms_raw_markdown_links_are_checked_without_live_html(tmp_path):
+    raw = "https://raw.githubusercontent.com/brenorb/freedom-skills/main"
+    root = make_repo(tmp_path, pages={
+        "site/llms.txt": f"# Skills\n\n- [Alpha]({raw}/skills/alpha/SKILL.md)\n",
+    })
+    assert messages(root) == []
+    with (root / "site/llms.txt").open("a") as f:
+        f.write(f"- [Missing]({raw}/skills/ghost/SKILL.md)\n")
+    assert any(m.startswith("site/llms.txt:4") and "skills/ghost/SKILL.md" in m for m in messages(root))
+
+
+def test_llms_base_url_resolves_relative_markdown_links(tmp_path):
+    root = make_repo(tmp_path, pages={
+        "site/llms.txt": "# Skills\n\nBase URL: https://raw.githubusercontent.com/brenorb/freedom-skills/main\n\n"
+                         "- [Alpha](skills/alpha/SKILL.md)\n- [Ghost](skills/ghost/SKILL.md)\n",
+    })
+    out = messages(root)
+    assert len(out) == 1
+    assert out[0].startswith("site/llms.txt:6") and "skills/ghost/SKILL.md" in out[0]

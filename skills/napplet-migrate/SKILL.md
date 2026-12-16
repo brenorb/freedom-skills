@@ -1,15 +1,15 @@
 ---
 name: napplet-migrate
-description: Migrate legacy NIP-5D manifest events or deployment projects to the current artifact-hash schema, review CLI format choices, and explain event-pointer and shell identity compatibility.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+description: Migrate legacy NIP-5D manifest events or deployment projects to the current artifact-hash schema, preview unsigned conversions, and explain event-pointer and shell identity compatibility.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-migrate"
 ---
 
@@ -43,6 +43,6 @@ Focused migration cases to confirm when upgrading the CLI: consent, decline and
 cancel, noninteractive refusal, exact backup preservation, existing-file
 conflicts, malformed JSON, interrupted writes, and unchanged file permissions.
 
-Legacy-only shells can temporarily use `napplet deploy --format legacy`. The CLI isolates this serializer for removal. Legacy output loses optional-domain distinctions and intent parameter advertisements. Do not silently choose legacy to make a current conformance check pass.
+`napplet deploy` emits only the current single-file format. The temporary `--format legacy` output was removed in CLI 0.15.0 and is rejected by 0.16.0; `--format current` remains accepted and is the default. Rebuild projects into one `/index.html`, or use `napplet migrate` for an existing signed legacy event. Legacy-only shells need an updated reader; do not promise a legacy deployment fallback or silently change the event schema.
 
 Flag downstream work: artifact identity changes can affect shell ACL/storage keys; snapshots need new event pointers; publishing under another author changes addresses; catalog filters must follow the current tags. Do not silently transfer permissions or saved data. See the [migration guide](https://napplet.run/docs/guide/event-migration) for the package workflow and limitations.

@@ -1,15 +1,15 @@
 ---
 name: napplet-icon
 description: Use when designing, generating, or refining a napplet app icon, favicon, or app identity mark. Turns the app's purpose and visual references into a design direction, generates or edits actual icon artwork, checks legibility at small sizes, and delivers an asset ready for optional NIP-5D integration. Also supports design-only briefs and prompts when requested.
-compatibility: Artwork-only work needs no CLI; manifest integration follows `@napplet/cli` 0.13.0.
+compatibility: Artwork-only work needs no CLI; manifest integration follows `@napplet/cli` 0.16.0.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-icon"
 ---
 

@@ -26,10 +26,12 @@ croc --yes --disable-clipboard --no-update-check --out "/absolute/path/empty-dir
 ```
 
 - `--yes` suppresses acceptance prompts; it does not supply a missing code. `CROC_SECRET` supplies the code on both endpoints.
-- `--ignore-stdin` is essential when sending named files from an agent executor with piped stdin: Croc v11.6.6 otherwise treats stdin as the payload instead of the named files. `/dev/null` alone does not reproduce a pipe; the E2E regression control supplies an actual pipe with a distinct payload.
+- `--ignore-stdin` is essential when sending named files from an agent executor with piped stdin: Croc v11.7.2 otherwise treats stdin as the payload instead of the named files. `/dev/null` alone does not reproduce a pipe; the E2E regression control supplies an actual pipe with a distinct payload.
 - `--disable-clipboard` prevents invite copying; it does not redact Croc's output. The helper suppresses both streams, even on failure.
 - `--yes` does not define a collision policy. For explicitly authorized direct transfers into existing destinations, `--rename` keeps both versions, or `--overwrite` permits overwrite/resume. The helper intentionally requires an empty directory instead.
 - `--no-update-check` avoids the transfer's background update query. It does not change transfer transport.
+
+Direct CLI calls also load remembered settings. Current Croc restores send options including `--zip`, `--no-compress`, `--throttleUpload`, `--ask`, `--confirm` and `--quiet`; these can change the payload shape, throughput or prompt behavior. Do not assume direct commands have fresh defaults. The helper isolates both send and receive configuration and never adds `--remember`.
 
 ## Deadlines, failures and relays
 
@@ -39,4 +41,4 @@ Exit 0 means completed; exit 1 reports a nonzero Croc exit or a closed status-ou
 
 ## Reproducible verification
 
-Repository maintainers can run `python3 tests/croc/e2e.py --croc /path/to/croc-v11.6.6 --report /path/to/report.json` from the repository root. This real-binary harness uses only synthetic fixtures and a loopback relay, checks that child fd 0/1/2 are not TTYs and `/dev/tty` cannot open, compares the complete received file manifest and SHA-256 values, and includes negative controls. The repository's Croc workflow downloads checksum-verified v11.6.6 releases on Linux and macOS and publishes sanitized JSON evidence as an Actions artifact. These tests establish the exercised paths; they do not establish public-relay availability or behavior on untested platforms.
+Repository maintainers can run `python3 tests/croc/e2e.py --croc /path/to/croc-v11.7.2 --report /path/to/report.json` from the repository root. This real-binary harness uses only synthetic fixtures and a loopback relay, checks that child fd 0/1/2 are not TTYs and `/dev/tty` cannot open, compares the complete received file manifest and SHA-256 values, and includes negative controls. The repository's Croc workflow downloads checksum-verified v11.7.2 releases on Linux and macOS and publishes sanitized JSON evidence as an Actions artifact. These tests establish the exercised paths; they do not establish public-relay availability or behavior on untested platforms.

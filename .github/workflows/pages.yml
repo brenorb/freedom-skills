@@ -1,7 +1,7 @@
 name: Website
 
 # Publishes site/ to GitHub Pages at https://freedomskills.dev on every push to main.
-# The site data is regenerated from the cards in site/catalog/ first, so the published site is
+# The site data, llms.txt and llms-full.txt are regenerated first, so the published site is
 # never behind the repository even before the "Site data and links" workflow commits it back.
 # site/catalog/ holds source cards, not pages, so it is removed before upload.
 on:
@@ -29,7 +29,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.12"
-      - name: Regenerate site data from site/catalog/
+      - name: Regenerate site data, llms.txt and llms-full.txt
         run: uv run --with pyyaml python scripts/build_site_data.py
       - name: Links point at files that exist
         run: python3 scripts/check_site_links.py

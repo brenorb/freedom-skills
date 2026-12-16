@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Download and verify official Croc v11.6.6
+      - name: Download and verify official Croc v11.7.2
         shell: bash
         run: |
           set -euo pipefail
@@ -43,10 +43,10 @@ jobs:
             *) exit 1 ;;
           esac
           mkdir -p work/croc
-          archive="croc_v11.6.6_${platform}.tar.gz"
-          base=https://github.com/schollz/croc/releases/download/v11.6.6
+          archive="croc_v11.7.2_${platform}.tar.gz"
+          base=https://github.com/schollz/croc/releases/download/v11.7.2
           curl --fail --location --retry 3 "$base/$archive" -o "work/croc/$archive"
-          curl --fail --location --retry 3 "$base/croc_v11.6.6_checksums.txt" -o work/croc/checksums.txt
+          curl --fail --location --retry 3 "$base/croc_v11.7.2_checksums.txt" -o work/croc/checksums.txt
           python3 - "$archive" <<'PY'
           import hashlib, pathlib, sys, tarfile
           root = pathlib.Path('work/croc')
