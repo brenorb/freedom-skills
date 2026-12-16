@@ -120,6 +120,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`napplet-migrate`](skills/napplet-migrate/) | Migrate legacy manifests and deployment projects to current artifact-hash metadata. |
 | [`napplet-icon`](skills/napplet-icon/) | Design or generate a napplet icon and identity artwork. |
 | [`napplet-test`](skills/napplet-test/) | Run conformance, UI, and safety checks before shipping a napplet. |
+| [`quartz`](skills/quartz/) | Build Kotlin Nostr clients and relays, verify events, and test event stores. |
 
 <!-- skills:end -->
 
