@@ -7,7 +7,7 @@
     {
       "name": "nostr-vpn",
       "source": "./plugins/nostr-vpn",
-      "description": "Set up and inspect a Nostr VPN private mesh with the nvpn CLI. Use local keys and signed administrator approval instead of a VPN provider account. Connecting requires host networking permissions."
+      "description": "Connect your devices over a private network without a VPN provider account. Use the nvpn CLI to request access, review new devices, and check whether you can reach your home server."
     }
   ],
   "metadata": {

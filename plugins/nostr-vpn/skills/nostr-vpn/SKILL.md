@@ -1,9 +1,12 @@
 ---
 name: nostr-vpn
-description: Connect an authorized machine to a Nostr VPN private mesh, review device join requests, and verify access with the nvpn CLI. Use for account-free private networking between agent hosts, people, and servers.
+description: Use Nostr VPN to connect a laptop, server, or agent host to a private network without a VPN provider account. Use the nvpn CLI to request access, review devices awaiting approval, or check whether a private service is reachable.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
   repository: "https://github.com/mmalmi/nostr-vpn"
+  upstream: "https://github.com/mmalmi/nostr-vpn/tree/master/plugins/nostr-vpn"
+  upstream_version: "0.1.1"
+  upstream_source: "https://github.com/mmalmi/nostr-vpn/blob/2f69df0c55151d9dbb689eeefc11e37fd701e654/plugins/nostr-vpn/skills/nostr-vpn/SKILL.md"
 ---
 
 # Nostr VPN

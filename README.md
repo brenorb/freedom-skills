@@ -142,7 +142,7 @@ Connectors link an agent runtime you already run to an external service. They ar
 
 ## Plugins
 
-- [Nostr VPN](plugins/nostr-vpn/): the official instruction-only plugin by Sirius Business Ltd, packaged for Codex, Claude Code, and Hermes-compatible hosts. It uses a separately installed `nvpn`; it does not start a VPN or grant network permissions. [Freedom Skills installation instructions](plugins/README.md).
+[Nostr VPN](plugins/README.md#nostr-vpn) lets you reach your home server from your laptop over a private network without a VPN provider account. The bundled [skill](plugins/nostr-vpn/skills/nostr-vpn/SKILL.md) shows your agent how to use `nvpn` to join the network, review device requests, and check that your server responds. [Install the plugin for Codex, Claude Code, or Hermes](plugins/README.md#installation).
 
 ## Hooks
 

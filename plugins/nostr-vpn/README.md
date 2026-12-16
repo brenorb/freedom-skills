@@ -1,8 +1,15 @@
 # Nostr VPN agent plugin
 
-The plugin teaches an agent to use the existing command line tool. It contains
-one portable skill, no background hooks, and no hosted service or API key.
-Install the tool on the agent's execution host using the [workflow guide](https://github.com/mmalmi/nostr-vpn/blob/master/docs/agents.md).
+Use Nostr VPN to reach a private service on another device, such as a dashboard
+on your home server. The bundled [skill](skills/nostr-vpn/SKILL.md) guides your
+agent through requesting access, reviewing new devices, and checking the
+connection. Install [`nvpn`](https://github.com/mmalmi/nostr-vpn/blob/master/docs/agents.md)
+separately on the host where the agent runs.
+
+For this edition, follow the [Freedom Skills installation guide](../README.md#installation)
+in the repository checkout.
+The marketplace commands below install the [official upstream plugin](https://github.com/mmalmi/nostr-vpn/tree/master/plugins/nostr-vpn)
+from Sirius Business Ltd.
 Installing the plugin alone does not install binaries or start a service.
 
 ## Codex and ChatGPT desktop
@@ -13,9 +20,8 @@ codex plugin add nostr-vpn@nostr-vpn-plugins
 ```
 
 Restart the agent session and select Nostr VPN, or ask it to use the
-`nostr-vpn` skill. For a local checkout, replace the repository argument with
-`.` while in this repository. The repository also exposes the plugin through
-`.agents/plugins/marketplace.json` in supported desktop clients.
+`nostr-vpn` skill. The upstream marketplace is named `nostr-vpn-plugins`.
+The local Freedom Skills marketplace is named `freedom-skills-plugins`.
 
 OpenAI marks plugins that call local programs as **Desktop only**. A dot needs a
 supported local task on a connected computer for this plugin; installing it does
