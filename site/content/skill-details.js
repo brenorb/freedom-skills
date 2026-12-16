@@ -2136,5 +2136,24 @@ window.FREEDOM_SKILL_DETAILS = {
     ],
     "needs": "A built napplet project with pnpm; napplet-conformance runs headless Chromium",
     "music": null
+  },
+  "quartz": {
+    "slug": "quartz",
+    "install": "npx skills add brenorb/freedom-skills -s quartz",
+    "what_for": "Use Quartz for Nostr clients, relay subscriptions, signing, search, and event-store conformance.",
+    "prompts": [
+      "Add a read-only Nostr profile lookup to my Kotlin app using Quartz.",
+      "Verify incoming Nostr events before storing them.",
+      "Compare my event store against Quartz's SQLite reference.",
+      "Read NIP-85 rank assertions from the provider the user selected."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use disposable keys and a test relay for examples.",
+      "Confirm the identity, content, and destination before signing or publishing on a real account.",
+      "Quartz web targets lack SQLite and do not use constant-time signing."
+    ],
+    "needs": "Kotlin and Gradle, Java 21 or newer, and Magpie for Quartz 2.19.0+",
+    "music": null
   }
 };

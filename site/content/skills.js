@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 15
     }
   ],
   "skills": [
@@ -502,6 +502,17 @@ window.FREEDOM_SKILLS = {
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"
+    },
+    {
+      "slug": "quartz",
+      "name": "Quartz",
+      "category": "developer",
+      "summary": "Use the library behind Amethyst to fetch, sign, verify, and publish typed Nostr events.",
+      "tagline": "Build Nostr clients and relays with Kotlin Multiplatform.",
+      "example_prompt": "Add a read-only Nostr profile lookup to my Kotlin app using Quartz.",
+      "tool": "Quartz Kotlin Multiplatform library",
+      "upstream": "https://github.com/vitorpamplona/quartz",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/quartz"
     }
   ],
   "connectors": [
