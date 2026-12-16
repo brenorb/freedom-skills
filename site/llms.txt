@@ -72,6 +72,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [napplet-migrate](skills/napplet-migrate/SKILL.md): Migrate legacy manifests and deployment projects to current artifact-hash metadata.
 - [napplet-icon](skills/napplet-icon/SKILL.md): Design or generate a napplet icon and identity artwork.
 - [napplet-test](skills/napplet-test/SKILL.md): Run conformance, UI, and safety checks before shipping a napplet.
+- [NWC Integrate](skills/nwc-integrate/SKILL.md): Integrate an NWC-compatible wallet into a JavaScript or TypeScript application.
 
 ## Hooks
 

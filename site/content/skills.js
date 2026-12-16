@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 14
+      "count": 15
     }
   ],
   "skills": [
@@ -502,6 +502,17 @@ window.FREEDOM_SKILLS = {
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"
+    },
+    {
+      "slug": "nwc-integrate",
+      "name": "NWC Integrate",
+      "category": "developer",
+      "summary": "Add a read-only Lightning wallet connection, capability discovery, and typed errors.",
+      "tagline": "Add Nostr Wallet Connect to a JavaScript or TypeScript app.",
+      "example_prompt": "Add a read-only Nostr Wallet Connect status page to my TypeScript app.",
+      "tool": "nostr-core JavaScript SDK",
+      "upstream": "https://github.com/nostr-core-org/nostr-core",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nwc-integrate"
     }
   ],
   "connectors": [

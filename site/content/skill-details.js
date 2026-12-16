@@ -2136,5 +2136,23 @@ window.FREEDOM_SKILL_DETAILS = {
     ],
     "needs": "A built napplet project with pnpm; napplet-conformance runs headless Chromium",
     "music": null
+  },
+  "nwc-integrate": {
+    "slug": "nwc-integrate",
+    "install": "npx skills add brenorb/freedom-skills -s nwc-integrate",
+    "what_for": "Scaffold NIP-47 connection lifecycle and capability-based wallet operations without exposing the connection secret.",
+    "prompts": [
+      "Add a read-only Nostr Wallet Connect status page to my TypeScript app.",
+      "Show supported wallet methods before enabling optional features.",
+      "Test an ambiguous wallet timeout without sending a payment."
+    ],
+    "demo": {},
+    "caveats": [
+      "Set the NWC URI in a server-side secret store, not in chat or browser code.",
+      "Method support never authorizes payment.",
+      "Reconcile an ambiguous payment result without automatic retry."
+    ],
+    "needs": "ESM runtime with WebSocket support and a server-side NWC credential for real use",
+    "music": null
   }
 };
