@@ -685,14 +685,14 @@ def test_api_scan_returns_the_same_report(node, api) -> None:
 # --- Filtered sessions (Key Redactor) -----------------------------------------
 #
 # The skill sends users who want filtering to the repo's Key Redactor hook. These
-# tests run the hook from hooks/crypto-privacy as its `stdio` worker (one worker is
+# tests run the hook from hooks/key-redactor as its `stdio` worker (one worker is
 # one session: one placeholder map), and its gateway library from a short Node
 # script, on real Stealth reports and on the exact command shapes the skill gives
 # for a filtered session. Each test measures the hook, then requires the SKILL.md
 # sentence that states what it measured.
 
-HOOK_DIR = ROOT / "hooks" / "crypto-privacy"
-HOOK = HOOK_DIR / "crypto-privacy.mjs"
+HOOK_DIR = ROOT / "hooks" / "key-redactor"
+HOOK = HOOK_DIR / "key-redactor.mjs"
 HOOK_README = HOOK_DIR / "README.md"
 PLACEHOLDER = re.compile(r"CPRV_[0-9a-f]{32}_END")
 FIX = ("If the hook changed, change that sentence in skills/stealth/SKILL.md, bump its metadata.version and "
@@ -947,7 +947,7 @@ def string_fields(value, key: str = "") -> list[tuple[str, str]]:
 
 
 def hook_link(anchor: str) -> str:
-    return f"https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#{anchor}"
+    return f"https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#{anchor}"
 
 
 def github_anchor(heading: str) -> str:

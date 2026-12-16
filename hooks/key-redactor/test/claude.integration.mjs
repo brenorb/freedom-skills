@@ -99,7 +99,7 @@ async function setup(t, mode, respond) {
 }
 
 async function isolatedCwd(t) {
-  const cwd = await mkdtemp(join(tmpdir(), "crypto-privacy-claude-"));
+  const cwd = await mkdtemp(join(tmpdir(), "key-redactor-claude-"));
   await mkdir(join(cwd, "claude-fixture"), { mode: 0o700 });
   t.after(() => rm(cwd, { recursive: true, force: true }));
   return cwd;

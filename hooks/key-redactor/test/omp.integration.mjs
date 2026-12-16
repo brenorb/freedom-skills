@@ -9,7 +9,7 @@ import { childResult, localToken, messageOutput, responseFor, stubProvider, toke
 import { address, barkAddress, testAddress, txid } from "./vectors.mjs";
 
 async function workspace(t) {
-  const root = await mkdtemp(join(tmpdir(), "crypto-privacy-omp-"));
+  const root = await mkdtemp(join(tmpdir(), "key-redactor-omp-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const directory = join(root, "workspace");
   await mkdir(directory);

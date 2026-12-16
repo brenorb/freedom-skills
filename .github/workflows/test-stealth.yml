@@ -7,7 +7,7 @@ on:
       - "tests/stealth/**"
       - "site/catalog/skills/stealth.yaml"
       - ".github/workflows/test-stealth.yml"
-      - "hooks/crypto-privacy/**"
+      - "hooks/key-redactor/**"
 
 permissions:
   contents: read

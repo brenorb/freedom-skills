@@ -1,5 +1,6 @@
 order: 10
 name: Key Redactor
+aliases: [crypto-privacy]
 tagline: Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.
 readme: Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden.
 works_with: [Agent harnesses that run request and response commands]
@@ -52,7 +53,7 @@ example:
       code: '{"isvalid":true,"address":"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"}'
 report:
   intro: From the repository root, run this once per UTF-8 log. Use different input and output files to keep the original intact.
-  command: node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log
+  command: node hooks/key-redactor/key-redactor.mjs report --mode redact < wallet.log > support.log
   note: Review support.log before sharing it. Each run gives detected values fresh placeholders and keeps no recovery map. Amounts, timestamps and unrecognized data may still be visible. Input and output are each limited to 8 MiB.
 coverage:
   - title: Bitcoin and Silent Payments
@@ -71,7 +72,7 @@ coverage:
     text: Arkade and Bark Ark receive addresses, ArkNote bearer strings, Spark addresses including legacy prefixes, and Lightning Labs Taproot Assets receive addresses.
   - title: Cashu and Fedimint
     text: Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites.
-coverage_url: https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats
+coverage_url: https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#tested-formats
 caveats:
   - In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.
   - Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.

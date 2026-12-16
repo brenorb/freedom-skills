@@ -10,7 +10,7 @@ import {
   npub, ncryptsec, hexSecret, xonly, cashuV4, fedV1, fedV2, fedBase32, fedInvite, base58check, bech32,
 } from "./vectors.mjs";
 
-const worker = fileURLToPath(new URL("../crypto-privacy.mjs", import.meta.url));
+const worker = fileURLToPath(new URL("../key-redactor.mjs", import.meta.url));
 const marker = /^CPRV_[a-f0-9]{32}_END$/;
 const wif = base58check(Buffer.from("80" + hexSecret + "01", "hex"));
 const nsec = bech32("nsec", Buffer.from(hexSecret, "hex"));

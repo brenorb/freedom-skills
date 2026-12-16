@@ -8,7 +8,7 @@ import { completedResponse } from "../lib/responses.mjs";
 import { address, testAddress, seed, txid } from "./vectors.mjs";
 import { childResult, localToken, messageOutput, responseFor, stubProvider, tokenPattern, upstreamKey } from "./runtime-fixture.mjs";
 
-const executable = fileURLToPath(new URL("../crypto-privacy.mjs", import.meta.url));
+const executable = fileURLToPath(new URL("../key-redactor.mjs", import.meta.url));
 const tool = { type: "function", name: "synthetic_tool", parameters: {
   type: "object", properties: { action: { type: "string", enum: ["a", "b"] }, nested: { type: "object" } },
   required: ["action", "nested"], additionalProperties: false,

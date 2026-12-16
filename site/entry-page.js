@@ -8,7 +8,16 @@
   var isHook = params.has('hook'), kind = isHook ? 'hook' : 'connector', section = kind + 's';
   var entries = catalog[section] || [];
   var index = entries.findIndex(function (entry) { return entry.slug === params.get(kind); });
-  if (index < 0) return;
+  if (index < 0) {
+    var alias = isHook && entries.find(function (hook) {
+      return (hook.aliases || []).includes(params.get('hook'));
+    });
+    if (alias) {
+      params.set('hook', alias.slug);
+      location.replace('entry.html?' + params.toString() + location.hash);
+    }
+    return;
+  }
 
   var entry = entries[index], esc = FS.esc, number = FS.num(index + 1);
   var sectionName = isHook ? 'Hooks' : 'Connectors';

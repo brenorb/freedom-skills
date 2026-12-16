@@ -45,7 +45,7 @@ function events(run) {
 test("installed Codex CLI filters pasted text and file output, and executes locally restored tools", async t => {
   const version = (await childResult("codex", ["--version"])).stdout.trim();
   t.diagnostic(version);
-  const cwd = await mkdtemp(join(tmpdir(), "crypto-privacy-codex-"));
+  const cwd = await mkdtemp(join(tmpdir(), "key-redactor-codex-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const fileBody = "Secondary address " + testAddress + "\ntxid: " + txid + "\n";
   const path = join(cwd, "synthetic-wallet.txt");
@@ -127,7 +127,7 @@ test("installed Codex CLI filters pasted text and file output, and executes loca
 });
 
 test("installed Codex CLI fails before tool execution on a forged placeholder", async t => {
-  const cwd = await mkdtemp(join(tmpdir(), "crypto-privacy-codex-blocked-"));
+  const cwd = await mkdtemp(join(tmpdir(), "key-redactor-codex-blocked-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const stub = await stubProvider(body => {
     const exec = exportedFunctions(body.tools).find(tool => tool.name === "exec_command");
@@ -150,7 +150,7 @@ test("installed Codex CLI fails before tool execution on a forged placeholder", 
 
 for (const mode of ["watch-only", "redact"]) {
   test("Codex CLI executes a mixed public/secret call in " + mode, async t => {
-    const cwd = await mkdtemp(join(tmpdir(), "crypto-privacy-codex-"));
+    const cwd = await mkdtemp(join(tmpdir(), "key-redactor-codex-"));
     t.after(() => rm(cwd, { recursive: true, force: true }));
     const fixture = probe(mode);
     const stub = await stubProvider((body, step) => {

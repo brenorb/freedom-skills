@@ -173,7 +173,7 @@ def load_hooks(root: Path) -> list[dict]:
             "readme": card["readme"], "works_with": card["works_with"],
             "description": card.get("description") or card["readme"],
             "needs": card.get("needs", ""), "caveats": card.get("caveats", []),
-            "modes": card.get("modes", []), "report": card.get("report"),
+            "aliases": card.get("aliases", []), "modes": card.get("modes", []), "report": card.get("report"),
             "example": card.get("example"), "coverage": card.get("coverage", []),
             "coverage_url": card.get("coverage_url", ""),
             "keywords": card.get("keywords", []), "order": int(card.get("order", 100)),
@@ -196,7 +196,10 @@ def llms_sources(root: Path, data: dict) -> list[tuple[str, str, str, str]]:
     categories = {c["id"]: c["name"] for c in data["categories"]}
     sources.extend((categories[s["category"]], s["name"], f"skills/{s['slug']}/SKILL.md", s["readme"])
                    for s in data["skills"])
+    aliases = {alias for hook in data["hooks"] for alias in hook["aliases"]}
     for hook in sorted((root / "hooks").glob("*/README.md")):
+        if hook.parent.name in aliases:
+            continue
         text = hook.read_text()
         title = re.search(r"^#\s+(.+)$", text, re.M)
         paragraph = next((p.strip() for p in re.split(r"\n\s*\n", text)
@@ -285,7 +288,7 @@ def catalog(data: dict) -> dict:
         "skills": skills,
         "connectors": connectors,
         "hooks": [{**{key: hook[key] for key in ("slug", "name", "tagline", "works_with", "keywords", "docs_url",
-                                              "description", "needs", "caveats", "modes", "report", "example", "coverage", "coverage_url")},
+                                              "description", "needs", "caveats", "aliases", "modes", "report", "example", "coverage", "coverage_url")},
                    "detail_url": entry_url("hook", hook["slug"])}
                   for hook in data["hooks"]],
     }

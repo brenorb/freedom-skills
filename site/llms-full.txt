@@ -162,7 +162,7 @@ Hooks run at the request and response boundary of a configured agent. Follow eac
 <!-- hooks:start -->
 | Hook | What it enables |
 |---|---|
-| [Key Redactor](hooks/crypto-privacy/) | Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden. |
+| [Key Redactor](hooks/key-redactor/) | Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden. |
 | [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
 <!-- hooks:end -->
 
@@ -4943,7 +4943,7 @@ name: stealth
 description: Use when the user wants to audit the privacy of their own Bitcoin wallet, addresses or coins (address reuse, change detection, input merging, dust, consolidation and similar on-chain leaks) with Stealth against their own Bitcoin Core node, through its CLI or HTTP API, and to explain the report's findings, severities and corrections.
 compatibility: Requires Stealth's stealth-cli (and stealth-api for HTTP use) built from source with Rust, and RPC access to the user's own Bitcoin Core node with txindex=1. Tested on Linux with Bitcoin Core regtest; the API example and removing the scan wallets also use curl and jq, and the filtered route uses jq.
 metadata:
-  version: "0.2.0"
+  version: "0.1.0"
   repository: "https://github.com/stealth-bitcoin/stealth"
 ---
 
@@ -4985,11 +4985,11 @@ undo that.
 
 - The model is trusted, or it is a local model: go on as usual.
 - The user wants the data filtered: the session must already run through the
-  [Key Redactor](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md)
+  [Key Redactor](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md)
   gateway in `--mode filter` with `--mask32`, set up for
-  [Codex CLI](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#codex-cli-over-http-responses),
-  [Claude Code](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#claude-code-over-anthropic-messages)
-  or [Oh My Pi](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#oh-my-pi-over-http-responses).
+  [Codex CLI](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#codex-cli-over-http-responses),
+  [Claude Code](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#claude-code-over-anthropic-messages)
+  or [Oh My Pi](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#oh-my-pi-over-http-responses).
   You cannot switch the filter on from inside a session. If the check in
   [Filtered sessions](#filtered-sessions) shows this one is not filtered, or filtered
   without `--mask32`, stop before reading anything, point the user to that setup and ask
@@ -5065,7 +5065,7 @@ session (under a `txid` field, for example): in the JSON report, fields whose na
 `TX <txid>` in finding descriptions. The client can keep the original values in its own UI,
 history and logs. The hook's tests cover typed input, a shell read of a file and a failing
 command's output on Codex CLI, Claude Code and Oh My Pi; other routes are unverified. See
-[Boundaries and limitations](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#boundaries-and-limitations).
+[Boundaries and limitations](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#boundaries-and-limitations).
 
 ## Scan with the CLI
 
@@ -12349,13 +12349,15 @@ Need **facts out of the social graph** (followers, tags, threads)? Use the **[`n
 
 ## Key Redactor
 
-Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/hooks/crypto-privacy/README.md
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/hooks/key-redactor/README.md
 
 # Key Redactor
 
 Key Redactor hides recognized wallet data from the model. In the recommended `watch-only` mode, a local tool can receive a real address while a seed phrase or private key stays hidden behind a placeholder such as `CPRV_…_END`. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
 
 The package runs on Node.js 22 or later using built-in modules. Keep this directory together, including the bundled BIP39 word lists. Stealth and Rampart are optional. The boundary design follows this repository's [Rampart hook pair](../rampart-pre-send/README.md).
+
+The canonical path is `hooks/key-redactor/`. The [old website link](https://freedomskills.dev/entry.html?hook=crypto-privacy) redirects to [Key Redactor](https://freedomskills.dev/entry.html?hook=key-redactor). Existing CLI commands and library imports under `hooks/crypto-privacy/` still work in a full checkout. The gateway keeps the existing `CRYPTO_PRIVACY_*` environment variables.
 
 ## Install
 
@@ -12400,7 +12402,7 @@ The tool can reject a placeholder when it needs a usable credential. The hook ne
 Run once per report, using separate input and output paths.
 
 ~~~sh
-node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log
+node hooks/key-redactor/key-redactor.mjs report --mode redact < wallet.log > support.log
 ~~~
 
 The command buffers one UTF-8 report (up to 8 MiB each for input and output), then writes the filtered copy. Equal detected values share one marker inside that report. Fresh invocations generate independent markers for raw input. Existing placeholders are preserved. Review the result before sharing. Unsupported formats, amounts, timestamps and other identifying context can remain visible.
@@ -12414,7 +12416,7 @@ From the repository root:
 ~~~sh
 export CRYPTO_PRIVACY_CLIENT_TOKEN="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
 CRYPTO_PRIVACY_UPSTREAM_KEY="$OPENAI_API_KEY" \
-  node hooks/crypto-privacy/crypto-privacy.mjs gateway \
+  node hooks/key-redactor/key-redactor.mjs gateway \
   --mode watch-only --port 3146 --upstream https://api.openai.com/v1/responses &
 ~~~
 
@@ -12422,8 +12424,8 @@ The gateway prints its mode and loopback URL once it is ready. Launch local Code
 
 ~~~sh
 codex -m "$YOUR_RESPONSES_MODEL" \
-  -c 'model_provider="crypto_privacy"' \
-  -c 'model_providers.crypto_privacy={name="Local crypto privacy",base_url="http://127.0.0.1:3146/v1",wire_api="responses",env_key="CRYPTO_PRIVACY_CLIENT_TOKEN",requires_openai_auth=false,supports_websockets=false}'
+  -c 'model_provider="key_redactor"' \
+  -c 'model_providers.key_redactor={name="Key Redactor",base_url="http://127.0.0.1:3146/v1",wire_api="responses",env_key="CRYPTO_PRIVACY_CLIENT_TOKEN",requires_openai_auth=false,supports_websockets=false}'
 ~~~
 
 Use the same provider overrides with `codex exec` for a noninteractive run. Supplying the prompt on stdin keeps its original text out of shell arguments. Persistent provider configuration belongs in Codex user configuration with `supports_websockets=false` for this adapter. Keep the upstream key out of the Codex process. Add the client-token variable to the Codex shell environment exclusions to keep it out of the tools it spawns. Stop the gateway when the conversation is finished and start each new conversation with a separate gateway and client token. Omit `--port` for a free port and use the URL printed at startup. [Codex configuration reference](https://developers.openai.com/codex/config-reference)
@@ -12438,7 +12440,7 @@ Start a gateway with `--wire-api anthropic-messages` and pass its printed origin
 
 ~~~sh
 CRYPTO_PRIVACY_UPSTREAM_KEY="$ANTHROPIC_API_KEY" \
-  node hooks/crypto-privacy/crypto-privacy.mjs gateway \
+  node hooks/key-redactor/key-redactor.mjs gateway \
   --wire-api anthropic-messages --mode watch-only --port 3147 \
   --upstream https://api.anthropic.com/v1/messages &
 
@@ -12455,7 +12457,7 @@ Start a gateway in the mode you choose and use its printed base URL in a custom 
 
 ~~~yaml
 providers:
-  crypto-privacy:
+  key-redactor:
     baseUrl: http://127.0.0.1:3146/v1
     api: openai-responses
     apiKey: CRYPTO_PRIVACY_CLIENT_TOKEN
@@ -12467,11 +12469,11 @@ providers:
         maxTokens: 8192
 ~~~
 
-Select it with `omp --model crypto-privacy/your-model`. Use `--offline --no-title` to restrict auxiliary provider selection and disable automatic titles. Set `retry.modelFallback: false` in the same profile to keep provider failures on the configured route. The verified path uses OMP's built-in `bash` tool with its approval rules. Local JSON events can show original inputs, restored shell arguments, and the shell's output. [Oh My Pi custom providers](https://upd.dev/can1357/oh-my-pi/src/branch/main/docs/providers.md#custom-providers-in-models-yml) · [Oh My Pi settings](https://github.com/can1357/oh-my-pi/blob/main/docs/settings.md#retry-and-fallback)
+Select it with `omp --model key-redactor/your-model`. Use `--offline --no-title` to restrict auxiliary provider selection and disable automatic titles. Set `retry.modelFallback: false` in the same profile to keep provider failures on the configured route. The verified path uses OMP's built-in `bash` tool with its approval rules. Local JSON events can show original inputs, restored shell arguments, and the shell's output. [Oh My Pi custom providers](https://upd.dev/can1357/oh-my-pi/src/branch/main/docs/providers.md#custom-providers-in-models-yml) · [Oh My Pi settings](https://github.com/can1357/oh-my-pi/blob/main/docs/settings.md#retry-and-fallback)
 
 ## Standalone process or library
 
-Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 newline-delimited JSON to `node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode watch-only`. Read one response line per request. A client can split a line across writes. The worker waits for the full frame before returning a result.
+Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 newline-delimited JSON to `node hooks/key-redactor/key-redactor.mjs stdio --mode watch-only`. Read one response line per request. A client can split a line across writes. The worker waits for the full frame before returning a result.
 
 | Request | Meaning |
 |---|---|
@@ -12479,7 +12481,7 @@ Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 new
 | `{"op":"restore-tool","value":{"address":"CPRV_…_END"}}` | Restore the structured execution copy. Pass `"syntax":"shell"` for shell source, or `"syntax":"opaque"` to reject restorable placeholders in an opaque grammar. |
 | `{"op":"reveal-local","value":"CPRV_…_END"}` | Reveal only recoverable values to the local caller. Filter that text again before sending it to a protected model. |
 
-Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Local crypto privacy operation rejected"}`. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
+Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Key Redactor operation rejected"}`. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
 
 A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
 
@@ -12488,7 +12490,7 @@ A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one
 Both entry points accept repeatable `--elements-network JSON` flags. The same option is available to JavaScript callers as an `elementsNetworks` array. Supply the network's actual parameters. Each field is optional and a Base58 confidential version requires an inner P2PKH or P2SH version from the same profile.
 
 ~~~sh
-node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode watch-only \
+node hooks/key-redactor/key-redactor.mjs stdio --mode watch-only \
   --elements-network '{"witnessHrp":"custom","confidentialHrp":"customq","pubkeyVersion":42,"scriptVersion":43,"confidentialVersion":44,"secretVersion":45}'
 ~~~
 
@@ -12532,10 +12534,10 @@ Limits are 8 MiB of input, 16 MiB of HTTP output, 8,192 distinct values or 16 Mi
 ## Verify
 
 ~~~sh
-npm test --prefix hooks/crypto-privacy
-npm run test:codex --prefix hooks/crypto-privacy
-npm run test:claude --prefix hooks/crypto-privacy
-npm run test:omp --prefix hooks/crypto-privacy
+npm test --prefix hooks/key-redactor
+npm run test:codex --prefix hooks/key-redactor
+npm run test:claude --prefix hooks/key-redactor
+npm run test:omp --prefix hooks/key-redactor
 ~~~
 
 The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic and extended private key probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. All fixtures use public vectors and synthetic inputs.

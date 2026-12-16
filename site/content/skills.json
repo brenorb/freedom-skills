@@ -560,7 +560,7 @@
   ],
   "hooks": [
     {
-      "slug": "crypto-privacy",
+      "slug": "key-redactor",
       "name": "Key Redactor",
       "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.",
       "works_with": [
@@ -587,13 +587,16 @@
         "Taproot Assets",
         "redaction"
       ],
-      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md",
       "description": "Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
       "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
       "caveats": [
         "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
         "Watch-only and redact also mask unlabelled 32-byte hex. Filter mode needs --mask32 for those values. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition."
+      ],
+      "aliases": [
+        "crypto-privacy"
       ],
       "modes": [
         {
@@ -620,7 +623,7 @@
       ],
       "report": {
         "intro": "From the repository root, run this once per UTF-8 log. Use different input and output files to keep the original intact.",
-        "command": "node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log",
+        "command": "node hooks/key-redactor/key-redactor.mjs report --mode redact < wallet.log > support.log",
         "note": "Review support.log before sharing it. Each run gives detected values fresh placeholders and keeps no recovery map. Amounts, timestamps and unrecognized data may still be visible. Input and output are each limited to 8 MiB."
       },
       "example": {
@@ -686,8 +689,8 @@
           "text": "Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites."
         }
       ],
-      "coverage_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats",
-      "detail_url": "entry.html?hook=crypto-privacy"
+      "coverage_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#tested-formats",
+      "detail_url": "entry.html?hook=key-redactor"
     },
     {
       "slug": "rampart-pre-send",
@@ -709,6 +712,7 @@
         "Session files store the original values locally so the reply can be restored. Keep that directory private and clear it when the session ends.",
         "Detection can miss personal information. A configured keep rule can also leave detected values visible to the model."
       ],
+      "aliases": [],
       "modes": [],
       "report": null,
       "example": {

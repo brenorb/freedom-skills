@@ -119,7 +119,7 @@ test("an explicit custom Elements profile is isolated to its session and works i
   assert.deepEqual(filter().redact(values), values);
   roundTrip(values, filter({ elementsNetworks: [profile] }));
   assert.throws(() => filter({ elementsNetworks: [{ witnessHrp: "a|b" }] }), /Invalid custom Elements HRP/);
-  const cli = new URL("../crypto-privacy.mjs", import.meta.url);
+  const cli = new URL("../key-redactor.mjs", import.meta.url);
   const run = await childResult(process.execPath, [cli.pathname, "stdio", "--mode", "filter",
     "--elements-network", JSON.stringify(profile)], { chunks: [JSON.stringify({ op: "redact", value: witness }) + "\n"] });
   assert.equal(run.code, 0, run.stderr);

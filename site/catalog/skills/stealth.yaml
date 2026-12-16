@@ -1,6 +1,7 @@
 # Website and README card for skills/stealth/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
 category: privacy
+version_source: {tool: "0.1.0"}
 order: 50
 name: Stealth
 tagline: See the privacy leaks in your Bitcoin wallet, checked against your own node.

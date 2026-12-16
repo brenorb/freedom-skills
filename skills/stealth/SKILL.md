@@ -3,7 +3,7 @@ name: stealth
 description: Use when the user wants to audit the privacy of their own Bitcoin wallet, addresses or coins (address reuse, change detection, input merging, dust, consolidation and similar on-chain leaks) with Stealth against their own Bitcoin Core node, through its CLI or HTTP API, and to explain the report's findings, severities and corrections.
 compatibility: Requires Stealth's stealth-cli (and stealth-api for HTTP use) built from source with Rust, and RPC access to the user's own Bitcoin Core node with txindex=1. Tested on Linux with Bitcoin Core regtest; the API example and removing the scan wallets also use curl and jq, and the filtered route uses jq.
 metadata:
-  version: "0.2.0"
+  version: "0.1.0"
   repository: "https://github.com/stealth-bitcoin/stealth"
 ---
 
@@ -45,11 +45,11 @@ undo that.
 
 - The model is trusted, or it is a local model: go on as usual.
 - The user wants the data filtered: the session must already run through the
-  [Key Redactor](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md)
+  [Key Redactor](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md)
   gateway in `--mode filter` with `--mask32`, set up for
-  [Codex CLI](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#codex-cli-over-http-responses),
-  [Claude Code](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#claude-code-over-anthropic-messages)
-  or [Oh My Pi](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#oh-my-pi-over-http-responses).
+  [Codex CLI](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#codex-cli-over-http-responses),
+  [Claude Code](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#claude-code-over-anthropic-messages)
+  or [Oh My Pi](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#oh-my-pi-over-http-responses).
   You cannot switch the filter on from inside a session. If the check in
   [Filtered sessions](#filtered-sessions) shows this one is not filtered, or filtered
   without `--mask32`, stop before reading anything, point the user to that setup and ask
@@ -125,7 +125,7 @@ session (under a `txid` field, for example): in the JSON report, fields whose na
 `TX <txid>` in finding descriptions. The client can keep the original values in its own UI,
 history and logs. The hook's tests cover typed input, a shell read of a file and a failing
 command's output on Codex CLI, Claude Code and Oh My Pi; other routes are unverified. See
-[Boundaries and limitations](https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#boundaries-and-limitations).
+[Boundaries and limitations](https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md#boundaries-and-limitations).
 
 ## Scan with the CLI
 
