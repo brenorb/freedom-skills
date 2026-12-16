@@ -451,6 +451,22 @@ Rules:
 - For ordinary Nostr identity or messaging tasks, use the Nostr tools instead of this connector.
 " data-what="setup prompt for White Noise">Copy prompt</button><a href="https://github.com/brenorb/freedom-skills/blob/main/connectors/whitenoise/PROMPT.md" target="_blank" rel="noopener noreferrer">Read the prompt ↗<span class="vh"> (opens in a new tab)</span></a></p>
         </div></li>
+        <li class="entry" id="connector-simplex-chat"><span class="no" aria-hidden="true">02</span><div class="body">
+          <h3><a href="entry.html?connector=simplex-chat">SimpleX Chat</a></h3>
+          <p>Message your Hermes agent from SimpleX Chat in a private direct message.</p>
+          <p class="ask"><b>Works with</b>Hermes</p>
+          <p class="meta"><button type="button" data-copy="Connect my existing Hermes Agent to SimpleX Chat for an owner-only direct message. Use the native Hermes adapter. Do not write or install another bridge, configure another runtime, or replace an existing connector.
+
+1. Read the [Hermes SimpleX guide](https://hermesagent.com/docs/user-guide/messaging/simplex) and the [SimpleX CLI guide](https://simplex.chat/docs/cli.html) for the installed versions. Check whether Hermes is configured and has the native SimpleX adapter and its dependencies. Report missing prerequisites; do not install, upgrade, sign in to, or reconfigure Hermes itself unless I ask. For a missing SimpleX CLI, use the [official release](https://github.com/simplex-chat/simplex-chat/releases) asset for the actual OS and CPU, and verify the published SHA-256 before running it. The Ubuntu x86-64 download in the Hermes guide is not a macOS binary.
+2. Use a dedicated persistent SimpleX database prefix and a dedicated persistent Hermes profile for this connector. Do not reuse a personal SimpleX database or another gateway&#x27;s profile. Keep both on the same host and the SimpleX WebSocket on an unused loopback-only port. Do not expose or forward it. Use the chosen profiles explicitly for setup, start, and restart, and do not alter an unrelated service.
+3. With the Hermes gateway stopped for this profile, create one invitation from the dedicated SimpleX identity. Show it privately to me only for pairing, and ask me to accept it in my app. Confirm the resulting numeric local contact ID with me before authorizing it; display names are not proof of identity. Do not accept unrelated requests or use a reusable public address. If more than one peer appears or attribution is unclear, stop without granting access.
+4. Configure the native adapter for this profile using the guide. Set `SIMPLEX_WS_URL` to that loopback endpoint, set `SIMPLEX_ALLOWED_USERS` to only the confirmed contact ID, set `SIMPLEX_AUTO_ACCEPT=false`, and leave group handling off. Do not enable SimpleX or global allow-all. Check the effective settings, including inherited environment and config, before starting the gateway. Pairing alone must not authorize a peer to run the agent.
+5. Ask me to send a harmless marker in the DM and verify a reply there. Restart only this connector&#x27;s daemon and gateway with the same profiles; verify that the same contact can send another message without pairing again, and separately test that the reply can use the earlier marker without it being repeated. If a second disposable test contact is available and I authorize it, confirm it cannot trigger an agent turn. Do not broaden the allowlist for this test. Report each result separately; a successful WebSocket connection is not a passed message test.
+6. Report which host and profile are running, how to stop or restart them, and what remains unverified. Do not install an auto-start service without asking. Do not promise delivery during downtime, support for groups or attachments, or continuous availability when the host is off.
+
+Do not transmit secrets, profile databases, logs, or invitation links to a model, external service, or shared channel. Explain before testing that SimpleX encrypts messages in transit to the daemon, but Hermes and its configured model provider may see plaintext. Use harmless test data; do not send messages on my behalf to other people.
+" data-what="setup prompt for SimpleX Chat">Copy prompt</button><a href="https://github.com/brenorb/freedom-skills/blob/main/connectors/simplex-chat/PROMPT.md" target="_blank" rel="noopener noreferrer">Read the prompt ↗<span class="vh"> (opens in a new tab)</span></a></p>
+        </div></li>
 <!--/gen-->
       </ol>
     </div>

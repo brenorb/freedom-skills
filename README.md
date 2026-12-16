@@ -141,6 +141,7 @@ Connectors link an agent runtime you already run to an external service. They ar
 | Connector | What it enables |
 |---|---|
 | [`whitenoise`](connectors/whitenoise/) | Chat with Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi or Goose from White Noise over end-to-end encrypted Marmot groups. |
+| [`simplex-chat`](connectors/simplex-chat/) | Chat with Hermes from SimpleX Chat using its native adapter and an owner-only allowlist. |
 <!-- connectors:end -->
 
 ## Hooks
