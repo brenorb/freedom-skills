@@ -151,3 +151,23 @@ for (const mode of ["watch-only", "redact"]) {
     }
   });
 }
+
+test("watch-only restores Liquid asset IDs but keeps blinding factors masked across turns", () => {
+  for (const separator of [" ", "_", "-", ""]) {
+    const session = watch();
+    const label = "asset" + separator;
+    const hidden = session.redact(label + "blinder: " + hexSecret);
+    const token = hidden.split(": ")[1];
+    assert.match(token, marker);
+    assert.equal(session.restore(hidden), hidden);
+    assert.equal(session.restore(token, { syntax: "shell" }), token);
+    assert.equal(session.redact({ asset_blinder: hexSecret }).asset_blinder, token);
+    assert.equal(session.restore(session.redact({ asset_id: hexSecret })).asset_id, token);
+
+    const identifier = label + "id: " + txid;
+    const masked = session.redact(identifier);
+    assert.ok(!masked.includes(txid));
+    assert.equal(session.restore(masked), identifier);
+    assert.equal(session.restore(session.redact({ asset_id: txid })).asset_id, txid);
+  }
+});
