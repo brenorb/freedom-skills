@@ -25,6 +25,7 @@ import urllib.request
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from http.client import HTTPException
 
 
 # --- Subdomain Discovery (crt.sh) -----------------------------------------
@@ -172,6 +173,22 @@ RDAP_BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json"
 _rdap_cache = {}
 
 
+def _domain_key(name):
+    """Compare registry names in ASCII and reject URLs or invalid labels."""
+    if not isinstance(name, str):
+        return None
+    try:
+        ascii_name = name.encode("idna").decode("ascii").lower().rstrip(".")
+    except UnicodeError:
+        return None
+    labels = ascii_name.split(".")
+    if len(ascii_name) > 253 or len(labels) < 2 or labels[-1].isdigit():
+        return None
+    if all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in labels):
+        return ascii_name
+    return None
+
+
 def _rdap_base(domain):
     """Return the registry's RDAP base URL for this domain's TLD, from the IANA bootstrap file."""
     if "map" not in _rdap_cache:
@@ -179,52 +196,95 @@ def _rdap_base(domain):
             req = urllib.request.Request(RDAP_BOOTSTRAP_URL, headers={"User-Agent": "domain-intel-skill/1.1"})
             with urllib.request.urlopen(req, timeout=10) as r:
                 data = json.loads(r.read().decode())
-            _rdap_cache["map"] = {t.lower(): urls[0] for tlds, urls in data.get("services", []) for t in tlds}
-        except Exception:
-            _rdap_cache["map"] = {}
+            services = {}
+            for tlds, urls in data["services"]:
+                base = next((url for url in urls if url.startswith("https://")), None)
+                if base:
+                    services.update((t.lower(), base) for t in tlds)
+            _rdap_cache["map"] = services
+        except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError):
+            return None
     return _rdap_cache["map"].get(domain.rsplit(".", 1)[-1].lower())
+
+
+def _objects(items):
+    """Ignore malformed optional members without losing a valid domain record."""
+    if isinstance(items, list):
+        yield from (item for item in items if isinstance(item, dict))
+
+
+def _rdap_not_found(error):
+    """RFC 7480 permits an empty 404. Reject generic proxy error pages."""
+    with error:
+        if error.code != 404:
+            return False
+        try:
+            body = error.read().strip()
+            if not body:
+                return True
+            detail = json.loads(body)
+        except (OSError, HTTPException, ValueError):
+            return False
+        return isinstance(detail, dict) and detail.get("errorCode") == 404
 
 
 def rdap_lookup(domain):
     """Query the registry's RDAP server. Returns None when the TLD has no RDAP service or RDAP is unreachable."""
-    base = _rdap_base(domain)
+    key = _domain_key(domain)
+    if not key:
+        return None
+    base = _rdap_base(key)
     if not base:
         return None
-    url = base.rstrip("/") + "/domain/" + urllib.parse.quote(domain)
+    url = base.rstrip("/") + "/domain/" + key
     req = urllib.request.Request(url, headers={
         "User-Agent": "domain-intel-skill/1.1", "Accept": "application/rdap+json",
     })
+    result = {"domain": domain, "source": "rdap", "rdap_server": base}
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
-            data = json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return {"domain": domain, "source": "rdap", "rdap_server": base, "registered": False}
-        return None
-    except Exception:
+            data = json.load(r)
+    except urllib.error.HTTPError as error:
+        return dict(result, registered=False) if _rdap_not_found(error) else None
+    except (OSError, HTTPException, ValueError):
         return None
 
-    result = {"domain": domain, "source": "rdap", "rdap_server": base, "registered": True}
-    for ent in data.get("entities", []):
-        if "registrar" in ent.get("roles", []):
-            for item in (ent.get("vcardArray") or [None, []])[1]:
-                if item and item[0] == "fn":
-                    result["registrar"] = item[3]
-    events = {e.get("eventAction"): e.get("eventDate") for e in data.get("events", [])}
+    if not isinstance(data, dict) or data.get("objectClassName") != "domain" or "errorCode" in data:
+        return None
+    name = data.get("ldhName") or data.get("unicodeName")
+    if _domain_key(name) != key:
+        return None
+
+    result["registered"] = True
+    for ent in _objects(data.get("entities")):
+        roles, card = ent.get("roles"), ent.get("vcardArray")
+        if not isinstance(roles, list) or "registrar" not in roles:
+            continue
+        if not isinstance(card, list) or len(card) < 2 or not isinstance(card[1], list):
+            continue
+        for item in card[1]:
+            if isinstance(item, list) and len(item) >= 4 and item[0] == "fn" and isinstance(item[3], str):
+                result["registrar"] = item[3]
+    events = {e["eventAction"]: e["eventDate"] for e in _objects(data.get("events"))
+              if isinstance(e.get("eventAction"), str) and isinstance(e.get("eventDate"), str)}
     for field, action in (("creation_date", "registration"), ("expiration_date", "expiration"),
                           ("updated_date", "last changed")):
         if events.get(action):
             result[field] = events[action]
-    ns = [n.get("ldhName", "").lower() for n in data.get("nameservers", []) if n.get("ldhName")]
+    ns = [n["ldhName"].lower() for n in _objects(data.get("nameservers"))
+          if isinstance(n.get("ldhName"), str) and n["ldhName"]]
     if ns:
         result["name_servers"] = ns
-    if data.get("status"):
+    if isinstance(data.get("status"), list) and data["status"]:
         result["status"] = data["status"]
-    if "secureDNS" in data:
-        result["dnssec"] = "signed" if data["secureDNS"].get("delegationSigned") else "unsigned"
+    dnssec = data.get("secureDNS")
+    if isinstance(dnssec, dict) and isinstance(dnssec.get("delegationSigned"), bool):
+        result["dnssec"] = "signed" if dnssec["delegationSigned"] else "unsigned"
     if "expiration_date" in result:
         try:
             dt = datetime.fromisoformat(result["expiration_date"].replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                return result
             days = (dt - datetime.now(timezone.utc)).days
             result["expiration_days_remaining"] = days
             result["is_expired"] = days < 0
@@ -240,18 +300,21 @@ def _whois_server(domain):
 
 def whois_lookup(domain):
     """Registration info: RDAP first (the registries' current protocol), WHOIS port 43 as fallback."""
-    rdap = rdap_lookup(domain)
+    key = _domain_key(domain)
+    if not key:
+        return {"domain": domain, "error": "Expected a domain name such as example.com"}
+    rdap = rdap_lookup(key)
     if rdap is not None:
-        return rdap
+        return dict(rdap, domain=domain)
 
-    parts = domain.split(".")
-    server = _whois_server(domain)
+    parts = key.split(".")
+    server = _whois_server(key)
     if not server:
         return {"error": f"No RDAP or WHOIS server known for .{parts[-1]}"}
 
     try:
         with socket.create_connection((server, 43), timeout=10) as s:
-            s.sendall((domain + "\r\n").encode())
+            s.sendall((key + "\r\n").encode())
             chunks = []
             while True:
                 c = s.recv(4096)
@@ -338,7 +401,11 @@ def dns_records(domain, types=None):
 # --- Domain Availability Check --------------------------------------------
 
 def check_available(domain):
-    """Check domain availability using passive signals (DNS + WHOIS + SSL)."""
+    """Estimate availability from DNS, TLS and registration data."""
+    original = domain
+    domain = _domain_key(domain)
+    if not domain:
+        return {"domain": original, "error": "Expected a domain name such as example.com"}
     signals = {}
 
     # DNS
@@ -405,16 +472,14 @@ def check_available(domain):
     signals["whois_available"] = whois_avail
     signals["whois_note"] = whois_note
 
-    if not dns_exists and whois_avail is True:
-        verdict, conf = "LIKELY AVAILABLE", "high"
-    elif dns_exists or whois_avail is False or ssl_up:
+    if dns_exists or ssl_up or whois_avail is False:
         verdict, conf = "REGISTERED / IN USE", "high"
-    elif not dns_exists and whois_avail is None:
-        verdict, conf = "POSSIBLY AVAILABLE", "medium"
+    elif whois_avail is True:
+        verdict, conf = "LIKELY AVAILABLE", "high"
     else:
         verdict, conf = "UNCERTAIN", "low"
 
-    return {"domain": domain, "verdict": verdict, "confidence": conf, "signals": signals}
+    return {"domain": original, "verdict": verdict, "confidence": conf, "signals": signals}
 
 
 # --- Bulk Analysis --------------------------------------------------------
