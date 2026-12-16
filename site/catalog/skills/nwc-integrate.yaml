@@ -1,0 +1,20 @@
+category: developer
+order: 125
+name: NWC Integrate
+tagline: Add Nostr Wallet Connect to a JavaScript or TypeScript app.
+summary: Add a read-only Lightning wallet connection, capability discovery, and typed errors.
+readme: Integrate an NWC-compatible wallet into a JavaScript or TypeScript application.
+tool: nostr-core JavaScript SDK
+upstream: https://github.com/nostr-core-org/nostr-core
+example_prompt: "Add a read-only Nostr Wallet Connect status page to my TypeScript app."
+what_for: Scaffold NIP-47 connection lifecycle and capability-based wallet operations without exposing the connection secret.
+needs: ESM runtime with WebSocket support and a server-side NWC credential for real use
+prompts:
+- "Add a read-only Nostr Wallet Connect status page to my TypeScript app."
+- "Show supported wallet methods before enabling optional features."
+- "Test an ambiguous wallet timeout without sending a payment."
+caveats:
+- Set the NWC URI in a server-side secret store, not in chat or browser code.
+- Method support never authorizes payment.
+- Reconcile an ambiguous payment result without automatic retry.
+music: null
