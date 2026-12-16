@@ -1,0 +1,18 @@
+{
+  "name": "nostr-vpn",
+  "description": "Connect your devices over a private network without a VPN provider account. Use the nvpn CLI to request access, review new devices, and check whether you can reach your home server.",
+  "version": "0.1.2",
+  "author": {
+    "name": "Sirius Business Ltd",
+    "url": "https://nostrvpn.org/"
+  },
+  "homepage": "https://nostrvpn.org/",
+  "repository": "https://github.com/mmalmi/nostr-vpn",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "permissionless",
+    "nostr",
+    "nostr-vpn"
+  ]
+}
