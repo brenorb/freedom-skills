@@ -8,23 +8,23 @@ summary: Migrate legacy manifests and deployment projects to current artifact-ha
 readme: Migrate legacy manifests and deployment projects to current artifact-hash metadata.
 tool: '@napplet/cli'
 upstream: https://github.com/napplet/web
-example_prompt: Convert my old signed napplet manifest to the current format.
+example_prompt: "Convert my old signed napplet manifest to the current format."
 what_for: 'Bring a legacy napplet up to date: convert a signed manifest event into an unsigned current-format
   preview, or rebuild the project, and see what changes for shells, storage and event pointers.'
 needs: napplet CLI; the signed legacy event file or the deployment project
 prompts:
-- Convert my old signed napplet manifest to the current format.
-- Preview what my napplet would publish in the current format.
-- The CLI found a .napplet/config.json; what happens if I migrate it?
-- Mark notify and theme as optional in the migrated manifest.
-- Will migrating change my napplet's saved data in shells?
+- "Convert my old signed napplet manifest to the current format."
+- "Show what my napplet would publish in the new format before signing anything."
+- "The CLI found .napplet/config.json. Explain what migrating it will change."
+- "Make notify and theme optional in the migrated manifest."
+- "Will this migration change how shells identify my napplet or find its saved data?"
 caveats:
 - napplet migrate verifies the signature and writes an unsigned preview; it never signs or publishes.
 - A legacy config.json is converted only with your consent and kept as config.json.bak.
 - A legacy aggregate is never reused as the artifact hash; the hash comes from the final bytes.
 - A new artifact identity can affect shell permissions, storage keys and event pointers.
 demo:
-  prompt: Convert my old signed napplet manifest to the current format.
+  prompt: "Convert my old signed napplet manifest to the current format."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-migrate'

@@ -1,0 +1,52 @@
+# Website and README card for skills/stealth/. Kept out of the skill folder so it isn't installed into agents.
+# scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+category: privacy
+order: 50
+name: Stealth
+tagline: See the privacy leaks in your Bitcoin wallet, checked against your own node.
+summary: Audit a Bitcoin wallet, address list or set of coins with Stealth against your own Bitcoin Core
+  node, and explain each finding, its severity and its correction.
+readme: Auditing a Bitcoin wallet's on-chain privacy (address reuse, change detection, input merging, dust)
+  on your own node.
+tool: Stealth (stealth-cli and stealth-api)
+upstream: https://github.com/stealth-bitcoin/stealth
+example_prompt: Audit my Bitcoin wallet's privacy with Stealth on my own node.
+what_for: Find the on-chain patterns that link your coins and reveal your wallet, such as reused addresses,
+  identifiable change and merged inputs, and get what to do about each. Chain data comes from your own
+  node, never from an explorer.
+needs: Stealth built with Rust; your own Bitcoin Core node with RPC access and txindex=1
+prompts:
+- Audit my Bitcoin wallet's privacy with Stealth on my own node.
+- My descriptor is in wallet.json. Scan it without reading the file or the report.
+- I started this session through Key Redactor. Audit the wallet in wallet.json.
+- Did I reuse any of these addresses?
+- Check these three coins before I spend them together.
+- Explain the HIGH findings in this Stealth report and what I should change.
+caveats:
+- The model provider sees your xpub and report unless you use a local model, files the agent does
+  not read, or Key Redactor's filter with --mask32, which replaces keys, addresses and txids, not
+  amounts.
+- Chain data comes only from your node; addresses and txids are never looked up on an explorer.
+- Each scan leaves a wallet with the scanned keys on the node's disk until you remove it.
+- Needs txindex=1; without it a scan of confirmed history stops with an error.
+demo:
+  prompt: Audit my Bitcoin wallet's privacy with Stealth on my own node.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: stealth'
+  - kind: caveat
+    text: Your xpub and the report would pass through this model's provider. Put the descriptor in a file
+      and the scan keeps both out of the chat.
+  - kind: run
+    text: Scans the descriptor file against your node, report and errors to files it does not read
+    cmd: stealth-cli scan --descriptors "/absolute/path/to/descriptors.json" --rpc-url "$BITCOIN_RPC_URL"
+      --rpc-cookie "$BITCOIN_RPC_COOKIE" --format json > stealth-report.json 2> stealth-error.txt; echo
+      "exit $?"
+  - kind: check
+    text: 'Exit 1: the scan found leaks; open stealth-report.json to read them with their corrections'
+  - kind: confirm
+    text: Remove the scan wallet Stealth left in your node's wallet directory?
+    action: Remove
+  result: A privacy report of your wallet in a file only you read, built from your own node, and no scan
+    wallet left behind.
+music: null

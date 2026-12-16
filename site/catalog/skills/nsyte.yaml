@@ -8,24 +8,24 @@ summary: Deploy, inspect, update and remove static websites (nsites) on Nostr re
 readme: Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers.
 tool: nsyte
 upstream: https://github.com/sandwichfarm/nsyte
-example_prompt: Deploy my ./dist folder as an nsite and give me the link.
+example_prompt: "Deploy my ./dist folder as an nsite and give me the link."
 what_for: Turn a built static site into an nsite. Files go to Blossom servers, a signed manifest goes to
   Nostr relays, and any nsite gateway can serve it.
 needs: The nsyte CLI (Homebrew, Scoop, AUR or a pinned release binary) and a Nostr signer, preferably a NIP-46 bunker
 prompts:
-- Deploy my ./dist folder as an nsite and give me the link.
-- Set up nsyte for this project using my bunker.
-- Show me what would be published before you deploy.
-- Check whether my nsite reached all my relays and Blossom servers.
-- Replace just index.html on my published site.
-- Why is my nsite showing the old version?
+- "Deploy my ./dist folder as an nsite and give me the link."
+- "Set up this nsyte project to sign through my bunker."
+- "Scan dist for secrets and show me a dry run before publishing."
+- "Check whether my nsite reached all my relays and Blossom servers."
+- "Replace just index.html on my published site."
+- "My nsite still shows the old page. Find out why."
 caveats:
 - Secrets (nsec, nbunksec, bunker URLs) are never printed or committed; signing goes through a bunker or an environment variable.
 - Only the build directory is deployed; run nsyte scan on it first to catch leaked secrets.
 - delete and undeploy are irreversible and need your explicit confirmation.
 - Relays and Blossom servers come from your config; the skill does not invent endpoints.
 demo:
-  prompt: Deploy my ./dist folder as an nsite and give me the link.
+  prompt: "Deploy my ./dist folder as an nsite and give me the link."
   steps:
   - kind: match
     text: 'Recognized the skill: nsyte'

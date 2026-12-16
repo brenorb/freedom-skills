@@ -1,15 +1,15 @@
 ---
 name: napplet-test
 description: Use to verify a napplet before publishing - build, run protocol conformance with napplet-conformance (real Chromium, reference shell), interpret failures, audit the OUTBOX-first boundaries and forbidden browser-authority surfaces, confirm the single-file artifact, run the applet UI checks (no title header, four frame sizes, both themes, minimum notice), scenario smoke tests, Paja preview, and CI wiring. Run after napplet-build, before shipping.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-test"
 ---
 

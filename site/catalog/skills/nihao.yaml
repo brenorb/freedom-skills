@@ -8,23 +8,23 @@ summary: Nostr identity setup and health checks, with optional Cashu wallet conf
 readme: Nostr identity setup and health checks, with optional Cashu wallet configuration.
 tool: nihao
 upstream: https://github.com/dergigi/nihao
-example_prompt: Check how healthy my npub is and tell me what to fix.
+example_prompt: "Check my npub and tell me what is missing from its setup."
 what_for: Create a complete Nostr identity in one command (profile, relays, lightning address, Cashu wallet)
   or score an existing npub's health and see what's missing.
 needs: Go 1.21+ to build nihao (go install github.com/dergigi/nihao@latest)
 prompts:
-- Check how healthy my npub is and tell me what to fix.
-- Create a Nostr identity for my bot called Scout and save the key safely.
-- Back up my Nostr profile and relay lists to identity.json.
-- Is my NIP-05 and lightning address actually working?
-- Check my npub using only my own relays.
+- "Check my npub and tell me what is missing from its setup."
+- "Create a Nostr identity for my bot Scout and save the key safely."
+- "Back up my profile and relay lists to identity.json."
+- "Check whether my NIP-05 and Lightning address are working."
+- "Run the health check using only my own relays."
 caveats:
 - The nsec cannot be recovered if lost; use --nsec-file or --nsec-cmd to store it.
 - Avoid passing a raw nsec as an argument; prefer --stdin or --nsec-cmd.
 - 'Setup publishes your profile, relay lists, follows and a first #nihao note to public relays.'
 - Built from source with go install; no pre-built binaries are downloaded.
 demo:
-  prompt: Check how healthy my npub is and tell me what to fix.
+  prompt: "Check my npub and tell me what is missing from its setup."
   steps:
   - kind: match
     text: 'Recognized the skill: nihao'

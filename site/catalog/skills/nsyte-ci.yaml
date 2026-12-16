@@ -8,23 +8,23 @@ summary: Deploy nsites from CI/CD pipelines with a revocable nbunksec credential
 readme: Deploying nsites from GitHub Actions, GitLab CI, or other pipelines with revocable credentials and pinned nsyte releases.
 tool: nsyte
 upstream: https://github.com/sandwichfarm/nsyte
-example_prompt: Set up a GitHub Action that deploys my nsite on every push to main.
+example_prompt: "Set up a GitHub Action that deploys my nsite on every push to main."
 what_for: Automate nsite deploys from a pipeline, using a CI credential you can revoke from your signer app,
   a pinned nsyte version and a secrets scan before anything is published.
 needs: An existing nsyte project, a NIP-46 signer app that stays online during runs, and a CI secret for the nbunksec credential
 prompts:
-- Set up a GitHub Action that deploys my nsite on every push to main.
-- Deploy my nsite from GitLab CI.
-- Tag each release of my site with an nsyte snapshot.
-- My nsite CI job hangs at "waiting for bunker". Why?
-- Review my nsite-action workflow for problems.
+- "Set up a GitHub Action that deploys my nsite on every push to main."
+- "Deploy the dist folder from my GitLab CI pipeline."
+- "Create an nsyte snapshot after each successful release."
+- "My deploy job hangs while waiting for the bunker. Fix the CI authentication."
+- "Review my nsite-action workflow for leaked secrets and unpinned versions."
 caveats:
 - You run nsyte ci and store the nbunksec yourself; the agent never handles the credential.
 - Never put a raw nsec or hex key in CI; an nbunksec can be revoked in the signer app.
 - nsite-action skips the secrets scan by default; the skill sets skip_secrets_scan to "false".
 - Pin the nsyte version; the action defaults to latest.
 demo:
-  prompt: Set up a GitHub Action that deploys my nsite on every push to main.
+  prompt: "Set up a GitHub Action that deploys my nsite on every push to main."
   steps:
   - kind: match
     text: 'Recognized the skill: nsyte-ci'

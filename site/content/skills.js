@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "sharing",
@@ -37,6 +37,12 @@ window.FREEDOM_SKILLS = {
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
       "count": 3
+    },
+    {
+      "id": "learning",
+      "name": "Self-learning and homeschooling",
+      "blurb": "Learn and teach outside institutions.",
+      "count": 1
     },
     {
       "id": "developer",
@@ -52,7 +58,7 @@ window.FREEDOM_SKILLS = {
       "category": "communication",
       "summary": "BitChat Bluetooth mesh, direct messages, daemon receiving, geohash channels, and location-scoped messaging.",
       "tagline": "Message people nearby over Bluetooth mesh — no internet, no accounts.",
-      "example_prompt": "Post \"meeting moved to 7pm\" in the BitChat mesh and keep listening for replies.",
+      "example_prompt": "Start BitChat as clanker and tell me who is nearby.",
       "tool": "bitchat CLI",
       "upstream": "https://github.com/brenorb/bitchat-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitchat"
@@ -63,7 +69,7 @@ window.FREEDOM_SKILLS = {
       "category": "communication",
       "summary": "Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.",
       "tagline": "Post, reply, DM, and publish long-form on Nostr from the command line.",
-      "example_prompt": "Publish this draft as a long-form Nostr article from my writing account.",
+      "example_prompt": "Publish article.md as a long-form Nostr post from my writing account.",
       "tool": "nostr (xdamman/nostr-cli)",
       "upstream": "https://github.com/xdamman/nostr-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nostr-cli"
@@ -74,7 +80,7 @@ window.FREEDOM_SKILLS = {
       "category": "communication",
       "summary": "Nostr identity setup and health checks, with optional Cashu wallet configuration.",
       "tagline": "Create a complete Nostr identity in one command, or score an existing one 0–8.",
-      "example_prompt": "Check how healthy my npub is and tell me what to fix.",
+      "example_prompt": "Check my npub and tell me what is missing from its setup.",
       "tool": "nihao",
       "upstream": "https://github.com/dergigi/nihao",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nihao"
@@ -96,7 +102,7 @@ window.FREEDOM_SKILLS = {
       "category": "money",
       "summary": "Write, compile, execute, and debug Bitcoin Script with btcdeb, btcc, and tap; inspect stacks, hashes, and experimental Taproot constructions.",
       "tagline": "Step through Bitcoin Script one opcode at a time.",
-      "example_prompt": "Debug why this 2-of-3 multisig script fails verification.",
+      "example_prompt": "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files.",
       "tool": "btcdeb",
       "upstream": "https://github.com/bitcoin-core/btcdeb",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/btcdeb"
@@ -140,7 +146,7 @@ window.FREEDOM_SKILLS = {
       "category": "money",
       "summary": "Money Dev Kit Lightning checkout in Next.js App Router applications.",
       "tagline": "Add Lightning checkout to a Next.js App Router app.",
-      "example_prompt": "Add a Lightning checkout button to my pricing page.",
+      "example_prompt": "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app.",
       "tool": "@moneydevkit/nextjs",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-nextjs-checkout"
@@ -151,7 +157,7 @@ window.FREEDOM_SKILLS = {
       "category": "money",
       "summary": "Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.",
       "tagline": "Add Lightning checkout to a Replit Vite + Express app.",
-      "example_prompt": "Make my Replit app accept Lightning payments.",
+      "example_prompt": "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit app.",
       "tool": "@moneydevkit/replit",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-replit-checkout"
@@ -162,7 +168,7 @@ window.FREEDOM_SKILLS = {
       "category": "money",
       "summary": "Query published Bitcoin UTXOs with the native two-server DPF wrapper or the public browser app, with explicit provider dependencies and verification limits.",
       "tagline": "Look up Bitcoin address UTXOs privately and report the dataset height.",
-      "example_prompt": "Look up this Bitcoin address privately and tell me the dataset height and verification status.",
+      "example_prompt": "Look up this Bitcoin address privately and show its unspent outputs.",
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
@@ -173,7 +179,7 @@ window.FREEDOM_SKILLS = {
       "category": "privacy",
       "summary": "Install, configure, tune, and verify the paired Rampart hooks for reducing sensitive-data exposure in agent workflows.",
       "tagline": "Redact personal data before it reaches the model, restore it after.",
-      "example_prompt": "Set up Rampart so names and emails never reach the model.",
+      "example_prompt": "Set up Rampart to redact names and emails before they reach the model.",
       "tool": "Rampart hooks (this repo)",
       "upstream": "https://github.com/brenorb/freedom-skills/tree/main/hooks/rampart-pre-send",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/rampart-hook-configurator"
@@ -184,7 +190,7 @@ window.FREEDOM_SKILLS = {
       "category": "privacy",
       "summary": "Cloudflare's multi-phase codebase security audits with independent verification, coverage tracking, and structured findings.",
       "tagline": "Multi-phase security audits with independent verification.",
-      "example_prompt": "Run a full security audit of this repo and write up the findings.",
+      "example_prompt": "Run a full security audit of this repo and write up confirmed findings with evidence.",
       "tool": "Cloudflare security-audit-skill",
       "upstream": "https://github.com/cloudflare/security-audit-skill",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/security-audit"
@@ -206,10 +212,21 @@ window.FREEDOM_SKILLS = {
       "category": "privacy",
       "summary": "Time-locking, inspecting, and decrypting files with timelock.sh.",
       "tagline": "Encrypt a file so nobody — not even you — can open it before a set time.",
-      "example_prompt": "Lock this letter so it can't be opened for two weeks.",
+      "example_prompt": "Lock this letter so it cannot be opened for two weeks.",
       "tool": "timelock.sh",
       "upstream": "https://timelock.sh",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/timelock-sh"
+    },
+    {
+      "slug": "stealth",
+      "name": "Stealth",
+      "category": "privacy",
+      "summary": "Audit a Bitcoin wallet, address list or set of coins with Stealth against your own Bitcoin Core node, and explain each finding, its severity and its correction.",
+      "tagline": "See the privacy leaks in your Bitcoin wallet, checked against your own node.",
+      "example_prompt": "Audit my Bitcoin wallet's privacy with Stealth on my own node.",
+      "tool": "Stealth (stealth-cli and stealth-api)",
+      "upstream": "https://github.com/stealth-bitcoin/stealth",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/stealth"
     },
     {
       "slug": "hosted-nowhere",
@@ -217,7 +234,7 @@ window.FREEDOM_SKILLS = {
       "category": "sharing",
       "summary": "Create and operate Nowhere pages — messages, drops, events, fundraisers, petitions, forums, SVG art — through one app router, with CLI and browser workflows.",
       "tagline": "Publish pages that live in the link itself — no server to seize.",
-      "example_prompt": "Make a Nowhere fundraiser page for the community garden.",
+      "example_prompt": "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds.",
       "tool": "nowhere-cli",
       "upstream": "https://github.com/brenorb/nowhere-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/hosted-nowhere"
@@ -228,7 +245,7 @@ window.FREEDOM_SKILLS = {
       "category": "sharing",
       "summary": "Share local files through temporary peer-to-peer links with FilePizza.",
       "tagline": "Send a file browser-to-browser. Nothing is uploaded to a cloud.",
-      "example_prompt": "Give me a peer-to-peer link for this 2 GB video.",
+      "example_prompt": "Give me a peer-to-peer download link for this 2 GB video.",
       "tool": "filepizza-cli",
       "upstream": "https://github.com/brenorb/filepizza-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/p2p-transfer-filepizza"
@@ -239,7 +256,7 @@ window.FREEDOM_SKILLS = {
       "category": "sharing",
       "summary": "Send and receive files or folders with croc's encrypted live transfer.",
       "tagline": "Send files between two computers with an encrypted transfer and a one-time code.",
-      "example_prompt": "Use croc to send this zip to my other computer.",
+      "example_prompt": "Send backup.zip to my other computer with croc and give me the receive code.",
       "tool": "croc",
       "upstream": "https://github.com/schollz/croc",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/croc"
@@ -250,7 +267,7 @@ window.FREEDOM_SKILLS = {
       "category": "sharing",
       "summary": "Archiving webpages, checking snapshots, creating stable citation links, and batch archiving URLs.",
       "tagline": "Save a page to the Wayback Machine before it disappears.",
-      "example_prompt": "Archive these 40 links and give me citation URLs.",
+      "example_prompt": "Archive the links in sources.txt and give me stable citation URLs.",
       "tool": "Internet Archive Wayback Machine",
       "upstream": "https://web.archive.org",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/wayback-archive"
@@ -261,7 +278,7 @@ window.FREEDOM_SKILLS = {
       "category": "sharing",
       "summary": "Timestamp files with OpenTimestamps, generate and upgrade .ots proofs, and verify a file digest was attested in Bitcoin.",
       "tagline": "Prove a file existed at a point in time, anchored in Bitcoin.",
-      "example_prompt": "Timestamp this contract and verify the proof next week.",
+      "example_prompt": "Timestamp contract.pdf and give me the .ots proof.",
       "tool": "OpenTimestamps client",
       "upstream": "https://github.com/opentimestamps/opentimestamps-client",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/opentimestamps"
@@ -305,7 +322,7 @@ window.FREEDOM_SKILLS = {
       "category": "research",
       "summary": "Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks.",
       "tagline": "Passive domain reconnaissance. No API keys, no noise.",
-      "example_prompt": "Who's behind this phishing domain and what else do they run?",
+      "example_prompt": "Who registered this phishing domain, and what can we learn from its public DNS and certificates?",
       "tool": "Python stdlib",
       "upstream": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel"
@@ -331,6 +348,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "loopky",
+      "name": "Loopky",
+      "category": "learning",
+      "summary": "Build, import, illustrate and publish Loopky flashcard decks, including language decks with Listen and Speak, stored on the learner's own Pubky homeserver.",
+      "tagline": "Turn any topic into spaced-repetition flashcards you study on your phone.",
+      "example_prompt": "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "tool": "loopky CLI or the Loopky connector",
+      "upstream": "https://github.com/jvsena42/loopky",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/loopky"
     },
     {
       "slug": "mo-ux-vibedesign-btc",
@@ -360,7 +388,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Run packages, search nixpkgs, work with flakes and dev shells, debug expressions, and build NixOS or Home Manager changes before applying them.",
       "tagline": "Run tools without installing them and build reproducible development environments.",
-      "example_prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "example_prompt": "Create a flake dev shell with Node.js 22 and pnpm for this web app.",
       "tool": "Nix CLI",
       "upstream": "https://github.com/olafkfreund/nix-skills",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/nix"
@@ -382,7 +410,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid with Simplex 0.3.0, the standard library, fuzz tests, and regtest guidance.",
       "tagline": "Write and test Liquid spending conditions with SimplicityHL and Simplex.",
-      "example_prompt": "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
+      "example_prompt": "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "tool": "Simplex CLI and Rust/Cargo",
       "upstream": "https://github.com/BlockstreamResearch/smplx",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/simplicityhl-simplex"
@@ -404,7 +432,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Design applet interfaces that work from compact widgets to full panes.",
       "tagline": "Napplet layouts with no title header that work from tiny widget to full screen.",
-      "example_prompt": "Make my napplet look right at any size.",
+      "example_prompt": "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout.",
       "tool": "@napplet/cli",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-ui"
@@ -426,7 +454,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Reference current `@napplet/sdk` calls, domains, and optional capability handling.",
       "tagline": "The right @napplet/sdk call for each job, with fallbacks when a domain is missing.",
-      "example_prompt": "How do I load a user's last 20 notes in my napplet?",
+      "example_prompt": "Load the logged-in user's last 20 notes in my napplet.",
       "tool": "@napplet/sdk",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-sdk"
@@ -437,7 +465,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Implement NAP-INC and NAP-INTENT handoff, delivery, and archetype metadata.",
       "tagline": "Let your napplets hand notes, profiles and DMs to each other.",
-      "example_prompt": "Open a profile in another napplet when I click an author.",
+      "example_prompt": "Open the profile napplet when I click an author in my feed.",
       "tool": "@napplet/sdk",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-interop"
@@ -448,7 +476,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Map an existing Nostr app into napplet boundaries for migration.",
       "tagline": "Turn an existing Nostr web app into focused, sandboxed napplets.",
-      "example_prompt": "Port my Nostr client into a napplet.",
+      "example_prompt": "Plan how to split my React Nostr client into feed, composer and profile napplets.",
       "tool": "@napplet/cli",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-port"
@@ -481,7 +509,7 @@ window.FREEDOM_SKILLS = {
       "category": "developer",
       "summary": "Run conformance, UI, and safety checks before shipping a napplet.",
       "tagline": "Conformance, boundary and UI checks before you publish a napplet.",
-      "example_prompt": "Run conformance tests on my napplet before I ship it.",
+      "example_prompt": "Run conformance tests on my reading-list napplet before I publish it.",
       "tool": "napplet-conformance",
       "upstream": "https://github.com/napplet/web",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/napplet-test"
@@ -501,10 +529,188 @@ window.FREEDOM_SKILLS = {
         "Pi",
         "Goose"
       ],
+      "description": "Connect an agent you already run to White Noise through the maintained Marmot connectors. Give the agent its own Nostr identity, then add it to a direct message or group to chat with it from White Noise.",
+      "needs": "A supported agent runtime on the machine where the connector will run, and White Noise to chat with the agent.",
+      "detail_url": "entry.html?connector=whitenoise",
       "upstream": "https://github.com/marmot-protocol/mdk/tree/master/integrations",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/connectors/whitenoise",
       "prompt_url": "https://github.com/brenorb/freedom-skills/blob/main/connectors/whitenoise/PROMPT.md",
       "prompt": "Connect an agent runtime on this machine to White Noise encrypted chats using the maintained Marmot connectors. Do not write, copy or modify connector code.\n\n1. Read the upstream guide first: <https://github.com/marmot-protocol/mdk/blob/master/integrations/README.md>. It is the source of truth for supported runtimes, prerequisites, the current release, commands and troubleshooting. If anything here disagrees with it, follow the guide.\n2. Ask which one runtime I want to connect: Hermes, OpenClaw, Claude Code, Codex, OpenCode, Pi or Goose. Install only that one.\n3. Ask for the White Noise account (`npub`) that may invite and message the agent.\n4. Check the guide's prerequisites for that runtime: the runtime is installed, signed in and working, and the OS and architecture are supported. Report what is missing. Do not install or sign in to the runtime unless I ask.\n5. Install with the guide's verified-installer helper: download the installer and its adjacent `.sha256` from the `marmot-protocol/mdk` release, verify the checksum, and only then run the local file. Never pipe a download into a shell. Use the release version the guide documents; do not invent or reuse a version from memory.\n6. When the install finishes, show me the agent's new White Noise identity (`npub`) so I can add it in White Noise and invite it to a DM or group. Do not send invitations or messages on my behalf unless I ask.\n7. Run the guide's first-install verification and tell me the result, including anything you could not check, such as the relay list on my phone.\n8. If something breaks, read the selected connector's README and the guide before changing the service, runtime, allowlist or account configuration.\n\nRules:\n\n- Keep the default isolation: one identity, home and service per connector. Share an account or socket across runtimes only if I ask, and then follow the guide.\n- An accepted invite is not permission to run the agent. Keep the sender allowlist, and never widen it without my explicit instruction.\n- Never ask for, print or store my White Noise private key (`nsec`).\n- For ordinary Nostr identity or messaging tasks, use the Nostr tools instead of this connector.\n"
+    }
+  ],
+  "hooks": [
+    {
+      "slug": "crypto-privacy",
+      "name": "Key Redactor",
+      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.",
+      "works_with": [
+        "Agent harnesses that run request and response commands"
+      ],
+      "keywords": [
+        "Crypto Privacy",
+        "Codex CLI",
+        "Claude Code",
+        "Oh My Pi",
+        "OMP",
+        "Bitcoin",
+        "Lightning",
+        "LN",
+        "Silent Payments",
+        "BIP39",
+        "seed phrase",
+        "Nostr",
+        "Liquid",
+        "Cashu",
+        "Fedimint",
+        "Ark",
+        "Spark",
+        "Taproot Assets",
+        "redaction"
+      ],
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
+      "description": "In filter mode, Key Redactor swaps recognized wallet data for placeholders on the way to the model. Repeated values use the same placeholder within a session. Configured local tools receive the originals. Tool results are filtered again, and ordinary replies keep the placeholders.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
+      "caveats": [
+        "Choose filter mode to redact or trusted mode to pass values through.",
+        "Filter mode covers text routed through the hook. Local tools and client logs can still see originals.",
+        "Unlabelled 32-byte hex generally requires --mask32. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition."
+      ],
+      "example": {
+        "intro": "This read-only example uses a public Bitcoin testnet address. The sample placeholder is illustrative. In a real session, your hook issues its own.",
+        "steps": [
+          {
+            "title": "You paste two addresses",
+            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\nRefund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"
+          },
+          {
+            "title": "The model receives placeholders",
+            "text": "The matching placeholders let the model see that both fields contain the same address.",
+            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\nRefund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"
+          },
+          {
+            "title": "The model calls a configured local tool",
+            "code": "bitcoin-cli -testnet validateaddress 'CPRV_7f194dfc26934d35b8529c3e31a8cd69_END'"
+          },
+          {
+            "title": "The local shell receives the original address",
+            "text": "Key Redactor restores the address before the tool runs.",
+            "code": "bitcoin-cli -testnet validateaddress 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn'"
+          },
+          {
+            "title": "The model sees the filtered result",
+            "text": "This excerpt preserves the validation result and masks the address again. The model can answer that both fields use the same valid testnet address.",
+            "code": "{\"isvalid\":true,\"address\":\"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\"}"
+          }
+        ]
+      },
+      "coverage": [
+        {
+          "title": "Bitcoin and Silent Payments",
+          "text": "Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…)."
+        },
+        {
+          "title": "Wallet keys and recovery phrases",
+          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work."
+        },
+        {
+          "title": "Descriptors and transactions",
+          "text": "Keys and other sensitive components of multisig, Miniscript, and Taproot descriptors, plus labelled txids, wtxids, outpoints, and Base64 PSBT and PSET payloads. Descriptor structure and output indices stay visible."
+        },
+        {
+          "title": "Lightning and reusable payment names",
+          "text": "BOLT11 invoices, BOLT12 offers, invoice requests, invoices, and payer proofs, LNURL, Lightning addresses, BIP353 names, and BIP47 and BIP351 payment codes. Recognized destinations can also be masked inside supported payment URIs."
+        },
+        {
+          "title": "Nostr",
+          "text": "npub and nsec keys, ncryptsec encrypted keys, note, nprofile, nevent, naddr, and nrelay references, and Nostr Wallet Connect credentials."
+        },
+        {
+          "title": "Liquid and Elements",
+          "text": "Standard and confidential addresses, including Blech32 and Blech32m, plus labelled blinding keys and factors and SLIP77 master blinding keys. Custom networks can be configured explicitly."
+        },
+        {
+          "title": "Ark, Spark, and Taproot Assets",
+          "text": "Arkade and Bark Ark receive addresses, ArkNote bearer strings, Spark addresses including legacy prefixes, and Lightning Labs Taproot Assets receive addresses."
+        },
+        {
+          "title": "Cashu and Fedimint",
+          "text": "Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites."
+        }
+      ],
+      "coverage_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats",
+      "detail_url": "entry.html?hook=crypto-privacy"
+    },
+    {
+      "slug": "rampart-pre-send",
+      "name": "Rampart Hook Pair",
+      "tagline": "Redact selected personal information before model requests and restore it in replies.",
+      "works_with": [
+        "Agent harnesses that run request and response commands"
+      ],
+      "keywords": [
+        "PII",
+        "privacy",
+        "redaction"
+      ],
+      "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/rampart-pre-send/README.md",
+      "description": "Rampart masks selected personal information before sending text or JSON to a model. Its companion hook restores the values in the model reply. Both hooks use the same local session so repeated values keep the same placeholder.",
+      "needs": "Install the npm dependencies and configure both hooks with the same session ID and session directory.",
+      "caveats": [
+        "The hooks cover text and JSON fields that the harness passes through them. Attachments and skipped fields fall outside that scan.",
+        "Session files store the original values locally so the reply can be restored. Keep that directory private and clear it when the session ends.",
+        "Detection can miss personal information. A configured keep rule can also leave detected values visible to the model."
+      ],
+      "example": {
+        "intro": "This example uses a reserved example.com address and a simulated model reply. The hooks transform the draft text locally.",
+        "steps": [
+          {
+            "title": "You ask for a draft",
+            "code": "Draft an appointment confirmation for alice@example.com.\nInclude alice@example.com as the contact address."
+          },
+          {
+            "title": "The model receives placeholders",
+            "text": "The same email address becomes the same placeholder in both places.",
+            "code": "Draft an appointment confirmation for [EMAIL_1].\nInclude [EMAIL_1] as the contact address."
+          },
+          {
+            "title": "The model returns a draft with the placeholder",
+            "code": "Your appointment is confirmed. For questions, email [EMAIL_1]."
+          },
+          {
+            "title": "You see the restored draft",
+            "text": "The post-send hook uses the shared local session to restore the address before the reply is displayed.",
+            "code": "Your appointment is confirmed. For questions, email alice@example.com."
+          }
+        ]
+      },
+      "coverage": [
+        {
+          "title": "Names and contact details",
+          "text": "Given names, surnames, email addresses, and phone numbers."
+        },
+        {
+          "title": "Street addresses",
+          "text": "Building numbers, street names, and apartment or unit details. City, state, and ZIP or postal code remain visible by default."
+        },
+        {
+          "title": "Government and tax identifiers",
+          "text": "US Social Security numbers, tax IDs such as Brazilian CPF in context, government ID numbers, passport numbers, and driver’s license numbers."
+        },
+        {
+          "title": "Payment and bank details",
+          "text": "Credit card numbers, plus bank account and routing numbers when the surrounding text identifies them."
+        },
+        {
+          "title": "Links and network addresses",
+          "text": "URLs and IP addresses in scanned text. Structural JSON fields like url, image_url, and file_id are skipped by default."
+        },
+        {
+          "title": "Languages",
+          "text": "The model is scoped to English, Spanish, French, German, Italian, Portuguese, and Dutch. Context and spelling can affect detection, especially for names and addresses."
+        }
+      ],
+      "coverage_url": "https://github.com/nationaldesignstudio/rampart/blob/master/WHITEPAPER.md#24-defense-in-depth",
+      "detail_url": "entry.html?hook=rampart-pre-send"
     }
   ]
 };

@@ -4,15 +4,15 @@
     "install": "npx skills add brenorb/freedom-skills -s bitchat",
     "what_for": "Chat with people nearby over Bluetooth mesh with no internet, send direct messages and files, and join location-based channels over Nostr.",
     "prompts": [
-      "Start the BitChat listener as 'clanker' and tell me who's nearby.",
-      "Show the last 20 messages in the public mesh chat.",
-      "DM @bob on BitChat: 'running 10 minutes late'.",
+      "Start BitChat as clanker and tell me who is nearby.",
+      "Post in the mesh that the meeting moved to 7pm, and keep listening for replies.",
+      "DM @bob on BitChat that I am running 10 minutes late.",
       "Send this photo to @bob over BitChat.",
-      "Join the geohash channel for my city and show what people are saying.",
-      "Run BitChat's doctor and tell me if Bluetooth is working."
+      "Join the geohash channel for my city and show the latest messages.",
+      "BitChat is not finding anyone. Check whether Bluetooth is working."
     ],
     "demo": {
-      "prompt": "Post \"meeting moved to 7pm\" in the BitChat mesh and keep listening for replies.",
+      "prompt": "Post in the mesh that the meeting moved to 7pm, and keep listening for replies.",
       "steps": [
         {
           "kind": "match",
@@ -59,14 +59,15 @@
     "what_for": "Post notes, replies, DMs and long-form articles on Nostr from the terminal, manage follows and relays, and stream events as JSON for bots.",
     "prompts": [
       "Publish article.md as a long-form Nostr post from my writing account.",
-      "Reply 'Nice post' to this note, but show me a dry run first.",
-      "Send a Nostr DM to alice saying the call is at 3pm.",
-      "Show alice's Nostr profile.",
+      "Reply to this note saying I will be at the meetup. Show me the draft first.",
+      "Post this video on Nostr with a caption about yesterday's meetup.",
+      "DM Alice on Nostr that the call is at 3pm.",
+      "Show Alice's profile and follow her from my personal account.",
       "Stream new notes from the last hour as JSONL.",
       "Which relays is my bot account using?"
     ],
     "demo": {
-      "prompt": "Publish this draft as a long-form Nostr article from my writing account.",
+      "prompt": "Publish article.md as a long-form Nostr post from my writing account.",
       "steps": [
         {
           "kind": "match",
@@ -103,7 +104,8 @@
       "Never put an nsec in shell arguments; prefer interactive nostr login for real keys.",
       "Uses --dry-run before publishing when available, then asks before the real send.",
       "nostr dm sends NIP-17 gift-wrapped DMs by default; --nip04 only when the other side needs it.",
-      "--watch streams keep running; bound them with --since or stop them."
+      "--watch streams keep running; bound them with --since or stop them.",
+      "Images and videos are uploaded with the blossom-cli skill first, then attached by URL with an imeta tag."
     ],
     "needs": "nostr CLI (xdamman/nostr-cli) with at least one local account",
     "music": null
@@ -113,14 +115,14 @@
     "install": "npx skills add brenorb/freedom-skills -s nihao",
     "what_for": "Create a complete Nostr identity in one command (profile, relays, lightning address, Cashu wallet) or score an existing npub's health and see what's missing.",
     "prompts": [
-      "Check how healthy my npub is and tell me what to fix.",
-      "Create a Nostr identity for my bot called Scout and save the key safely.",
-      "Back up my Nostr profile and relay lists to identity.json.",
-      "Is my NIP-05 and lightning address actually working?",
-      "Check my npub using only my own relays."
+      "Check my npub and tell me what is missing from its setup.",
+      "Create a Nostr identity for my bot Scout and save the key safely.",
+      "Back up my profile and relay lists to identity.json.",
+      "Check whether my NIP-05 and Lightning address are working.",
+      "Run the health check using only my own relays."
     ],
     "demo": {
-      "prompt": "Check how healthy my npub is and tell me what to fix.",
+      "prompt": "Check my npub and tell me what is missing from its setup.",
       "steps": [
         {
           "kind": "match",
@@ -161,11 +163,11 @@
     "what_for": "Send Signal messages and files to people or groups from your computer, through a linked device on your own Signal account.",
     "prompts": [
       "Send the signed PDF to Ana on Signal.",
-      "Message the Book Club group: 'Thursday at 7, my place.'",
-      "Send me a note-to-self on Signal to check it's working.",
+      "Tell the Book Club group we are meeting at my place on Thursday at 7.",
+      "Send a Signal note-to-self to check the connection.",
       "Link Signal on this laptop.",
       "Find Ana in my Signal contacts.",
-      "Send these three photos to Bruno on Signal."
+      "Signal says the number is not registered. Check the account and recipient."
     ],
     "demo": {
       "prompt": "Send the signed PDF to Ana on Signal.",
@@ -214,15 +216,15 @@
     "install": "npx skills add brenorb/freedom-skills -s btcdeb",
     "what_for": "Write, compile, run and step through Bitcoin Script, check real signatures against transactions, and try Taproot constructions. For learning and debugging, not wallets.",
     "prompts": [
-      "Debug why this 2-of-3 multisig script fails verification.",
-      "Does OP_3 OP_DUP OP_ADD OP_6 OP_EQUAL leave true on the stack?",
-      "Compile this Script to hex.",
-      "Step through this script and show the stack after each opcode.",
-      "Check this spend's signature against the previous transaction.",
-      "Build a Taproot address with two script leaves."
+      "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files.",
+      "Write a hashlock for the SHA-256 of hello, then compile it to Script hex.",
+      "Step through this script and show me the stack after each opcode.",
+      "Check this spend's signature against the previous transaction. Is the input amount wrong?",
+      "Build a Taproot example with a key-spend path and two script leaves.",
+      "Does OP_3 OP_DUP OP_ADD OP_6 OP_EQUAL leave true on the stack?"
     ],
     "demo": {
-      "prompt": "Debug why this 2-of-3 multisig script fails verification.",
+      "prompt": "My 2-of-3 multisig spend fails at OP_CHECKMULTISIG. Find out why using these transaction hex files.",
       "steps": [
         {
           "kind": "match",
@@ -269,10 +271,10 @@
     "prompts": [
       "Pay this L402 endpoint up to 500 sats and show me the receipt.",
       "Set up a Lightning wallet for my agent.",
-      "What's my agent wallet balance?",
+      "What is my agent wallet balance?",
       "Create an invoice for 1,000 sats.",
       "Send 500 sats to ana@example.com.",
-      "Show the agent wallet's recent payments."
+      "Show my recent payments and check whether the last one went through."
     ],
     "demo": {
       "prompt": "Pay this L402 endpoint up to 500 sats and show me the receipt.",
@@ -322,9 +324,9 @@
     "prompts": [
       "Put my /api/summarize route behind a 10-sat L402 paywall.",
       "Charge 5 US cents per call on my Express /api/premium endpoint.",
-      "Price my image endpoint by size, in sats.",
-      "Write an llms.txt so agents know how to pay my API.",
-      "Test that my paid route returns 402 without payment."
+      "Charge 10 sats for a small image and 50 sats for a large one on /api/image.",
+      "Write an llms.txt explaining how agents can pay for my API.",
+      "Test that /api/summarize returns 402 without payment and works with a paid request."
     ],
     "demo": {
       "prompt": "Put my /api/summarize route behind a 10-sat L402 paywall.",
@@ -372,10 +374,10 @@
     "what_for": "Connect your coding agent to the Money Dev Kit MCP server so it can create an account, manage apps, products and checkouts, and search the docs live.",
     "prompts": [
       "Connect Cursor to the Money Dev Kit MCP server.",
-      "Add the Money Dev Kit MCP to Claude Code. I already have an account.",
-      "Set up Money Dev Kit MCP in Codex and create a new account.",
-      "Install the Money Dev Kit MCP in VS Code.",
-      "Use the Money Dev Kit MCP to look up my products."
+      "Add Money Dev Kit to Claude Code using my existing account.",
+      "Set up Money Dev Kit in Codex. I need to create an account too.",
+      "List my Money Dev Kit products and find the Pro plan.",
+      "Check the status of this checkout through Money Dev Kit."
     ],
     "demo": {
       "prompt": "Connect Cursor to the Money Dev Kit MCP server.",
@@ -422,14 +424,14 @@
     "install": "npx skills add brenorb/freedom-skills -s mdk-nextjs-checkout",
     "what_for": "Add a Lightning checkout to a Next.js App Router app with Money Dev Kit: the /api/mdk route, a checkout button, a checkout page and success handling.",
     "prompts": [
-      "Add a Lightning checkout button to my pricing page.",
-      "Set up Money Dev Kit checkout in my Next.js app.",
-      "Show a thank-you page only after the payment succeeds.",
-      "My /api/mdk route is broken. Fix the checkout setup.",
-      "Use my Money Dev Kit product for the Pro plan checkout."
+      "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app.",
+      "Set up Money Dev Kit in this App Router project. I already have the credentials.",
+      "Only show the thank-you message after the checkout payment is confirmed.",
+      "The Buy button gets a 404 from /api/mdk. Fix the checkout route.",
+      "Wire the Pro button on /pricing to my existing Money Dev Kit product."
     ],
     "demo": {
-      "prompt": "Add a Lightning checkout button to my pricing page.",
+      "prompt": "Add a 10,000-sat Lightning checkout for my ebook on /books in this Next.js app.",
       "steps": [
         {
           "kind": "match",
@@ -458,7 +460,7 @@
           "action": "Apply"
         }
       ],
-      "result": "The pricing button opens a Lightning checkout page; typecheck and build pass."
+      "result": "The ebook button on /books opens a Lightning checkout page; typecheck and build pass."
     },
     "caveats": [
       "App Router only; Pages Router just when you explicitly ask for legacy support.",
@@ -474,14 +476,14 @@
     "install": "npx skills add brenorb/freedom-skills -s mdk-replit-checkout",
     "what_for": "Make a Replit app with a Vite + React client and an Express server accept Lightning payments through Money Dev Kit checkout.",
     "prompts": [
-      "Make my Replit app accept Lightning payments.",
-      "Add a Lightning checkout button to my Replit store page.",
-      "Mount the Money Dev Kit route in my Express server.",
-      "My Replit build drops @moneydevkit. Fix the bundler allowlist.",
-      "Show a success screen after a Lightning payment in my Replit app."
+      "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit app.",
+      "Mount the Money Dev Kit router in my existing Express server.",
+      "Checkout works in preview, but the Replit production build drops @moneydevkit/replit. Fix the build.",
+      "The thank-you page shows success for unpaid checkouts. Check payment before showing it.",
+      "Test the checkout end to end in Replit preview with a sandbox payment."
     ],
     "demo": {
-      "prompt": "Make my Replit app accept Lightning payments.",
+      "prompt": "Add a 5,000-sat Lightning checkout for a workshop ticket in my Replit app.",
       "steps": [
         {
           "kind": "match",
@@ -526,11 +528,12 @@
     "install": "npx skills add brenorb/freedom-skills -s bitcoin-pir",
     "what_for": "Inspect address UTXOs without disclosing the selected record to each PIR server under the chosen backend's assumptions.",
     "prompts": [
-      "Look up this Bitcoin address privately and tell me the dataset height and verification status.",
-      "Query these two public addresses with the native DPF wrapper.",
-      "Are the Bitcoin PIR public providers available?",
-      "Explain the difference between DPF and OnionPIR before querying.",
-      "Use the public browser app to look up this address with OnionPIR."
+      "Look up this Bitcoin address privately and show its unspent outputs.",
+      "Query the addresses in addresses.txt with the native client and save the results as JSON.",
+      "How old is this result, and did its Merkle proof verify?",
+      "The Bitcoin PIR query keeps timing out. Check which providers are reachable.",
+      "What privacy tradeoffs do DPF and OnionPIR have?",
+      "Use the browser app to look up this address with OnionPIR."
     ],
     "demo": {
       "prompt": "Look up this public example address and report the dataset height and verification status.",
@@ -578,14 +581,14 @@
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",
     "what_for": "Set up the paired Rampart hooks that redact names, emails and other personal data before a request reaches a hosted model, and restore them in the reply.",
     "prompts": [
-      "Set up Rampart so names and emails never reach the model.",
-      "Let URLs through Rampart but keep redacting everything else.",
-      "Placeholders aren't restored in replies. Fix my session ID wiring.",
-      "Make the pre-send hook fail closed.",
-      "Test the Rampart round trip with one real request."
+      "Set up Rampart to redact names and emails before they reach the model.",
+      "Let URLs through Rampart while keeping the other redactions.",
+      "Names come back as placeholders in replies. Check the pre-send and post-send session IDs.",
+      "Stop requests from going through when the pre-send redactor fails.",
+      "Run one request through both hooks and check that the original names are restored."
     ],
     "demo": {
-      "prompt": "Set up Rampart so names and emails never reach the model.",
+      "prompt": "Set up Rampart to redact names and emails before they reach the model.",
       "steps": [
         {
           "kind": "match",
@@ -631,14 +634,15 @@
     "install": "npx skills add brenorb/freedom-skills -s security-audit",
     "what_for": "Get a source-first security review of a codebase: real trust-boundary vulnerabilities with evidence, priority and the smallest fix, from a quick question to a full report.",
     "prompts": [
-      "Run a full security audit of this repo and write up the findings.",
-      "Is this login handler vulnerable to an auth bypass?",
-      "Do a quick-profile audit of just the src/api folder.",
-      "Review this webhook endpoint for cross-tenant data leaks.",
-      "Re-run the audit and carry over last run's findings."
+      "Run a full security audit of this repo and write up confirmed findings with evidence.",
+      "Check whether changing an invoice ID in this Express API exposes another customer's data.",
+      "Could a forged payment webhook mark an unpaid order as paid in src/api/webhooks.ts?",
+      "Do a quick security review of src/auth, especially password-reset token reuse.",
+      "Re-run the audit after these fixes and carry over findings that are still open.",
+      "Explain whether this login handler can be bypassed and what would need to change."
     ],
     "demo": {
-      "prompt": "Run a full security audit of this repo and write up the findings.",
+      "prompt": "Run a full security audit of this repo and write up confirmed findings with evidence.",
       "steps": [
         {
           "kind": "match",
@@ -680,9 +684,10 @@
     "prompts": [
       "Scan this skills repo before I install anything from it.",
       "Run a quick static scan of ./skills/signal-cli.",
-      "Do a deeper scan using my Claude Code login.",
-      "Add a SkillSpector check to our CI.",
-      "This skill got DO_NOT_INSTALL. Is that real or noise?"
+      "Do a deeper scan of this skill using my Claude Code login.",
+      "Add SkillSpector to our CI so it flags new findings on pull requests.",
+      "This skill got DO_NOT_INSTALL. Show me the evidence and check whether it is a false positive.",
+      "Save a baseline for the findings we have already reviewed."
     ],
     "demo": {
       "prompt": "Scan this skills repo before I install anything from it.",
@@ -726,11 +731,12 @@
     "install": "npx skills add brenorb/freedom-skills -s timelock-sh",
     "what_for": "Encrypt a file so nobody, you included, can open it until a chosen UTC minute up to about 30 days ahead, using the public timelock.sh service.",
     "prompts": [
-      "Lock this letter so nobody can open it until two weeks from now.",
+      "Lock this letter so it cannot be opened for two weeks.",
       "Time-lock answers.zip until next Friday at 09:00 UTC.",
-      "When does this .enc file unlock?",
+      "Check when letter.txt.enc unlocks.",
       "Decrypt letter.txt.enc. It should be open by now.",
-      "Make a one-shot decrypt script my friend can run."
+      "Write a one-shot decrypt script my friend can run.",
+      "The unlock time has passed, but decryption fails. Check the file and key response."
     ],
     "demo": {
       "prompt": "Lock this letter so nobody can open it until two weeks from now.",
@@ -769,20 +775,69 @@
     "needs": "Python 3 and OpenSSL 3.x; network access to timelock.sh",
     "music": null
   },
+  "stealth": {
+    "slug": "stealth",
+    "install": "npx skills add brenorb/freedom-skills -s stealth",
+    "what_for": "Find the on-chain patterns that link your coins and reveal your wallet, such as reused addresses, identifiable change and merged inputs, and get what to do about each. Chain data comes from your own node, never from an explorer.",
+    "prompts": [
+      "Audit my Bitcoin wallet's privacy with Stealth on my own node.",
+      "My descriptor is in wallet.json. Scan it without reading the file or the report.",
+      "I started this session through Key Redactor. Audit the wallet in wallet.json.",
+      "Did I reuse any of these addresses?",
+      "Check these three coins before I spend them together.",
+      "Explain the HIGH findings in this Stealth report and what I should change."
+    ],
+    "demo": {
+      "prompt": "Audit my Bitcoin wallet's privacy with Stealth on my own node.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: stealth"
+        },
+        {
+          "kind": "caveat",
+          "text": "Your xpub and the report would pass through this model's provider. Put the descriptor in a file and the scan keeps both out of the chat."
+        },
+        {
+          "kind": "run",
+          "text": "Scans the descriptor file against your node, report and errors to files it does not read",
+          "cmd": "stealth-cli scan --descriptors \"/absolute/path/to/descriptors.json\" --rpc-url \"$BITCOIN_RPC_URL\" --rpc-cookie \"$BITCOIN_RPC_COOKIE\" --format json > stealth-report.json 2> stealth-error.txt; echo \"exit $?\""
+        },
+        {
+          "kind": "check",
+          "text": "Exit 1: the scan found leaks; open stealth-report.json to read them with their corrections"
+        },
+        {
+          "kind": "confirm",
+          "text": "Remove the scan wallet Stealth left in your node's wallet directory?",
+          "action": "Remove"
+        }
+      ],
+      "result": "A privacy report of your wallet in a file only you read, built from your own node, and no scan wallet left behind."
+    },
+    "caveats": [
+      "The model provider sees your xpub and report unless you use a local model, files the agent does not read, or Key Redactor's filter with --mask32, which replaces keys, addresses and txids, not amounts.",
+      "Chain data comes only from your node; addresses and txids are never looked up on an explorer.",
+      "Each scan leaves a wallet with the scanned keys on the node's disk until you remove it.",
+      "Needs txindex=1; without it a scan of confirmed history stops with an error."
+    ],
+    "needs": "Stealth built with Rust; your own Bitcoin Core node with RPC access and txindex=1",
+    "music": null
+  },
   "hosted-nowhere": {
     "slug": "hosted-nowhere",
     "install": "npx skills add brenorb/freedom-skills -s hosted-nowhere",
     "what_for": "Create and update shareable Nowhere pages (messages, text drops, events, fundraisers, petitions, forums, SVG art) where the whole site lives in the link.",
     "prompts": [
-      "Make a Nowhere fundraiser page for the community garden.",
-      "Turn this announcement into a Nowhere message page.",
-      "Create an event invite for Saturday's meetup.",
-      "Start a petition and tell me how many people signed.",
-      "What kind of Nowhere page is this link?",
-      "Update the event link with the new start time."
+      "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds.",
+      "Turn this announcement into a Nowhere message page I can share.",
+      "Create a Nowhere invite for Saturday's Bitcoin meetup at Cafe Central, 7–9pm.",
+      "Start a petition to keep the community library open, then check its signatures.",
+      "What kind of Nowhere page is this link, and what data is in it?",
+      "Move this Nowhere event from 7pm to 8pm and give me the new link."
     ],
     "demo": {
-      "prompt": "Make a Nowhere fundraiser page for the community garden.",
+      "prompt": "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds.",
       "steps": [
         {
           "kind": "match",
@@ -827,13 +882,13 @@
     "install": "npx skills add brenorb/freedom-skills -s p2p-transfer-filepizza",
     "what_for": "Send a file straight from your computer to someone's browser with a temporary peer-to-peer FilePizza link, without uploading it to a server.",
     "prompts": [
-      "Give me a peer-to-peer link for this 2 GB video.",
-      "Is my FilePizza share still running?",
-      "Stop seeding the file I shared earlier.",
-      "Send this zip to Ana with a direct download link."
+      "Give me a peer-to-peer download link for this 2 GB video.",
+      "Check whether the FilePizza share I started earlier is still running.",
+      "Stop seeding the video now that Ana has downloaded it.",
+      "The recipient cannot download from my FilePizza link. Check the sender and connection."
     ],
     "demo": {
-      "prompt": "Give me a peer-to-peer link for this 2 GB video.",
+      "prompt": "Give me a peer-to-peer download link for this 2 GB video.",
       "steps": [
         {
           "kind": "match",
@@ -874,13 +929,13 @@
     "install": "npx skills add brenorb/freedom-skills -s croc",
     "what_for": "Transfer files between two computers using a one-time code, without putting them in hosted storage.",
     "prompts": [
-      "Use croc to send this zip to my other computer.",
-      "Receive a croc transfer into a new folder.",
-      "Send these three photos with croc.",
-      "Help me resume an interrupted croc transfer."
+      "Send backup.zip to my other computer with croc and give me the receive code.",
+      "Receive this croc transfer into Downloads/trip-photos.",
+      "Send the whole photos folder, keeping its subfolders.",
+      "My croc transfer stopped halfway through. Help me resume it."
     ],
     "demo": {
-      "prompt": "Use croc to send this zip to my other computer.",
+      "prompt": "Send backup.zip to my other computer with croc and give me the receive code.",
       "steps": [
         {
           "kind": "match",
@@ -921,14 +976,14 @@
     "install": "npx skills add brenorb/freedom-skills -s wayback-archive",
     "what_for": "Save web pages to the Internet Archive's Wayback Machine for stable citation links, check what's already archived, or compare versions over time.",
     "prompts": [
-      "Archive these 40 links and give me citation URLs.",
+      "Archive the links in sources.txt and give me stable citation URLs.",
       "Is this article already in the Wayback Machine?",
-      "Show me the snapshot closest to January 1, 2026.",
-      "How did this page change between January and February?",
-      "List every snapshot of example.com/article."
+      "Find the snapshot of this page closest to January 1, 2026.",
+      "Compare the January and February snapshots of this pricing page.",
+      "List all the archived versions of this article."
     ],
     "demo": {
-      "prompt": "Archive these 40 links and give me citation URLs.",
+      "prompt": "Archive the links in sources.txt and give me stable citation URLs.",
       "steps": [
         {
           "kind": "match",
@@ -936,12 +991,12 @@
         },
         {
           "kind": "check",
-          "text": "Reads urls.txt: one URL per line"
+          "text": "Reads sources.txt: one URL per line"
         },
         {
           "kind": "run",
           "text": "Prepares the batch save",
-          "cmd": "python3 scripts/wayback_archive.py batch-save --input urls.txt"
+          "cmd": "python3 scripts/wayback_archive.py batch-save --input sources.txt"
         },
         {
           "kind": "caveat",
@@ -949,7 +1004,7 @@
         },
         {
           "kind": "confirm",
-          "text": "Submit 40 URLs to the Internet Archive?",
+          "text": "Submit the URLs from sources.txt to the Internet Archive?",
           "action": "Archive"
         }
       ],
@@ -969,14 +1024,14 @@
     "install": "npx skills add brenorb/freedom-skills -s opentimestamps",
     "what_for": "Prove a file existed at a point in time by anchoring its digest in Bitcoin through OpenTimestamps, then upgrade and verify the .ots proof later.",
     "prompts": [
-      "Timestamp this contract and verify the proof next week.",
-      "Is my contract.pdf.ots proof confirmed yet?",
-      "Upgrade my pending timestamp proof.",
-      "Verify this .ots proof. The file was renamed to final.pdf.",
-      "Verify my timestamp against my own Bitcoin node."
+      "Timestamp contract.pdf and give me the .ots proof.",
+      "Is contract.pdf.ots confirmed in Bitcoin yet?",
+      "Upgrade the pending proof for my report.",
+      "Verify this proof against final.pdf; the original file was renamed.",
+      "Verify the timestamp using my own Bitcoin node."
     ],
     "demo": {
-      "prompt": "Timestamp this contract and verify the proof next week.",
+      "prompt": "Timestamp contract.pdf and give me the .ots proof.",
       "steps": [
         {
           "kind": "match",
@@ -1018,10 +1073,11 @@
     "what_for": "Put files on Blossom servers under their SHA-256 hash, check every copy matches the original, replicate them to more servers, and recover them from whichever server still has them.",
     "prompts": [
       "Upload this PDF to my Blossom server and check it arrived intact.",
-      "Mirror this blob to my two backup servers.",
-      "This Blossom link is dead. Find the file on another server.",
-      "Which files have I uploaded to blossom.example.com?",
-      "Delete this blob from my server."
+      "Download this Blossom file and check that its hash matches the link.",
+      "Mirror this video to my two backup servers.",
+      "This Blossom link is dead. Find another server with the same file.",
+      "List the files on my Blossom server, with their sizes.",
+      "Delete the old version of this video from my server."
     ],
     "demo": {
       "prompt": "Upload this PDF to my Blossom server and check it arrived intact.",
@@ -1066,11 +1122,11 @@
     "what_for": "Turn a built static site into an nsite. Files go to Blossom servers, a signed manifest goes to Nostr relays, and any nsite gateway can serve it.",
     "prompts": [
       "Deploy my ./dist folder as an nsite and give me the link.",
-      "Set up nsyte for this project using my bunker.",
-      "Show me what would be published before you deploy.",
+      "Set up this nsyte project to sign through my bunker.",
+      "Scan dist for secrets and show me a dry run before publishing.",
       "Check whether my nsite reached all my relays and Blossom servers.",
       "Replace just index.html on my published site.",
-      "Why is my nsite showing the old version?"
+      "My nsite still shows the old page. Find out why."
     ],
     "demo": {
       "prompt": "Deploy my ./dist folder as an nsite and give me the link.",
@@ -1121,10 +1177,10 @@
     "what_for": "Automate nsite deploys from a pipeline, using a CI credential you can revoke from your signer app, a pinned nsyte version and a secrets scan before anything is published.",
     "prompts": [
       "Set up a GitHub Action that deploys my nsite on every push to main.",
-      "Deploy my nsite from GitLab CI.",
-      "Tag each release of my site with an nsyte snapshot.",
-      "My nsite CI job hangs at \"waiting for bunker\". Why?",
-      "Review my nsite-action workflow for problems."
+      "Deploy the dist folder from my GitLab CI pipeline.",
+      "Create an nsyte snapshot after each successful release.",
+      "My deploy job hangs while waiting for the bunker. Fix the CI authentication.",
+      "Review my nsite-action workflow for leaked secrets and unpinned versions."
     ],
     "demo": {
       "prompt": "Set up a GitHub Action that deploys my nsite on every push to main.",
@@ -1168,15 +1224,15 @@
     "install": "npx skills add brenorb/freedom-skills -s domain-intel",
     "what_for": "Look up who's behind a domain and what it runs (WHOIS, DNS, SSL certificates, subdomains from certificate logs, availability) with no API keys.",
     "prompts": [
-      "Who's behind this phishing domain and what else do they run?",
-      "List subdomains of example.com from certificate logs.",
-      "When does example.com's SSL certificate expire?",
-      "Is coolstartup.io available?",
-      "Compare DNS and SSL for these three domains.",
-      "What mail servers does example.com use?"
+      "Who registered this phishing domain, and what can we learn from its public DNS and certificates?",
+      "Find the subdomains of example.com in certificate logs.",
+      "Check when the TLS certificate for my site expires.",
+      "Is coolstartup.io available to register?",
+      "Compare the DNS and certificates for the domains in domains.txt.",
+      "What mail servers and SPF records does example.com publish?"
     ],
     "demo": {
-      "prompt": "Who's behind this phishing domain and what else do they run?",
+      "prompt": "Who registered this phishing domain, and what can we learn from its public DNS and certificates?",
       "steps": [
         {
           "kind": "match",
@@ -1224,10 +1280,10 @@
     "what_for": "Transcribe audio and video, from local files or links that yt-dlp supports, with timestamps and optional speaker labels.",
     "prompts": [
       "Transcribe this interview and label who is speaking.",
-      "Summarize this YouTube talk.",
-      "Find where they mention pricing in this podcast episode.",
-      "Give me a plain transcript without timestamps.",
-      "Who said 'we ship on Fridays' in this panel recording?"
+      "Summarize this YouTube talk and pull out the main technical claims.",
+      "Find where they discuss pricing in this podcast and give me the timestamps.",
+      "Give me a clean transcript of meeting.mp4 without timestamps.",
+      "Who said we ship on Fridays in this panel recording?"
     ],
     "demo": {
       "prompt": "Transcribe this interview and label who is speaking.",
@@ -1272,9 +1328,9 @@
     "what_for": "Follow an agent session hands-free with short spoken findings, changes of direction, and a complete final handoff while the underlying work continues.",
     "prompts": [
       "Use sayit while you work and keep me updated aloud.",
-      "I am going AFK; speak your progress as you investigate this bug.",
+      "I am stepping away. Tell me aloud when you find the cause of this bug.",
       "Talk me through the test results with Say It.",
-      "Give me a spoken handoff when the review is complete.",
+      "Give me a short spoken handoff when the review is done.",
       "Turn off voice mode and continue in text only."
     ],
     "demo": {
@@ -1314,16 +1370,79 @@
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "loopky": {
+    "slug": "loopky",
+    "install": "npx skills add brenorb/freedom-skills -s loopky",
+    "what_for": "Have an agent write flashcards from any topic, notes or an Anki deck, check them, and publish them to the learner's Loopky account, which is a Pubky key rather than a platform account.",
+    "prompts": [
+      "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "Import my Anki deck spanish.apkg into Loopky.",
+      "Build a Spanish deck for English speakers with Listen and Speak turned on.",
+      "Add pictures to the cards in my world flags deck.",
+      "Make a deck from the first season of a cartoon my kid watches, in Spanish.",
+      "Reorder my deck so the easier cards come first."
+    ],
+    "demo": {
+      "prompt": "Make me a 30-card deck on the bones of the hand and put it on my phone.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: loopky"
+        },
+        {
+          "kind": "run",
+          "text": "Reads Loopky's current workflow, published with each release",
+          "cmd": "curl -fsSL https://raw.githubusercontent.com/jvsena42/loopky/plugin/plugins/loopky/skills/loopky/SKILL.md"
+        },
+        {
+          "kind": "check",
+          "text": "Checks the CLI with loopky --version, then signs in; you approve on your phone"
+        },
+        {
+          "kind": "check",
+          "text": "Writes one fact per card to a file and shows you the list"
+        },
+        {
+          "kind": "run",
+          "text": "Dry-runs the deck and fixes the card advice it returns",
+          "cmd": "loopky deck create --title \"<Title>\" --from-file cards.tsv --dry-run --json"
+        },
+        {
+          "kind": "check",
+          "text": "A subagent checks the title, tags and cards for private information"
+        },
+        {
+          "kind": "caveat",
+          "text": "The deck and its tags will be public."
+        },
+        {
+          "kind": "confirm",
+          "text": "Publish \"Bones of the Hand\" with 30 cards? It and its tags will be public.",
+          "action": "Publish"
+        }
+      ],
+      "result": "The deck is on your phone under its title, verified from what was stored."
+    },
+    "caveats": [
+      "Published decks and their tags are public; there are no private decks.",
+      "Sign-in is approved in the Loopky app or Pubky Ring on your phone, and a CLI session lasts about an hour.",
+      "Decks are stored on your Pubky homeserver, run by a third party unless you host your own.",
+      "Pictures are https URLs the phone fetches, so only freely licensed ones are used."
+    ],
+    "needs": "loopky CLI (Linux x86_64 or Apple Silicon macOS) or the hosted Loopky connector; the Loopky app or Pubky Ring to approve sign-in",
+    "music": null
+  },
   "mo-ux-vibedesign-btc": {
     "slug": "mo-ux-vibedesign-btc",
     "install": "npx skills add brenorb/freedom-skills -s mo-ux-vibedesign-btc",
     "what_for": "Get a senior Bitcoin UX designer's review of your app: copy-first critique, wireframes, hi-fi mockups in your style, a benchmark exploration and a GitHub issue.",
     "prompts": [
       "Review the onboarding flow of my Lightning wallet.",
-      "Check the copy on my send screen for jargon.",
-      "Is our backup screen clear for non-native English speakers?",
-      "Mock up a better receive screen in our app's own style.",
-      "Turn this UX review into a GitHub issue."
+      "Rewrite the jargon on my send screen so a first-time Bitcoin user understands it.",
+      "Would someone with basic English understand our backup instructions?",
+      "Sketch a simpler receive flow before we work on the visual design.",
+      "Mock up the receive screen in our app's current style.",
+      "Turn this UX review into a GitHub issue with the proposed changes."
     ],
     "demo": {
       "prompt": "Review the onboarding flow of my Lightning wallet.",
@@ -1367,11 +1486,11 @@
     "what_for": "Find what limits a local model server, change one setting at a time, and keep improvements supported by interleaved control runs. Covers decode, prefill, speculative decoding, KV capacity, startup, and time to first token.",
     "prompts": [
       "Speed up my local model server under a 40 GiB memory cap while keeping 128K context stable.",
-      "What is the theoretical maximum tokens per second for this model on my machine?",
-      "Compare speculative decoding settings for one user and four concurrent users.",
-      "Find why long-context prefill is slow on my server.",
-      "Reduce model startup time and time to first token.",
-      "Qualify a pinned build and report the gains against the baseline."
+      "Given this model and my hardware, how close am I to the maximum tokens per second?",
+      "Compare speculative decoding with one user and four concurrent users.",
+      "Short prompts are fast, but a 100K-token prompt takes forever to start. Find the bottleneck.",
+      "My model takes two minutes to load. Can we reduce startup time?",
+      "Re-run the winning configuration against the baseline and write up reproducible results."
     ],
     "demo": {
       "prompt": "Speed up my local model server under a 40 GiB memory cap while keeping 128K context stable.",
@@ -1419,15 +1538,15 @@
     "install": "npx skills add brenorb/freedom-skills -s nix",
     "what_for": "Use Nix for one-off tools, pinned development environments, package builds, and configuration changes that are built and reviewed before activation.",
     "prompts": [
-      "Run jq once without installing it into my profile.",
-      "Find Electrum in nixpkgs.",
-      "Create a flake with a development shell for my project.",
-      "Debug this Nix build error with a full trace.",
-      "Build my NixOS flake configuration and show me what to review before switching.",
-      "Build my Home Manager configuration before applying it."
+      "Create a flake dev shell with Node.js 22 and pnpm for this web app.",
+      "Run jq on response.json to extract .items[].id without installing jq into my profile.",
+      "Find Electrum in nixpkgs and run it without installing it.",
+      "My flake cannot find a file that exists locally. Check what is missing from Git.",
+      "Build my NixOS workstation configuration and show the changes before switching.",
+      "Build my Home Manager configuration and help me understand any errors."
     ],
     "demo": {
-      "prompt": "Build my NixOS flake configuration and show me what to review before switching.",
+      "prompt": "Create a flake dev shell with Node.js 22 and pnpm for this web app.",
       "steps": [
         {
           "kind": "match",
@@ -1435,28 +1554,28 @@
         },
         {
           "kind": "check",
-          "text": "Identifies the intended flake configuration and host before building."
+          "text": "Reads the app's package manager settings and any existing flake."
         },
         {
           "kind": "run",
-          "text": "Builds the selected configuration without activating it; replace myhost with the intended host.",
-          "cmd": "nixos-rebuild build --flake .#myhost"
+          "text": "Adds Node.js 22 and a compatible pnpm to devShells, then pins nixpkgs in flake.lock."
         },
         {
-          "kind": "check",
-          "text": "Checks the build result and reports errors or changes that need review."
+          "kind": "run",
+          "text": "Enters the development shell and checks both tool versions.",
+          "cmd": "nix develop -c sh -c 'node --version && pnpm --version'"
         },
         {
           "kind": "caveat",
-          "text": "Secrets stay outside the flake, and activation requires explicit approval."
+          "text": "Keeps secrets out of the flake and includes new flake files in Git before evaluation."
         },
         {
           "kind": "confirm",
-          "text": "Apply the reviewed configuration to the live system?",
-          "action": "Apply"
+          "text": "Review the flake, lock file and verified tool versions?",
+          "action": "Review"
         }
       ],
-      "result": "A built configuration and review notes, with activation awaiting explicit approval."
+      "result": "A pinned development shell that provides Node.js 22 and pnpm without changing the user's profile."
     },
     "caveats": [
       "Build configurations first; switching the live system or deleting old generations requires explicit approval.",
@@ -1473,10 +1592,11 @@
     "what_for": "Turn an idea into a working, conformant napplet, a small sandboxed Nostr app framed by a shell, by routing through design, UI, build and test, and ending with an evidence report.",
     "prompts": [
       "Make a napplet that shows my friends' latest long-form posts.",
-      "Build a napplet for bookmarking notes.",
-      "Make a tiny napplet that shows my follower count.",
-      "Add a mute button to my existing napplet.",
-      "Port my Nostr widget into a napplet, end to end."
+      "Build a bookmarks napplet where I can save a note and come back to it later.",
+      "Make a tiny follower-count widget for my profile.",
+      "Add a mute button to my existing feed napplet and verify it still works.",
+      "Port this Nostr widget into a napplet, including the design, implementation and tests.",
+      "This reading-list napplet is half built. Finish it and show it running in Paja."
     ],
     "demo": {
       "prompt": "Make a napplet that shows my friends' latest long-form posts.",
@@ -1530,14 +1650,15 @@
     "install": "npx skills add brenorb/freedom-skills -s simplicityhl-simplex",
     "what_for": "Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.",
     "prompts": [
-      "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
-      "Add a refund path after a 1000-block relative delay and test the sequence flags.",
-      "Debug this Simplex build and confirm my contract appears in the generated metadata.",
-      "Audit this SimplicityHL contract against its intended spending policy.",
-      "Write acceptance and rejection tests for this multisignature contract."
+      "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
+      "Add a 100,000-sat withdrawal limit every 1,440 blocks to this allowance contract.",
+      "Audit this escrow: can the mediator spend alone, or can the buyer refund before 1,000 blocks?",
+      "Write acceptance and rejection tests for this 2-of-3 contract, including invalid and extra signatures.",
+      "This Simplex project builds, but my escrow is missing from the generated bindings. Find out why.",
+      "Fuzz this allowance contract for spends that withdraw more than allowed or change the asset."
     ],
     "demo": {
-      "prompt": "Build a Liquid contract that requires a Schnorr signature, and test valid and invalid spends.",
+      "prompt": "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "steps": [
         {
           "kind": "match",
@@ -1546,11 +1667,11 @@
         {
           "kind": "run",
           "text": "Initializes a Simplex project, installs the standard library, and copies the execution fixture.",
-          "cmd": "simplex init NAME"
+          "cmd": "simplex init purchase_escrow"
         },
         {
           "kind": "check",
-          "text": "Writes the signature predicate, separating deployment parameters from spend-time witnesses."
+          "text": "Writes the two-of-three release and delayed buyer-refund branches with committed participant keys."
         },
         {
           "kind": "run",
@@ -1559,7 +1680,7 @@
         },
         {
           "kind": "run",
-          "text": "Runs the acceptance and rejection tests in a transaction environment.",
+          "text": "Tests two-party releases, buyer refunds at 1,000 blocks, single-signer releases and early-refund rejection.",
           "cmd": "simplex test --no-simplex --show-output"
         },
         {
@@ -1572,7 +1693,7 @@
           "action": "Review"
         }
       ],
-      "result": "A contract, generated Rust bindings, and execution test results with the validation limits stated."
+      "result": "A purchase escrow with both spending paths tested, generated Rust bindings, and validation limits stated."
     },
     "caveats": [
       "Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.",
@@ -1588,10 +1709,11 @@
     "what_for": "Turn a napplet idea into a short build spec before any code: which shipped NAP domain owns each feature, hard requires versus optional fallbacks, size tiers, theme and data flow.",
     "prompts": [
       "Plan a napplet for a shared reading list.",
-      "Which NAPs does a DM inbox napplet need?",
-      "Design a note composer that still works as a tiny widget.",
-      "Should my napplet's feed use relay or outbox?",
-      "Which domains should my bookmarks napplet require, and which stay optional?"
+      "Which NAPs would a DM inbox need, and what is missing from the SDK?",
+      "Design a note composer that works as both a small widget and a full pane.",
+      "Should my friends feed use outbox or a direct relay connection?",
+      "Decide which domains my bookmarks napplet must require and which can be optional.",
+      "Turn this reading-list idea into a short spec for napplet-build."
     ],
     "demo": {
       "prompt": "Plan a napplet for a shared reading list.",
@@ -1638,15 +1760,15 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-ui",
     "what_for": "Lay out a napplet like software, not a website: compact density, a layout that stays good from a widget tile to a full-screen pane, and the host theme painted across the whole surface.",
     "prompts": [
-      "Make my napplet look right at any size.",
-      "Remove the title header and website layout from my napplet.",
-      "Make my napplet usable as a 200×160 widget.",
-      "My napplet is a narrow column on wide screens; use the space.",
-      "Apply the host theme to my napplet in dark and light.",
-      "Add a minimum-size notice to my chess board napplet."
+      "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout.",
+      "Remove the duplicate title header; the shell already shows the napplet name.",
+      "Apply the shell theme to the whole napplet, including the background in dark mode.",
+      "Make a compact two-pane layout for my bookmarks napplet on wide screens.",
+      "My chess board breaks below 280px wide. Add a minimum-size notice.",
+      "Review this napplet at widget, phone and desktop sizes in both themes."
     ],
     "demo": {
-      "prompt": "Make my napplet look right at any size.",
+      "prompt": "My reading-list napplet clips titles at 200×160 and wastes space at 900×600. Fix the layout.",
       "steps": [
         {
           "kind": "match",
@@ -1692,9 +1814,9 @@
     "prompts": [
       "Implement the reading-list napplet from this spec.",
       "Scaffold a new napplet called note-feed.",
-      "Strip the starter masthead and demo panels from my napplet.",
-      "Replace localStorage in my napplet with shell storage.",
-      "Preview my napplet through Paja."
+      "Remove the starter header and demo panels from my napplet.",
+      "Replace the reading list's localStorage calls with shell storage.",
+      "Build the single-file artifact and open it through Paja."
     ],
     "demo": {
       "prompt": "Implement the reading-list napplet from this spec.",
@@ -1748,15 +1870,15 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-sdk",
     "what_for": "Write napplet code against the domains @napplet/sdk actually ships: outbox for reads and publishes, social NAPs, storage, read-only identity, resource bytes and theme, with fallbacks for optional domains.",
     "prompts": [
-      "How do I load a user's last 20 notes in my napplet?",
-      "Show an avatar in my napplet without fetch.",
-      "Save my napplet's settings without localStorage.",
-      "Add a react button that hides when the shell has no common domain.",
-      "Which options does outbox.publish support?",
-      "Count reactions on a note without downloading them."
+      "Load the logged-in user's last 20 notes in my napplet.",
+      "Show profile avatars through the shell instead of using fetch.",
+      "Save the selected sort order with shell storage.",
+      "Hide the reaction button when the shell does not support the common domain.",
+      "Which options can I pass to outbox.publish for a new note?",
+      "Show a reaction count without downloading every reaction event."
     ],
     "demo": {
-      "prompt": "How do I load a user's last 20 notes in my napplet?",
+      "prompt": "Load the logged-in user's last 20 notes in my napplet.",
       "steps": [
         {
           "kind": "match",
@@ -1800,14 +1922,14 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-interop",
     "what_for": "Connect napplets: broadcast with NAP-INC topics, ask the shell to route actions with NAP-INTENT, and advertise archetype roles such as napplet:note/open in the manifest.",
     "prompts": [
-      "Open a profile in another napplet when I click an author.",
-      "Make my napplet the handler for napplet:note/open.",
-      "Broadcast the selected profile to sibling napplets.",
-      "Why does my inc.on subscription never fire?",
-      "Handle intent deliveries in my profile viewer."
+      "Open the profile napplet when I click an author in my feed.",
+      "Make my note viewer handle napplet:note/open.",
+      "When I select a profile, broadcast it to the other open napplets.",
+      "My inc.on handler never receives the selected profile. Find the mismatch.",
+      "Check the payload before my profile viewer handles an incoming intent."
     ],
     "demo": {
-      "prompt": "Open a profile in another napplet when I click an author.",
+      "prompt": "Open the profile napplet when I click an author in my feed.",
       "steps": [
         {
           "kind": "match",
@@ -1852,14 +1974,15 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-port",
     "what_for": "Plan how to turn an existing Nostr web app, client or widget into napplets: inventory its relay, signing, storage, network and site-chrome code and map each part to a shipped NAP.",
     "prompts": [
-      "Port my Nostr client into a napplet.",
-      "Which parts of this app use window.nostr or localStorage?",
-      "Split my Nostr app into focused napplets.",
-      "Replace my relay pool with outbox calls.",
-      "Write a port handoff for napplet-design."
+      "Plan how to split my React Nostr client into feed, composer and profile napplets.",
+      "Find the direct fetch, WebSocket and localStorage calls that need to change for this port.",
+      "Replace my feed's relay pool with shell outbox calls.",
+      "Remove the website header and page navigation from the ported bookmarks widget.",
+      "Map my app's signing and media features to the SDK, and flag anything it cannot support.",
+      "Write a port handoff for napplet-design with the remaining gaps."
     ],
     "demo": {
-      "prompt": "Port my Nostr client into a napplet.",
+      "prompt": "Plan how to split my React Nostr client into feed, composer and profile napplets.",
       "steps": [
         {
           "kind": "match",
@@ -1875,7 +1998,7 @@
         },
         {
           "kind": "run",
-          "text": "Splits the monolith into focused napplets: feed, composer, profile, DMs"
+          "text": "Maps the client into three focused napplets: feed, composer and profile"
         },
         {
           "kind": "caveat",
@@ -1904,10 +2027,10 @@
     "what_for": "Bring a legacy napplet up to date: convert a signed manifest event into an unsigned current-format preview, or rebuild the project, and see what changes for shells, storage and event pointers.",
     "prompts": [
       "Convert my old signed napplet manifest to the current format.",
-      "Preview what my napplet would publish in the current format.",
-      "The CLI found a .napplet/config.json; what happens if I migrate it?",
-      "Mark notify and theme as optional in the migrated manifest.",
-      "Will migrating change my napplet's saved data in shells?"
+      "Show what my napplet would publish in the new format before signing anything.",
+      "The CLI found .napplet/config.json. Explain what migrating it will change.",
+      "Make notify and theme optional in the migrated manifest.",
+      "Will this migration change how shells identify my napplet or find its saved data?"
     ],
     "demo": {
       "prompt": "Convert my old signed napplet manifest to the current format.",
@@ -1956,11 +2079,11 @@
     "what_for": "Get a finished app icon for a napplet: a short design brief, generated artwork, checks at 16, 32 and 64 px, and an asset ready to embed in the single-file build.",
     "prompts": [
       "Make an icon for my reading-list napplet.",
-      "Refine my napplet's icon so it reads at 16 px.",
-      "Give me three icon concepts for a DM napplet.",
-      "Write an icon brief and prompt, but don't generate it yet.",
-      "Make a transparent-background version of my icon.",
-      "Add the new icon to my napplet's manifest."
+      "This icon is muddy at 16px. Simplify it so it still reads.",
+      "Give me three icon directions for a DM inbox.",
+      "Write an icon brief for my chess napplet, but do not generate it yet.",
+      "Make a transparent-background version of this icon.",
+      "Add the finished icon to my napplet manifest."
     ],
     "demo": {
       "prompt": "Make an icon for my reading-list napplet.",
@@ -2007,15 +2130,15 @@
     "install": "npx skills add brenorb/freedom-skills -s napplet-test",
     "what_for": "Check a napplet before shipping: protocol conformance in real Chromium against a reference shell, an audit for forbidden network, storage and signing code, the single-file artifact and the UI at four frame sizes.",
     "prompts": [
-      "Run conformance tests on my napplet before I ship it.",
-      "Why does my napplet fail with a forbidden global?",
-      "Add napplet conformance to our CI.",
-      "Check that my build is one self-contained index.html.",
-      "Open the visual conformance report.",
-      "Check which domains my napplet's manifest will declare before I deploy."
+      "Run conformance tests on my reading-list napplet before I publish it.",
+      "Conformance says my napplet uses a forbidden global. Find the call and fix it.",
+      "Add napplet conformance checks to our GitHub Actions workflow.",
+      "Check that dist/index.html contains everything and loads without external scripts.",
+      "Open the visual conformance report and explain the failures.",
+      "Check my manifest permissions and test the main flows in light and dark themes."
     ],
     "demo": {
-      "prompt": "Run conformance tests on my napplet before I ship it.",
+      "prompt": "Run conformance tests on my reading-list napplet before I publish it.",
       "steps": [
         {
           "kind": "match",

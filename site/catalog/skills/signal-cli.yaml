@@ -10,24 +10,24 @@ readme: Private Signal messages and attachments, account and contact inspection,
   and troubleshooting.
 tool: signal-cli
 upstream: https://github.com/AsamK/signal-cli
-example_prompt: Send the signed PDF to Ana on Signal.
+example_prompt: "Send the signed PDF to Ana on Signal."
 what_for: Send Signal messages and files to people or groups from your computer, through a linked device
   on your own Signal account.
 needs: signal-cli installed and linked as a secondary device to your Signal account
 prompts:
-- Send the signed PDF to Ana on Signal.
-- 'Message the Book Club group: ''Thursday at 7, my place.'''
-- Send me a note-to-self on Signal to check it's working.
-- Link Signal on this laptop.
-- Find Ana in my Signal contacts.
-- Send these three photos to Bruno on Signal.
+- "Send the signed PDF to Ana on Signal."
+- "Tell the Book Club group we are meeting at my place on Thursday at 7."
+- "Send a Signal note-to-self to check the connection."
+- "Link Signal on this laptop."
+- "Find Ana in my Signal contacts."
+- "Signal says the number is not registered. Check the account and recipient."
 caveats:
 - signal-cli can look healthy with no linked account; listAccounts is the real check.
 - Contacts, groups and profiles can be stale until receive runs.
 - If the lookup returns several candidates, it stops and asks which one.
 - Group sends may warn about stale members yet still deliver; success means a clean exit.
 demo:
-  prompt: Send the signed PDF to Ana on Signal.
+  prompt: "Send the signed PDF to Ana on Signal."
   steps:
   - kind: match
     text: 'Recognized the skill: signal-cli'

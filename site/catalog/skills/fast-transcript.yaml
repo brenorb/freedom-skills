@@ -10,23 +10,23 @@ readme: Transcribe and inspect audio and video with the local `fscript` CLI, inc
   supported remote URLs.
 tool: fscript
 upstream: https://github.com/brenorb/freedom-skills/tree/main/skills/fast-transcript
-example_prompt: Transcribe this interview and label who is speaking.
+example_prompt: "Transcribe this interview and label who is speaking."
 what_for: Transcribe audio and video, from local files or links that yt-dlp supports, with timestamps
   and optional speaker labels.
 needs: fscript (Homebrew, uvx or uv tool install); yt-dlp for remote URLs
 prompts:
-- Transcribe this interview and label who is speaking.
-- Summarize this YouTube talk.
-- Find where they mention pricing in this podcast episode.
-- Give me a plain transcript without timestamps.
-- Who said 'we ship on Fridays' in this panel recording?
+- "Transcribe this interview and label who is speaking."
+- "Summarize this YouTube talk and pull out the main technical claims."
+- "Find where they discuss pricing in this podcast and give me the timestamps."
+- "Give me a clean transcript of meeting.mp4 without timestamps."
+- "Who said we ship on Fridays in this panel recording?"
 caveats:
 - Diarization is slower; it's only used when who-said-what matters.
 - The first run downloads the ASR model automatically.
 - For links it prefers the platform's manual subtitles; --local transcribes anyway.
 - --clean is on by default and compresses repeated words; --raw turns it off.
 demo:
-  prompt: Transcribe this interview and label who is speaking.
+  prompt: "Transcribe this interview and label who is speaking."
   steps:
   - kind: match
     text: 'Recognized the skill: fast-transcript'

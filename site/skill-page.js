@@ -41,7 +41,7 @@
       '<section aria-labelledby="what-h" class="sk-what"><h2 id="what-h">What it’s for</h2><p>' + esc(d.what_for) + '</p></section>' +
       '<section aria-labelledby="demo-h"><h2 id="demo-h">Demo</h2><div id="player"></div></section>' +
       '<section aria-labelledby="ask-h"><h2 id="ask-h">Try asking</h2><ul class="prompts">' +
-        d.prompts.map(function (p) { return '<li><q>' + esc(p) + '</q>' + copyBtn(p, 'prompt', 'Copy prompt', 'mini') + '</li>'; }).join('') +
+        d.prompts.map(function (p) { return '<li><span class="prompt-text">' + esc(p) + '</span>' + copyBtn(p, 'prompt', 'Copy prompt', 'mini') + '</li>'; }).join('') +
       '</ul></section>' +
       (d.caveats.length ? '<section aria-labelledby="cav-h"><h2 id="cav-h">Caveats</h2><ul class="caveats">' + d.caveats.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
     '</div><aside class="sk-side" aria-label="Install and details">' +

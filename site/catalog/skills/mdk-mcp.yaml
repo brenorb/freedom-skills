@@ -8,23 +8,23 @@ summary: Connections between coding agents and Money Dev Kit MCP servers.
 readme: Connections between coding agents and Money Dev Kit MCP servers.
 tool: Money Dev Kit MCP
 upstream: https://docs.moneydevkit.com
-example_prompt: Connect Cursor to the Money Dev Kit MCP server.
+example_prompt: "Connect Cursor to the Money Dev Kit MCP server."
 what_for: Connect your coding agent to the Money Dev Kit MCP server so it can create an account, manage
   apps, products and checkouts, and search the docs live.
 needs: 'An MCP-capable agent: Claude Code, Codex, Cursor, VS Code or Replit Agent'
 prompts:
-- Connect Cursor to the Money Dev Kit MCP server.
-- Add the Money Dev Kit MCP to Claude Code. I already have an account.
-- Set up Money Dev Kit MCP in Codex and create a new account.
-- Install the Money Dev Kit MCP in VS Code.
-- Use the Money Dev Kit MCP to look up my products.
+- "Connect Cursor to the Money Dev Kit MCP server."
+- "Add Money Dev Kit to Claude Code using my existing account."
+- "Set up Money Dev Kit in Codex. I need to create an account too."
+- "List my Money Dev Kit products and find the Pro plan."
+- "Check the status of this checkout through Money Dev Kit."
 caveats:
 - The new-account flow asks for your real email and name before creating the account.
 - Use /mcp/account/ if you already have an account; /mcp/ is for creating a new one.
 - Credentials returned by the MCP are never printed, logged or committed.
 - MCP is the live source for account operations; the docs are the source for code patterns.
 demo:
-  prompt: Connect Cursor to the Money Dev Kit MCP server.
+  prompt: "Connect Cursor to the Money Dev Kit MCP server."
   steps:
   - kind: match
     text: 'Recognized the skill: mdk-mcp'

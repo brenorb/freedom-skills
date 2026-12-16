@@ -8,15 +8,16 @@ summary: Query published Bitcoin UTXOs with the native two-server DPF wrapper or
 readme: Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
 tool: Bitcoin PIR native client or browser app
 upstream: https://github.com/Bitcoin-PIR/Bitcoin-PIR
-example_prompt: Look up this Bitcoin address privately and tell me the dataset height and verification status.
+example_prompt: "Look up this Bitcoin address privately and show its unspent outputs."
 what_for: Inspect address UTXOs without disclosing the selected record to each PIR server under the chosen backend's assumptions.
 needs: Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers
 prompts:
-- Look up this Bitcoin address privately and tell me the dataset height and verification status.
-- Query these two public addresses with the native DPF wrapper.
-- Are the Bitcoin PIR public providers available?
-- Explain the difference between DPF and OnionPIR before querying.
-- Use the public browser app to look up this address with OnionPIR.
+- "Look up this Bitcoin address privately and show its unspent outputs."
+- "Query the addresses in addresses.txt with the native client and save the results as JSON."
+- "How old is this result, and did its Merkle proof verify?"
+- "The Bitcoin PIR query keeps timing out. Check which providers are reachable."
+- "What privacy tradeoffs do DPF and OnionPIR have?"
+- "Use the browser app to look up this address with OnionPIR."
 caveats:
 - The native DPF wrapper needs both configured servers and assumes non-collusion; verify operator independence when required.
 - Results describe the published dataset height, which may lag Bitcoin; not-found is not proof of no current funds.

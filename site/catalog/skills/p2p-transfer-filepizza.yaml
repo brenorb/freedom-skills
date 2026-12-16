@@ -8,22 +8,22 @@ summary: Share local files through temporary peer-to-peer links with FilePizza.
 readme: Sharing local files through temporary peer-to-peer links with FilePizza.
 tool: filepizza-cli
 upstream: https://github.com/brenorb/filepizza-cli
-example_prompt: Give me a peer-to-peer link for this 2 GB video.
+example_prompt: "Give me a peer-to-peer download link for this 2 GB video."
 what_for: Send a file straight from your computer to someone's browser with a temporary peer-to-peer FilePizza
   link, without uploading it to a server.
 needs: Node.js 22+ and npm
 prompts:
-- Give me a peer-to-peer link for this 2 GB video.
-- Is my FilePizza share still running?
-- Stop seeding the file I shared earlier.
-- Send this zip to Ana with a direct download link.
+- "Give me a peer-to-peer download link for this 2 GB video."
+- "Check whether the FilePizza share I started earlier is still running."
+- "Stop seeding the video now that Ana has downloaded it."
+- "The recipient cannot download from my FilePizza link. Check the sender and connection."
 caveats:
 - The sender must stay online; the link stops working once seeding ends.
 - Not for seed phrases, private keys, wallets or similar high-risk secrets.
 - Peer IP, service metadata and the recipient's in-browser JavaScript are part of the trust model.
 - Large files depend on WebRTC, so success is less certain than a server upload.
 demo:
-  prompt: Give me a peer-to-peer link for this 2 GB video.
+  prompt: "Give me a peer-to-peer download link for this 2 GB video."
   steps:
   - kind: match
     text: 'Recognized the skill: p2p-transfer-filepizza'

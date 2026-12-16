@@ -8,24 +8,24 @@ summary: Design or generate a napplet icon and identity artwork.
 readme: Design or generate a napplet icon and identity artwork.
 tool: Your image-generation tool
 upstream: https://github.com/napplet/web
-example_prompt: Make an icon for my reading-list napplet.
+example_prompt: "Make an icon for my reading-list napplet."
 what_for: 'Get a finished app icon for a napplet: a short design brief, generated artwork, checks at 16,
   32 and 64 px, and an asset ready to embed in the single-file build.'
 needs: An image-generation tool; the napplet's purpose or existing design notes
 prompts:
-- Make an icon for my reading-list napplet.
-- Refine my napplet's icon so it reads at 16 px.
-- Give me three icon concepts for a DM napplet.
-- Write an icon brief and prompt, but don't generate it yet.
-- Make a transparent-background version of my icon.
-- Add the new icon to my napplet's manifest.
+- "Make an icon for my reading-list napplet."
+- "This icon is muddy at 16px. Simplify it so it still reads."
+- "Give me three icon directions for a DM inbox."
+- "Write an icon brief for my chess napplet, but do not generate it yet."
+- "Make a transparent-background version of this icon."
+- "Add the finished icon to my napplet manifest."
 caveats:
 - Without an image tool it hands over the brief and prompt, and says no image was generated.
 - A large render isn't proof; it checks 16, 32 and 64 px on light and dark backgrounds.
 - The manifest icon takes PNG, JPEG or WebP; an SVG source needs a raster export.
 - The icon is finalized before the artifact is hashed and signed, never patched afterward.
 demo:
-  prompt: Make an icon for my reading-list napplet.
+  prompt: "Make an icon for my reading-list napplet."
   steps:
   - kind: match
     text: 'Recognized the skill: napplet-icon'

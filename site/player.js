@@ -120,7 +120,7 @@
     function render(entering) {
       var P = demo.prompt, tp = clamp(t / (B[1] * 0.92), 0, 1), n = Math.round(P.length * tp);
       var typed = rows[0].querySelector('.typed');
-      typed.textContent = '“' + P.slice(0, n) + (n === P.length ? '”' : '');
+      typed.textContent = P.slice(0, n);
       rows[0].querySelector('.pl-say').classList.toggle('typing', n < P.length && t > 0);
       var cur = curAt(t);
       rows.forEach(function (r, i) {

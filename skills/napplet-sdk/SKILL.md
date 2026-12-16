@@ -1,15 +1,15 @@
 ---
 name: napplet-sdk
 description: Reference current `@napplet/sdk` calls from its shipped package domains, OUTBOX-first reads and publishes, social NAPs, relay as an explicit escape hatch, storage, read-only identity, resource bytes, theme, and optional-domain handling. Load the sections needed while implementing; napplet-build owns the project workflow.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-sdk"
 ---
 
@@ -19,9 +19,9 @@ Napplet implementation code is **SDK-first**: import typed wrappers from `@nappl
 
 ## Domains shipped by the current packages
 
-`shell`, `relay`, `identity`, `storage`, `inc`, `theme`, `media`, `notify`, `resource`, `cvm`, `outbox`, `upload`, `intent`, `ble`, `webrtc`, `link`, `count`, `lists`, `serial`, `fs`, `common`, `dm`.
+`shell`, `relay`, `identity`, `storage`, `inc`, `theme`, `media`, `notify`, `resource`, `cvm`, `outbox`, `upload`, `intent`, `ble`, `webrtc`, `link`, `count`, `lists`, `serial`, `fs`, `common`, `dm`, `config`, `gamepad`, `navigation`, `llm`, `blossom`, `catalog`, `torrent`, `soulseek`.
 
-`ifc` is a deprecated INC alias. If a NAP is not in this list, do not implement against it even when a spec PR exists — flag the package/spec gap. `shell` is optional environment information only (see below); there is no `discoverServices()` or `hasService()`, and no domain waits on `shell.ready()`. A missing optional domain simply means "unavailable for this load".
+`ifc` is a deprecated INC alias. The list records SDK 0.39.1 wrappers, not runtime availability or proposal maturity. Newer integrations also have dedicated `@napplet/sdk/<domain>` subpaths; check the installed package exports, living NAP and injected domain before use. Keep draft or exploratory integrations optional unless the product explicitly requires them. If a needed NAP is absent from the installed package, flag the package/spec gap. `shell` is optional environment information only (see below); there is no `discoverServices()` or `hasService()`, and no domain waits on `shell.ready()`. A missing optional domain simply means "unavailable for this load".
 
 | Need | Domain |
 | --- | --- |
@@ -157,7 +157,9 @@ img.src = handle.url;                                // resolves once fetched
 handle.revoke();
 ```
 
-Schemes: `data:` (decoded in-shim), `https:` (shell network under policy), `blossom:<sha256>.<ext>` ([BUD-10](https://github.com/hzrd149/blossom/blob/master/buds/10.md), hash-verified), `htree:` (Hashtree-verified), `nostr:<bech32>` (single-hop NIP-19). Cancel with `bytes(url, { signal })`. Rejections carry a `code` — branch on it, not the message: `not-found`, `blocked-by-policy`, `timeout`, `too-large`, `unsupported-scheme`, `decode-failed`, `network-error`, `quota-exceeded`. The shell byte-sniffs the MIME; never trust upstream `Content-Type`. SVG is rasterized before delivery. `resource.bytesMany` batches.
+Schemes include `data:`, `https:`, `blossom:<sha256>.<ext>` ([BUD-10](https://github.com/hzrd149/blossom/blob/master/buds/10.md)), `htree:`, `hashtree:` and `nostr:<bech32>`. Every URL, including `data:`, goes through the runtime, which owns validation, size caps, MIME sniffing, hash verification and SVG rasterization. The wire result carries canonical padded base64; the shim decodes it into the Blob returned by `resource.bytes`. Napplet code should use that API instead of decoding relay sidecar bytes directly. Cancel with `bytes(url, { signal })`. Handle rejection with a usable fallback: SDK 0.39.1 can reject with a plain Error without a structured `code`, so do not assume that property exists or parse human-readable error messages.
+
+Bulk reads use `resource.bytesMany([urlA, urlB], { signal })`, with URL strings rather than request objects. Put Blossom server hints inside BUD-10 URIs, such as `blossom:<sha256>.png?xs=cdn.example`; the old out-of-band `servers` option is removed. Never trust upstream `Content-Type`; use the runtime-classified Blob MIME.
 
 ## Theme
 
@@ -183,7 +185,10 @@ if (window.napplet?.theme) {
 | `cvm` | Shell-mediated ContextVM / MCP bridge |
 | `ble`, `serial` | Bluetooth LE / serial access under shell policy |
 | `fs` | Virtual filesystem: selection, metadata, byte reads/writes, directories, change watching |
-| `webrtc` | Shell-mediated WebRTC signaling / session setup |
+| `webrtc` | Shell-mediated WebRTC sessions and byte delivery |
+| `config`, `gamepad` | Shell-owned settings and cached controller input |
+| `navigation`, `catalog` | Runtime-mediated navigation and read-only discovery |
+| `llm`, `blossom`, `torrent`, `soulseek` | Optional runtime-mediated model, blob and transfer integrations; check the living draft and installed subpath types |
 
 Use the exact method names exported by the installed `@napplet/sdk` version (`node_modules/@napplet/sdk/dist/index.d.ts` is the source of truth for signatures); do not guess parameters from these examples.
 

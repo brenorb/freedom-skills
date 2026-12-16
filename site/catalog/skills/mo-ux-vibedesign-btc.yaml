@@ -8,23 +8,24 @@ summary: Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes,
 readme: Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks.
 tool: Bitcoin Design community practice
 upstream: https://bitcoin.design
-example_prompt: Review the onboarding flow of my Lightning wallet.
+example_prompt: "Review the onboarding flow of my Lightning wallet."
 what_for: 'Get a senior Bitcoin UX designer''s review of your app: copy-first critique, wireframes, hi-fi
   mockups in your style, a benchmark exploration and a GitHub issue.'
 needs: Screenshots or descriptions of your app's screens; Playwright to render mockups
 prompts:
-- Review the onboarding flow of my Lightning wallet.
-- Check the copy on my send screen for jargon.
-- Is our backup screen clear for non-native English speakers?
-- Mock up a better receive screen in our app's own style.
-- Turn this UX review into a GitHub issue.
+- "Review the onboarding flow of my Lightning wallet."
+- "Rewrite the jargon on my send screen so a first-time Bitcoin user understands it."
+- "Would someone with basic English understand our backup instructions?"
+- "Sketch a simpler receive flow before we work on the visual design."
+- "Mock up the receive screen in our app's current style."
+- "Turn this UX review into a GitHub issue with the proposed changes."
 caveats:
 - Pauses after every stage and waits for your OK before moving on.
 - Every stage produces a real file in your workspace; nothing is summarized or skipped.
 - Checks whether copy or flows leak information or make users feel tracked.
 - Reads copy as a non-native English speaker would and suggests simpler words.
 demo:
-  prompt: Review the onboarding flow of my Lightning wallet.
+  prompt: "Review the onboarding flow of my Lightning wallet."
   steps:
   - kind: match
     text: 'Recognized the skill: mo-ux-vibedesign-btc'

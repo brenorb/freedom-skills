@@ -8,23 +8,24 @@ summary: Security scans for individual skills or skill repositories before insta
 readme: Security scans for individual skills or skill repositories before installation.
 tool: NVIDIA SkillSpector
 upstream: https://github.com/NVIDIA/SkillSpector
-example_prompt: Scan this skills repo before I install anything from it.
+example_prompt: "Scan this skills repo before I install anything from it."
 what_for: Scan a skill, or a whole repo of skills, for vulnerabilities before you install it, with fast
   static checks or deeper LLM-backed analysis.
 needs: uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans
 prompts:
-- Scan this skills repo before I install anything from it.
-- Run a quick static scan of ./skills/signal-cli.
-- Do a deeper scan using my Claude Code login.
-- Add a SkillSpector check to our CI.
-- This skill got DO_NOT_INSTALL. Is that real or noise?
+- "Scan this skills repo before I install anything from it."
+- "Run a quick static scan of ./skills/signal-cli."
+- "Do a deeper scan of this skill using my Claude Code login."
+- "Add SkillSpector to our CI so it flags new findings on pull requests."
+- "This skill got DO_NOT_INSTALL. Show me the evidence and check whether it is a false positive."
+- "Save a baseline for the findings we have already reviewed."
 caveats:
 - Exit code 1 means findings were reported; it isn't necessarily a crash.
 - API providers send scanned content to a remote endpoint; CLI providers use your local login.
 - Recursive scans don't honor baselines consistently; use a per-skill loop in CI.
 - Generic subprocess findings deserve skepticism when code uses argv lists, not shell=True.
 demo:
-  prompt: Scan this skills repo before I install anything from it.
+  prompt: "Scan this skills repo before I install anything from it."
   steps:
   - kind: match
     text: 'Recognized the skill: skillspector'

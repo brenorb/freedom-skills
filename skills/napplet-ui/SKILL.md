@@ -1,15 +1,15 @@
 ---
 name: napplet-ui
 description: Use whenever you write or change napplet markup, CSS, or layout - the applet visual contract. Napplets are software applets framed by a runtime, not web pages - no title header or tagline, compact tool-like density by default, a layout that stays good at ANY size from a tiny widget tile to a full-screen pane (resized live), an explicit minimum-size notice only when the UI genuinely breaks below a size, and NAP-THEME applied to the whole surface. Load before napplet-build touches index.html or styles.
-compatibility: CLI workflows assume `@napplet/cli` 0.13.0; package versions are independent, so verify installed SDK types.
+compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.2"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
-  upstream_cli: "0.13.0"
-  upstream_sdk: "0.30.0"
+  upstream_cli: "0.16.0"
+  upstream_sdk: "0.39.1"
   upstream_source: "https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills/napplet-ui"
 ---
 

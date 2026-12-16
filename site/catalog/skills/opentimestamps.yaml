@@ -10,23 +10,23 @@ readme: Timestamping files with OpenTimestamps, creating and upgrading `.ots` pr
   a file was attested in Bitcoin.
 tool: OpenTimestamps client
 upstream: https://github.com/opentimestamps/opentimestamps-client
-example_prompt: Timestamp this contract and verify the proof next week.
+example_prompt: "Timestamp contract.pdf and give me the .ots proof."
 what_for: Prove a file existed at a point in time by anchoring its digest in Bitcoin through OpenTimestamps,
   then upgrade and verify the .ots proof later.
 needs: Python 3 and the OpenTimestamps client (ots, uvx or uv); network for calendars
 prompts:
-- Timestamp this contract and verify the proof next week.
-- Is my contract.pdf.ots proof confirmed yet?
-- Upgrade my pending timestamp proof.
-- Verify this .ots proof. The file was renamed to final.pdf.
-- Verify my timestamp against my own Bitcoin node.
+- "Timestamp contract.pdf and give me the .ots proof."
+- "Is contract.pdf.ots confirmed in Bitcoin yet?"
+- "Upgrade the pending proof for my report."
+- "Verify this proof against final.pdf; the original file was renamed."
+- "Verify the timestamp using my own Bitcoin node."
 caveats:
 - Fresh proofs are pending and may need upgrade passes before verify succeeds.
 - A proof isn't complete until verify succeeds against a Bitcoin block.
 - Changing the original file after stamping breaks later verification.
 - The fact that a specific digest exists can itself be sensitive; share .ots files with care.
 demo:
-  prompt: Timestamp this contract and verify the proof next week.
+  prompt: "Timestamp contract.pdf and give me the .ots proof."
   steps:
   - kind: match
     text: 'Recognized the skill: opentimestamps'
