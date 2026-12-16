@@ -590,37 +590,66 @@ window.FREEDOM_SKILLS = {
         "redaction"
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md",
-      "description": "Choose watch-only (recommended) to hide wallet data from the model while letting configured tools use addresses and public keys. Seed phrases, private keys and bearer tokens stay hidden. Choose redact to keep every detected value hidden from tools too. Repeated values share a placeholder within a session.",
+      "description": "Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
       "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
       "caveats": [
-        "Choose a mode explicitly. Use watch-only for lookups or redact for support logs. Filter mode allows configured tools to recover secrets. Trusted mode passes original values through to the model.",
+        "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
         "Watch-only and redact also mask unlabelled 32-byte hex. Filter mode needs --mask32 for those values. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition."
       ],
+      "modes": [
+        {
+          "name": "watch-only",
+          "recommended": true,
+          "model": "Masked values",
+          "tool": "Public values such as addresses and transaction IDs. Secrets stay masked."
+        },
+        {
+          "name": "redact",
+          "model": "Masked values",
+          "tool": "Masked values, including addresses. Use this for support logs."
+        },
+        {
+          "name": "filter",
+          "model": "Masked values",
+          "tool": "Original values, including secrets when the tool input allows them."
+        },
+        {
+          "name": "trusted",
+          "model": "Original values",
+          "tool": "Original values, including secrets."
+        }
+      ],
+      "report": {
+        "intro": "From the repository root, run this once per UTF-8 log. Use different input and output files to keep the original intact.",
+        "command": "node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log",
+        "note": "Review support.log before sharing it. Each run gives detected values fresh placeholders and keeps no recovery map. Amounts, timestamps and unrecognized data may still be visible. Input and output are each limited to 8 MiB."
+      },
       "example": {
-        "intro": "This watch-only example uses a public Bitcoin testnet address. The sample placeholder is illustrative. Each session generates its own.",
+        "intro": "A wallet export contains a repeated address and a private key. This watch-only example uses public Bitcoin testnet data and a synthetic WIF key. Never use this key for funds.",
         "steps": [
           {
-            "title": "You paste two addresses",
-            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\nRefund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"
+            "title": "A local file contains an address and a private key",
+            "code": "Payee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\nRefund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\nPrivate key: cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA"
           },
           {
             "title": "The model receives placeholders",
-            "text": "The matching placeholders let the model see that both fields contain the same address.",
-            "code": "Validate the payee and tell me if the refund uses the same address.\nPayee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\nRefund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"
+            "text": "The identical address markers reveal reuse. The private key gets a different marker. Each session generates its own markers.",
+            "code": "Payee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\nRefund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\nPrivate key: CPRV_5198da52a4c642088f82eef8ac410bd0_END"
           },
           {
-            "title": "The model calls a configured local tool",
-            "code": "bitcoin-cli -testnet validateaddress 'CPRV_7f194dfc26934d35b8529c3e31a8cd69_END'"
+            "title": "The model passes both markers to a local tool",
+            "text": "Suppose the model copies both fields into a configured address checker, even though the checker only needs the address.",
+            "code": "{\n  \"address\": \"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\",\n  \"private_key\": \"CPRV_5198da52a4c642088f82eef8ac410bd0_END\"\n}"
           },
           {
-            "title": "The local shell receives the original address",
-            "text": "In watch-only mode the shell gets the real address. A seed phrase would stay masked. In redact mode even this address would remain a placeholder.",
-            "code": "bitcoin-cli -testnet validateaddress 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn'"
+            "title": "The tool receives only the original address",
+            "text": "The key stays masked even in the tool call. In redact mode, both fields would stay masked.",
+            "code": "{\n  \"address\": \"mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn\",\n  \"private_key\": \"CPRV_5198da52a4c642088f82eef8ac410bd0_END\"\n}"
           },
           {
             "title": "The model sees the filtered result",
-            "text": "This excerpt preserves the validation result and masks the address again. The model can answer that both fields use the same valid testnet address.",
+            "text": "Key Redactor masks the address again before the validation result reaches the model.",
             "code": "{\"isvalid\":true,\"address\":\"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END\"}"
           }
         ]
@@ -682,6 +711,8 @@ window.FREEDOM_SKILLS = {
         "Session files store the original values locally so the reply can be restored. Keep that directory private and clear it when the session ends.",
         "Detection can miss personal information. A configured keep rule can also leave detected values visible to the model."
       ],
+      "modes": [],
+      "report": null,
       "example": {
         "intro": "This example uses a reserved example.com address and a simulated model reply. The hooks transform the draft text locally.",
         "steps": [

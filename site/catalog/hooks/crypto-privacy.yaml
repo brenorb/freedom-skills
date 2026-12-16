@@ -3,30 +3,57 @@ name: Key Redactor
 tagline: Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.
 readme: Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden.
 works_with: [Agent harnesses that run request and response commands]
-description: Choose watch-only (recommended) to hide wallet data from the model while letting configured tools use addresses and public keys. Seed phrases, private keys and bearer tokens stay hidden. Choose redact to keep every detected value hidden from tools too. Repeated values share a placeholder within a session.
+description: Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.
+modes:
+  - name: watch-only
+    recommended: true
+    model: Masked values
+    tool: Public values such as addresses and transaction IDs. Secrets stay masked.
+  - name: redact
+    model: Masked values
+    tool: Masked values, including addresses. Use this for support logs.
+  - name: filter
+    model: Masked values
+    tool: Original values, including secrets when the tool input allows them.
+  - name: trusted
+    model: Original values
+    tool: Original values, including secrets.
 needs: Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.
 example:
-  intro: This watch-only example uses a public Bitcoin testnet address. The sample placeholder is illustrative. Each session generates its own.
+  intro: A wallet export contains a repeated address and a private key. This watch-only example uses public Bitcoin testnet data and a synthetic WIF key. Never use this key for funds.
   steps:
-    - title: You paste two addresses
+    - title: A local file contains an address and a private key
       code: |-
-        Validate the payee and tell me if the refund uses the same address.
         Payee: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn
         Refund: mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn
+        Private key: cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA
     - title: The model receives placeholders
-      text: The matching placeholders let the model see that both fields contain the same address.
+      text: The identical address markers reveal reuse. The private key gets a different marker. Each session generates its own markers.
       code: |-
-        Validate the payee and tell me if the refund uses the same address.
         Payee: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END
         Refund: CPRV_7f194dfc26934d35b8529c3e31a8cd69_END
-    - title: The model calls a configured local tool
-      code: "bitcoin-cli -testnet validateaddress 'CPRV_7f194dfc26934d35b8529c3e31a8cd69_END'"
-    - title: The local shell receives the original address
-      text: In watch-only mode the shell gets the real address. A seed phrase would stay masked. In redact mode even this address would remain a placeholder.
-      code: "bitcoin-cli -testnet validateaddress 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn'"
+        Private key: CPRV_5198da52a4c642088f82eef8ac410bd0_END
+    - title: The model passes both markers to a local tool
+      text: Suppose the model copies both fields into a configured address checker, even though the checker only needs the address.
+      code: |-
+        {
+          "address": "CPRV_7f194dfc26934d35b8529c3e31a8cd69_END",
+          "private_key": "CPRV_5198da52a4c642088f82eef8ac410bd0_END"
+        }
+    - title: The tool receives only the original address
+      text: The key stays masked even in the tool call. In redact mode, both fields would stay masked.
+      code: |-
+        {
+          "address": "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn",
+          "private_key": "CPRV_5198da52a4c642088f82eef8ac410bd0_END"
+        }
     - title: The model sees the filtered result
-      text: This excerpt preserves the validation result and masks the address again. The model can answer that both fields use the same valid testnet address.
+      text: Key Redactor masks the address again before the validation result reaches the model.
       code: '{"isvalid":true,"address":"CPRV_7f194dfc26934d35b8529c3e31a8cd69_END"}'
+report:
+  intro: From the repository root, run this once per UTF-8 log. Use different input and output files to keep the original intact.
+  command: node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log
+  note: Review support.log before sharing it. Each run gives detected values fresh placeholders and keeps no recovery map. Amounts, timestamps and unrecognized data may still be visible. Input and output are each limited to 8 MiB.
 coverage:
   - title: Bitcoin and Silent Payments
     text: Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…).
@@ -46,7 +73,7 @@ coverage:
     text: Cashu cashuA and cashuB tokens and supported proof fields, Fedimint v1 and v2 out-of-band ecash notes, and supported Fedimint invites.
 coverage_url: https://github.com/brenorb/freedom-skills/blob/main/hooks/crypto-privacy/README.md#tested-formats
 caveats:
-  - Choose a mode explicitly. Use watch-only for lookups or redact for support logs. Filter mode allows configured tools to recover secrets. Trusted mode passes original values through to the model.
+  - In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.
   - Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.
   - Watch-only and redact also mask unlabelled 32-byte hex. Filter mode needs --mask32 for those values. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition.
 keywords: [Crypto Privacy, Codex CLI, Claude Code, Oh My Pi, OMP, Bitcoin, Lightning, LN, Silent Payments, BIP39, seed phrase, Nostr, Liquid, Cashu, Fedimint, Ark, Spark, Taproot Assets, redaction]

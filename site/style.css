@@ -476,6 +476,18 @@ button { font: inherit; color: inherit; }
 .sk-main h2, .sk-side h2 { font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 .9rem; padding-bottom: .5rem; border-bottom: 3px solid var(--ink); }
 .sk-what p { margin: 0 0 .8rem; font-size: clamp(1.1rem, 1rem + .35vw, 1.3rem); line-height: 1.5; max-width: 36em; }
 .entry-sections { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .8rem; font: 600 .9rem/1.4 var(--sans); }
+.entry-modes { width: 100%; border-collapse: collapse; font: .95rem/1.45 var(--sans); }
+.entry-modes :is(th, td) { text-align: left; vertical-align: top; padding: .75rem .65rem; border-bottom: 1px solid var(--rule); }
+.entry-modes thead th { border-bottom: 1px solid var(--ink); }
+.entry-modes th[scope="row"] { width: 26%; }
+.entry-modes td:first-of-type { width: 24%; }
+.entry-modes tr:has(th span) { background: var(--tint); }
+.entry-modes th span { display: block; margin-top: .2rem; font-size: .78rem; color: var(--accent-text); }
+@media (max-width: 30em) {
+  .entry-modes { font-size: .875rem; }
+  .entry-modes :is(th, td) { padding: .65rem .3rem; }
+  .entry-modes th span { font-size: .7rem; }
+}
 .entry-example { margin: 1rem 0 0; padding-inline-start: 1.5rem; }
 .entry-example li { padding-inline-start: .35rem; margin-block: 0 1rem; }
 .entry-example li::marker { color: var(--accent-text); font-family: var(--sans); font-weight: 700; }
