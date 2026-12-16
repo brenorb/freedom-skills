@@ -1290,7 +1290,7 @@ window.FREEDOM_SKILL_DETAILS = {
         },
         {
           "kind": "run",
-          "text": "WHOIS lookup",
+          "text": "Check registration via RDAP with WHOIS as a fallback",
           "cmd": "python3 scripts/domain_intel.py whois example.com"
         },
         {
@@ -1305,7 +1305,7 @@ window.FREEDOM_SKILL_DETAILS = {
         },
         {
           "kind": "caveat",
-          "text": "Registrant details are often redacted (GDPR), and WHOIS on port 43 may be blocked."
+          "text": "Registrant details are often redacted. Some networks block the WHOIS fallback on port 43."
         },
         {
           "kind": "confirm",
@@ -1316,8 +1316,8 @@ window.FREEDOM_SKILL_DETAILS = {
       "result": "Registrar, dates, name servers, subdomains and certificate SANs collected as leads."
     },
     "caveats": [
-      "Passive only: no port scans; the SSL check is the one direct connection to the target.",
-      "WHOIS servers often redact registrant info under GDPR.",
+      "Both SSL and availability checks connect directly to the requested host over TLS.",
+      "Registration data (RDAP or WHOIS) often redacts registrant info under GDPR.",
       "The availability check is a heuristic, not authoritative like a registrar API.",
       "crt.sh can be slow for very popular domains."
     ],
