@@ -1,0 +1,41 @@
+# Website and README card for skills/pubky-infra/. Kept out of the skill folder so it isn't installed into agents.
+# scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+category: sharing
+order: 80
+name: Pubky infrastructure
+tagline: Self-host your own Pubky homeserver, indexer, DNS and relays.
+summary: Run and operate Pubky infrastructure, including a self-hosted homeserver and its admin API, the Nexus indexer, the pubky-docker stack, Homegate signup gating, pkdns, pkarr-relay and http-relay.
+readme: Self-host and operate a Pubky homeserver, Nexus indexer, signup gating, pkdns, and relays, with admin tasks through homeservercli.
+tool: pubky-homeserver, homeservercli, Docker
+upstream: https://github.com/pubky/agent-skills
+example_prompt: Set up my own Pubky homeserver with Docker and give me an invite code for a friend.
+what_for: Run the backend that holds Pubky users' data yourself instead of relying on a hosted one, and operate it day to day. The skill reads Pubky's maintained references, so its setup steps stay current.
+needs: Docker or Rust, PostgreSQL; a domain or tunnel to reach it from outside; network access to read the references
+prompts:
+- Set up my own Pubky homeserver with Docker and give me an invite code for a friend.
+- Make my homeserver reachable from the internet through a Cloudflare tunnel.
+- Run the full Pubky stack locally with pubky-docker.
+- Raise one user's storage quota on my homeserver to 2 GB.
+- Run my own pkdns resolver so my browser can open Pubky domains.
+caveats:
+- Never expose the admin, metrics or ICANN HTTP ports to the internet; only Pubky TLS is public.
+- The default admin password is admin; change it before the server is reachable.
+- Asks before disabling users, deleting data, changing quotas or resetting Nexus.
+- References are read live from upstream, so they need network access.
+demo:
+  prompt: Set up my own Pubky homeserver with Docker and give me an invite code for a friend.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: pubky-infra'
+  - kind: run
+    text: Reads the homeserver guide from Pubky's maintained references
+    cmd: curl -fsSL https://raw.githubusercontent.com/pubky/agent-skills/main/skills/pubky-infra/references/homeserver.md
+  - kind: check
+    text: Sets up PostgreSQL and config.toml, and changes the default admin password before going further
+  - kind: caveat
+    text: The admin API stays on localhost; it is never exposed publicly.
+  - kind: confirm
+    text: Generate a signup token for your friend?
+    action: Generate
+  result: A running homeserver you control, and a one-time signup token to share.
+music: null

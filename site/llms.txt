@@ -46,6 +46,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Blossom](skills/blossom-cli/SKILL.md): Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.
 - [nsyte](skills/nsyte/SKILL.md): Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers.
 - [nsyte CI](skills/nsyte-ci/SKILL.md): Deploying nsites from GitHub Actions, GitLab CI, or other pipelines with revocable credentials and pinned nsyte releases.
+- [Pubky infrastructure](skills/pubky-infra/SKILL.md): Self-host and operate a Pubky homeserver, Nexus indexer, signup gating, pkdns, and relays, with admin tasks through homeservercli.
 
 ## Research and media
 
@@ -73,6 +74,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [napplet-migrate](skills/napplet-migrate/SKILL.md): Migrate legacy manifests and deployment projects to current artifact-hash metadata.
 - [napplet-icon](skills/napplet-icon/SKILL.md): Design or generate a napplet icon and identity artwork.
 - [napplet-test](skills/napplet-test/SKILL.md): Run conformance, UI, and safety checks before shipping a napplet.
+- [Pubky](skills/pubky/SKILL.md): Build web and server apps on Pubky with keypair sign-in, pubky:// storage on the user's homeserver, app-specs objects, and the Nexus read API.
 
 ## Hooks
 
