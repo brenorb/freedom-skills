@@ -75,10 +75,14 @@ def card_source(card, files, revision):
     return data.get("version_source")
 
 
+def revision_prefix(release):
+    return release + (".s" if "+" in release else "+s")
+
+
 def tool_revision(version, release):
     if version == release:
         return 0
-    match = re.fullmatch(re.escape(release) + r"\+([1-9][0-9]*)", str(version))
+    match = re.fullmatch(re.escape(revision_prefix(release)) + r"([1-9][0-9]*)", str(version))
     return int(match[1]) if match else None
 
 
@@ -113,14 +117,14 @@ def version_error(source, current, previous, *, changed, history=()):
     prior = tool_revision(previous, release)
     expected_revision = 0 if prior is None else prior + 1
     if revision is not None and revision > expected_revision:
-        # A PR may include several +1 bumps. Require evidence of each intermediate one.
+        # A PR may include several revisions. Require evidence of each intermediate one.
         for value in history:
             if tool_revision(value, release) == expected_revision:
                 expected_revision += 1
                 if revision == expected_revision:
                     break
     if revision != expected_revision:
-        expected = release if expected_revision == 0 else f"{release}+{expected_revision}"
+        expected = release if expected_revision == 0 else f"{revision_prefix(release)}{expected_revision}"
         return f"expected metadata.version {expected!r} for tool {release!r}, got {current!r}"
     return None
 
@@ -154,11 +158,14 @@ def snapshot_errors(base, head):
     for root in sorted(touched | (card_edits & new_roots)):
         path = str(root / "SKILL.md")
         source = "independent"
+        previous_source = None
         if root.parent == PurePosixPath("skills"):
             card = CARDS / f"{root.name}.yaml"
             try:
                 source = card_source(card, after, head)
-                if root not in touched and source == card_source(card, before, base):
+                old_card = CARDS / f"{previous_roots.get(root, root).name}.yaml"
+                previous_source = card_source(old_card, before, base)
+                if root not in touched and source == previous_source:
                     continue
             except ValueError as error:
                 errors.append(str(error))
@@ -174,7 +181,11 @@ def snapshot_errors(base, head):
             errors.append(f"{path}: metadata.version must be a non-empty string; add an initial version for a new or previously unversioned skill")
             continue
         previous_version = None
-        if root in previous_roots:
+        # A prior tool release can itself end in +s1 or .s1. Reset on a new pin.
+        tool_changed = (isinstance(source, dict) and "tool" in source
+                        and isinstance(previous_source, dict) and "tool" in previous_source
+                        and source != previous_source)
+        if root in previous_roots and not tool_changed:
             previous_path = previous_roots[root] / "SKILL.md"
             previous_version = version(git("show", f"{base}:{previous_path}").decode("utf-8"))
         error = version_error(source, current_version, previous_version,

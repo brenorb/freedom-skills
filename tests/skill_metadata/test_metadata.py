@@ -21,18 +21,31 @@ MISSING = "---\nname: example\ndescription: Example skill.\n---\n# Example\n"
 class MetadataRulesTests(unittest.TestCase):
     def test_tool_revision_sequence_and_reset(self):
         source = {"tool": "1.2.3"}
-        for old, new in [(None, "1.2.3"), ("0.1.0", "1.2.3"), ("1.2.2+7", "1.2.3"),
-                         ("1.2.3", "1.2.3+1"), ("1.2.3+9", "1.2.3+10")]:
+        for old, new in [(None, "1.2.3"), ("0.1.0", "1.2.3"), ("1.2.2+s7", "1.2.3"),
+                         ("1.2.3", "1.2.3+s1"), ("1.2.3+s9", "1.2.3+s10")]:
             with self.subTest(old=old, new=new):
                 self.assertIsNone(checker.version_error(source, new, old, changed=True))
-        for old, new in [(None, "1.2.3+1"), ("1.2.2+7", "1.2.3+8"),
-                         ("1.2.3", "1.2.4"), ("1.2.3", "1.2.3+2"),
-                         ("1.2.3+1", "1.2.3"), ("1.2.3+10", "1.2.3+2")]:
+        for old, new in [(None, "1.2.3+s1"), ("1.2.2+s7", "1.2.3+s8"),
+                         ("1.2.3", "1.2.4"), ("1.2.3", "1.2.3+s2"),
+                         ("1.2.3+s1", "1.2.3"), ("1.2.3+s10", "1.2.3+s2")]:
             with self.subTest(old=old, new=new):
                 self.assertIsNotNone(checker.version_error(source, new, old, changed=True))
-        for suffix in ("", "+0", "+01", "+skill.1", "a", ".1", "-1", "+1+1"):
+        for suffix in ("", "+1", "+s0", "+s01", "+r1", ".s1", "+skill.1", "a", ".1", "-1", "+s1+s1"):
             with self.subTest(suffix=suffix):
                 self.assertIsNotNone(checker.version_error(source, "1.2.3" + suffix, "1.2.3", changed=True))
+
+    def test_tool_revision_preserves_prerelease_and_build_metadata(self):
+        for release, prefix in [("1.2.3-rc.1", "+s"), ("1.2.3+linux", ".s"),
+                                ("1.2.3+linux.4", ".s"), ("1.2.3+s1", ".s")]:
+            with self.subTest(release=release):
+                source = {"tool": release}
+                first = release + prefix + "1"
+                second = release + prefix + "2"
+                self.assertIsNone(checker.version_error(source, first, release, changed=True))
+                self.assertIsNone(checker.version_error(source, second, first, changed=True))
+                self.assertIsNone(checker.version_error(source, second, release, changed=True, history=[first]))
+                for invalid in (release + ".1", release + "+s1" if "+" in release else release + ".s1"):
+                    self.assertIn(first, checker.version_error(source, invalid, release, changed=True))
 
     def test_source_must_be_explicit_and_unambiguous(self):
         for source in (None, "tool", {}, {"tool": 1}, {"tool": " "}, {"upstream": None},
@@ -172,9 +185,9 @@ class GitSnapshotTests(unittest.TestCase):
         self.bump()
         self.write("site/catalog/skills/example.yaml", 'version_source: {tool: "0.1.1"}\n')
         result = self.command("git", "commit", "--quiet", "-m", "Unstaged tool release")
-        self.assertIn("expected metadata.version '0.1.0+1'", result.stderr)
+        self.assertIn("expected metadata.version '0.1.0+s1'", result.stderr)
         for n in (1, 2):
-            self.write(path, VALID.replace("0.1.0", f"0.1.0+{n}"))
+            self.write(path, VALID.replace("0.1.0", f"0.1.0+s{n}"))
             self.stage(path)
             self.command("git", "commit", "--quiet", "-m", f"Revision {n}", check=True)
         self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD", check=True)
@@ -184,19 +197,29 @@ class GitSnapshotTests(unittest.TestCase):
         self.bump()
         self.command("git", "commit", "--quiet", "-m", "New tool release", check=True)
 
+    def test_tool_pin_disambiguates_release_that_looks_like_a_skill_revision(self):
+        path = "skills/example/SKILL.md"
+        base = self.baseline_skill(text=VALID.replace("0.1.0", "0.1.0+linux.s1"),
+                                   source='{tool: "0.1.0+linux.s1"}')
+        self.stage_source('{tool: "0.1.0+linux"}')
+        self.write(path, VALID.replace("0.1.0", "0.1.0+linux"))
+        self.stage(path)
+        self.command("git", "commit", "--quiet", "-m", "Change tool build", check=True)
+        self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD", check=True)
+
     def test_ci_rejects_skipped_revision_with_working_tree_fix(self):
         base = self.baseline_skill(source='{tool: "0.1.0"}')
         path = "skills/example/SKILL.md"
         self.write(path, VALID + "Extra instructions.\n")
         self.stage(path)
         self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Body only", check=True)
-        self.write(path, VALID.replace("0.1.0", "0.1.0+2"))
+        self.write(path, VALID.replace("0.1.0", "0.1.0+s2"))
         self.stage(path)
         self.command("git", "-c", "core.hooksPath=/dev/null", "commit", "--quiet", "-m", "Skip", check=True)
-        self.write(path, VALID.replace("0.1.0", "0.1.0+1"))
+        self.write(path, VALID.replace("0.1.0", "0.1.0+s1"))
         result = self.command(sys.executable, "scripts/check_skill_metadata.py", "--base", base, "--head", "HEAD")
         self.assertEqual(result.returncode, 1)
-        self.assertIn("expected metadata.version '0.1.0+1'", result.stderr)
+        self.assertIn("expected metadata.version '0.1.0+s1'", result.stderr)
 
     def test_upstream_copy_preserves_exact_version_even_when_unchanged(self):
         base = self.baseline_skill(source='{upstream: "0.1.0"}')

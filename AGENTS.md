@@ -22,7 +22,7 @@
 On the next change to a published skill, set `version_source` in `site/catalog/skills/<slug>.yaml`. Choose the first applicable rule and put the resulting quoted version in `SKILL.md` under `metadata.version`.
 
 1. **Exact copy of a versioned upstream skill.** Use `version_source: {upstream: "1.2.3"}` and preserve upstream's `metadata.version` exactly, even when unchanged. Local edits or an unversioned upstream fall through to the next rules.
-2. **Specific CLI or app.** Use `version_source: {tool: "1.2.3"}` for the release you verified. Start at `"1.2.3"`. For edits on that release, increment the numeric suffix by one (`"1.2.3+1"`, `"1.2.3+2"`, …). When the tool changes, update the card and reset to the new release, e.g. `"1.2.4"`.
+2. **Specific CLI or app.** Record the full verified release in the card, e.g. `version_source: {tool: "1.2.3"}`. Start with that exact version. For each skill update on the same release, increment the skill revision by one (`"1.2.3+s1"`, `"1.2.3+s2"`, …). If the release already contains `+`, append `.s1`, `.s2`, … instead, as in `"1.2.3+linux.s1"`. When the tool changes, update the card and reset to the new release without a skill suffix.
 3. **Other skills.** Use `version_source: independent` and bump the skill's own version. Internal authoring skills use their own versions without a catalog card.
 
 Verify the release or upstream metadata before recording it. Lint compares the Git snapshots against the declared source offline. Run `uv run --with pyyaml python scripts/check_skill_metadata.py --staged` after staging the skill and card.

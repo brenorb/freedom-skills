@@ -2,7 +2,7 @@
 name: add-freedom-skill
 description: Use when adding, renaming or removing a skill in this repository's skills/ folder or a connector in connectors/, or changing how one appears on the website or in the README (category, tagline, example prompts, demo, caveats). Writes the skill's catalog card, regenerates the website data and README tables, and runs the link and skill checks.
 metadata:
-  version: "1.0.4"
+  version: "1.0.5"
   repository: "https://github.com/brenorb/freedom-skills"
 ---
 
@@ -107,8 +107,9 @@ A connector is a prompt that links an agent runtime someone already runs to anot
 
 - For any tracked change inside a skill folder, including references, scripts and assets,
   apply "Skill versions" in `AGENTS.md` in the same commit. Preserve the version for an
-  exact upstream copy, increment `+1`, `+2`, … for edits on the same tool release,
-  or bump the independent version for a general skill such as this authoring skill.
+  exact upstream copy. For edits on the same tool release, use `+s1`, `+s2`, … or
+  `.s1`, `.s2`, … if the release already contains `+` (e.g. `1.2.3+linux.s1`).
+  Bump the independent version for a general skill such as this authoring skill.
 - Change wording on the site: edit `site/catalog/skills/<slug>.yaml`, then step 4.
 - Remove a skill: delete `skills/<slug>/` and `site/catalog/skills/<slug>.yaml`, then step 4. Counts, numbering, category ranges and
   README rows update themselves.
