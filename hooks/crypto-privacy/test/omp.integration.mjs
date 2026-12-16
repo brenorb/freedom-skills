@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { probe, prompt as probePrompt } from "./mode-fixture.mjs";
 import { startGateway } from "../lib/gateway.mjs";
 import { childResult, localToken, messageOutput, responseFor, stubProvider, tokenPattern } from "./runtime-fixture.mjs";
 import { address, barkAddress, testAddress, txid } from "./vectors.mjs";
@@ -150,3 +151,17 @@ test("OMP receives a gateway rejection before tool execution for an unknown plac
   assert.match(run.stdout + run.stderr, /Local crypto privacy gateway rejected the upstream response/);
   assert.ok(!logger.requests.some(request => request.raw.includes(address)));
 });
+
+for (const mode of ["watch-only", "redact"]) {
+  test("OMP executes a mixed public/secret call in " + mode, async t => {
+    const fixture = probe(mode);
+    const { gateway, logger } = await withLogger(t, mode, (body, step) => step === 1
+      ? shellCall(body, fixture.command(userText(body)), step)
+      : responseFor(body.model, [messageOutput("Done")]));
+    const run = await runOmp(await workspace(t), gateway, probePrompt);
+    assert.deepEqual(logger.faults, []);
+    assert.equal(run.code, 0, run.stderr);
+    fixture.check(logger.requests, jsonEvents(run).find(event =>
+      event.type === "tool_execution_end").result.content[0].text);
+  });
+}

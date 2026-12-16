@@ -1,6 +1,6 @@
 # Key Redactor
 
-Work with local wallet data while withholding recognized values from a model provider. The hook replaces them with stable placeholders such as `CPRV_…_END`. When the model uses an exact placeholder in a configured tool's arguments, the execution copy receives the original value. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
+Key Redactor hides recognized wallet data from the model. In the recommended `watch-only` mode, a local tool can receive a real address while a seed phrase or private key stays hidden behind a placeholder such as `CPRV_…_END`. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
 
 The package runs on Node.js 22 or later using built-in modules. Keep this directory together, including the bundled BIP39 word lists. Stealth and Rampart are optional. The boundary design follows this repository's [Rampart hook pair](../rampart-pre-send/README.md).
 
@@ -17,12 +17,40 @@ From the checkout, follow the setup for [Codex CLI](#codex-cli-over-http-respons
 
 ## Choose a mode for each session
 
-| Mode | Behavior |
-|---|---|
-| `--mode filter` | Replaces recognized values on their way to the model. Restores issued placeholders at the local tool boundary or through an explicit local reveal. |
-| `--mode trusted` | Passes requests and replies through unchanged. Choose this when the selected model and provider are trusted to see the original values. |
+Choose the mode explicitly. Key Redactor never infers trust from the model name, provider or endpoint.
 
-Both entry points require a mode. The mode flag alone sets the privacy behavior. Add `--mask32` in filter mode to hide all standalone 32-byte hex strings, including unlabelled transaction IDs and unrelated checksums of the same width. The default covers contextual identifiers and identifiers already recognized in the session.
+| Mode | What the model sees | What a configured tool or local reveal receives |
+|---|---|---|
+| **`--mode watch-only` (recommended)** | Placeholders | Public lookup values such as addresses, public keys and labelled transaction IDs. Recognized secrets and ambiguous values stay masked. |
+| `--mode redact` | Placeholders | Only placeholders for detected data, including addresses. Use this for support reports or when tools need no originals. |
+| `--mode filter` | Placeholders | Recognized originals, potentially including spending credentials. Use only when the receiving tools can handle those values safely. |
+| `--mode trusted` | Original values | Original values. Choose this to pass through requests and replies unchanged. |
+
+For example, suppose the model sees `{"address":"CPRV_A…","mnemonic":"CPRV_B…"}` and copies both placeholders into a tool call. These abbreviated markers illustrate the result for a configured structured tool.
+
+| Mode | Local execution copy |
+|---|---|
+| `watch-only` | `{"address":"mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn","mnemonic":"CPRV_B…"}` |
+| `redact` | `{"address":"CPRV_A…","mnemonic":"CPRV_B…"}` |
+
+The tool can reject a placeholder when it needs a usable credential. The hook never substitutes a dummy key. Both modes also scan literal values supplied directly in tool arguments. The `reveal-local` operation follows the same recovery policy.
+
+### What watch-only can restore
+
+- Public destinations include supported Bitcoin, Silent Payments, Liquid, Ark, Spark and Taproot Assets addresses, payment names and reusable codes. Public keys include SEC keys, extended public keys and Nostr `npub`. A public key or xpub can still disclose wallet activity. Labelled public identifiers, outpoints, BOLT11 invoices and BOLT12 offers can also be restored.
+- Permanent placeholders cover recognized recovery words, WIF and extended private keys, `nsec` and `ncryptsec`, Nostr Wallet Connect URIs, preimages, blinding secrets, ArkNotes, Cashu tokens and proof fields, Fedimint notes and API secrets. Mixed descriptors keep each component's policy. A descriptor with a masked private key cannot be used as a complete wallet descriptor.
+- Keep opaque or ambiguous data masked as a precaution. Examples include PSBT/PSET payloads, LNURL links, BOLT12 requests, invoices and payer proofs, Fedimint invites that may contain credentials, Nostr TLV pointers and unclassified descriptor hex. A masked invite may identify a public federation.
+- Both new modes mask standalone 32-byte hex, including unrelated checksums. Public context such as `txid` permits recovery in `watch-only`. A private label takes precedence, and a previously hidden value stays hidden in later turns. The hook cannot infer whether a raw 32-byte value labelled as a transaction ID is actually a private key. With `filter`, use `--mask32` to extend contextual detection to unlabelled hex.
+
+### Make a support report
+
+Run once per report, using separate input and output paths.
+
+~~~sh
+node hooks/crypto-privacy/crypto-privacy.mjs report --mode redact < wallet.log > support.log
+~~~
+
+The command buffers one UTF-8 report (up to 8 MiB each for input and output), then writes the filtered copy. Equal detected values share one marker inside that report. Fresh invocations generate independent markers for raw input. Existing placeholders are preserved. Review the result before sharing. Unsupported formats, amounts, timestamps and other identifying context can remain visible.
 
 ## Codex CLI over HTTP Responses
 
@@ -34,7 +62,7 @@ From the repository root:
 export CRYPTO_PRIVACY_CLIENT_TOKEN="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
 CRYPTO_PRIVACY_UPSTREAM_KEY="$OPENAI_API_KEY" \
   node hooks/crypto-privacy/crypto-privacy.mjs gateway \
-  --mode filter --port 3146 --upstream https://api.openai.com/v1/responses &
+  --mode watch-only --port 3146 --upstream https://api.openai.com/v1/responses &
 ~~~
 
 The gateway prints its mode and loopback URL once it is ready. Launch local Codex with that URL and a model offered by the upstream:
@@ -47,7 +75,7 @@ codex -m "$YOUR_RESPONSES_MODEL" \
 
 Use the same provider overrides with `codex exec` for a noninteractive run. Supplying the prompt on stdin keeps its original text out of shell arguments. Persistent provider configuration belongs in Codex user configuration with `supports_websockets=false` for this adapter. Keep the upstream key out of the Codex process. Add the client-token variable to the Codex shell environment exclusions to keep it out of the tools it spawns. Stop the gateway when the conversation is finished and start each new conversation with a separate gateway and client token. Omit `--port` for a free port and use the URL printed at startup. [Codex configuration reference](https://developers.openai.com/codex/config-reference)
 
-Restoration defaults to declared, unnamespaced shell functions `exec_command`, `shell_command`, `Bash`, `bash`, and `write_stdin`. `--restore-tools exec_command,local_wallet:derive_address` replaces that list and enables exact names from the tool catalog. Enable tools whose destinations can receive the original data. Structured argument objects preserve nested keys, values and types. An explicitly enabled custom tool can restore text when its declaration specifies `format.type = "text"`. Grammar-based custom inputs reject calls containing placeholders. Inside recognized shell source fields, restoration is limited to shell atoms made from literal characters. Values with spaces, quotes or shell syntax require structured arguments.
+Restoration defaults to declared, unnamespaced shell functions `exec_command`, `shell_command`, `Bash`, `bash`, and `write_stdin`. `--restore-tools exec_command,local_wallet:derive_address` replaces that list and enables exact names from the tool catalog. Enable tools whose destinations can receive the original data. Structured argument objects preserve nested keys, values and types. An explicitly enabled custom tool can restore text when its declaration specifies `format.type = "text"`. Grammar-based custom inputs and unlisted tools reject calls containing restorable placeholders. Permanent markers pass through unchanged. Inside recognized shell source fields, restoration is limited to shell atoms made from literal characters. Values with spaces, quotes or shell syntax require structured arguments.
 
 Codex receives restored calls before its ordinary sandbox and approval checks. Tools can log, forward, write, or act on restored data according to their own behavior. Wallet commands should validate restored descriptors locally before using them.
 
@@ -58,7 +86,7 @@ Start a gateway with `--wire-api anthropic-messages` and pass its printed origin
 ~~~sh
 CRYPTO_PRIVACY_UPSTREAM_KEY="$ANTHROPIC_API_KEY" \
   node hooks/crypto-privacy/crypto-privacy.mjs gateway \
-  --wire-api anthropic-messages --mode filter --port 3147 \
+  --wire-api anthropic-messages --mode watch-only --port 3147 \
   --upstream https://api.anthropic.com/v1/messages &
 
 ANTHROPIC_BASE_URL=http://127.0.0.1:3147 \
@@ -66,7 +94,7 @@ ANTHROPIC_API_KEY="$CRYPTO_PRIVACY_CLIENT_TOKEN" \
   claude --bare
 ~~~
 
-The gateway accepts Anthropic API-key or bearer authentication locally, binds a filter session to the first Claude Code session ID, and supports the textual Messages create route including Claude Code's `?beta=true` form. It holds SSE tool fragments until a complete message arrives and restores configured local inputs before Claude Code applies its permissions. In filter mode it removes Claude Code's billing annotation from system content, since that annotation can contain a prompt fingerprint. The suite verifies the local protocol with synthetic responses. Compatibility with hosted Anthropic billing and features that use separate endpoints remains unverified. `count_tokens`, attachments, provider-executed tools, and server-managed containers are outside the supported route. [Claude Code gateway configuration](https://code.claude.com/docs/en/llm-gateway-connect) · [Anthropic Messages streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)
+The gateway accepts Anthropic API-key or bearer authentication locally, binds each protected session to the first Claude Code session ID, and supports the textual Messages create route including Claude Code's `?beta=true` form. It holds SSE tool fragments until a complete message arrives and restores configured local inputs before Claude Code applies its permissions. In filter mode it removes Claude Code's billing annotation from system content, since that annotation can contain a prompt fingerprint. The suite verifies the local protocol with synthetic responses. Compatibility with hosted Anthropic billing and features that use separate endpoints remains unverified. `count_tokens`, attachments, provider-executed tools, and server-managed containers are outside the supported route. [Claude Code gateway configuration](https://code.claude.com/docs/en/llm-gateway-connect) · [Anthropic Messages streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)
 
 ## Oh My Pi over HTTP Responses
 
@@ -90,24 +118,24 @@ Select it with `omp --model crypto-privacy/your-model`. Use `--offline --no-titl
 
 ## Standalone process or library
 
-Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 newline-delimited JSON to `node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode filter`. Read one response line per request. A client can split a line across writes. The worker waits for the full frame before returning a result.
+Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 newline-delimited JSON to `node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode watch-only`. Read one response line per request. A client can split a line across writes. The worker waits for the full frame before returning a result.
 
 | Request | Meaning |
 |---|---|
 | `{"op":"redact","value":"…"}` | Filter a complete model-facing string, array or object. |
-| `{"op":"restore-tool","value":{"address":"CPRV_…_END"}}` | Restore the structured execution copy. Pass `"syntax":"shell"` for shell source, or `"syntax":"opaque"` to reject complete placeholders in an opaque grammar. |
-| `{"op":"reveal-local","value":"CPRV_…_END"}` | Reveal explicitly requested text to the local caller. Filter that text again before sending it to a protected model. |
+| `{"op":"restore-tool","value":{"address":"CPRV_…_END"}}` | Restore the structured execution copy. Pass `"syntax":"shell"` for shell source, or `"syntax":"opaque"` to reject restorable placeholders in an opaque grammar. |
+| `{"op":"reveal-local","value":"CPRV_…_END"}` | Reveal only recoverable values to the local caller. Filter that text again before sending it to a protected model. |
 
 Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Local crypto privacy operation rejected"}`. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
 
-A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance with `{ mode: "filter" }` or `{ mode: "trusted" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
+A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
 
 ## Custom Elements networks
 
 Both entry points accept repeatable `--elements-network JSON` flags. The same option is available to JavaScript callers as an `elementsNetworks` array. Supply the network's actual parameters. Each field is optional and a Base58 confidential version requires an inner P2PKH or P2SH version from the same profile.
 
 ~~~sh
-node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode filter \
+node hooks/crypto-privacy/crypto-privacy.mjs stdio --mode watch-only \
   --elements-network '{"witnessHrp":"custom","confidentialHrp":"customq","pubkeyVersion":42,"scriptVersion":43,"confidentialVersion":44,"secretVersion":45}'
 ~~~
 
@@ -138,15 +166,15 @@ This adds checksummed addresses and WIF for the given network. Extended key vers
 | Pasted prompts, file results and tool errors | Text carried by a routed Responses or Messages request goes through the filter. The Codex, Claude Code and OMP tests cover direct user input, a shell read of a synthetic wallet file and a nonzero shell exit whose output returns to the model. Other connections are outside this boundary. |
 | Model tool calls | The gateway checks complete tool arguments before sending the call to the local client. Replayed arguments and returned text go through filtering again. Provider-hosted tools receive redacted context and have no local restoration path. |
 | Streaming and partial data | The gateway buffers the HTTP request and upstream response, then rebuilds SSE from the completed result. Placeholders and values split across provider chunks are handled once the terminal snapshot is available. Incremental display, interrupted completions and values fragmented across independent messages or tool results are unsupported. |
-| Other runtime paths | Filter mode supports textual create calls over HTTP. The Responses adapter sends `store: false`. Images, file/audio inputs, unknown request shapes, server-side conversation references, background mode and compaction routes are rejected. Provider-issued encrypted reasoning or signed thinking can be replayed within the issuing gateway session. The Messages adapter rejects readable signed thinking containing a recognized sensitive value, so it can avoid exposing the value while preserving the integrity of accepted blocks. Codex's native `PreModelRequest` event is diagnostic. Desktop chat, WebSocket, cloud and nested-harness routes remain unverified. [Codex hook contracts](https://developers.openai.com/codex/hooks/), [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create/) |
+| Other runtime paths | The three filtering modes support textual create calls over HTTP. The Responses adapter sends `store: false`. Images, file/audio inputs, unknown request shapes, server-side conversation references, background mode and compaction routes are rejected. Provider-issued encrypted reasoning or signed thinking can be replayed within the issuing gateway session. The Messages adapter rejects readable signed thinking containing a recognized sensitive value, so it can avoid exposing the value while preserving the integrity of accepted blocks. Codex's native `PreModelRequest` event is diagnostic. Desktop chat, WebSocket, cloud and nested-harness routes remain unverified. [Codex hook contracts](https://developers.openai.com/codex/hooks/), [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create/) |
 | Local logs and storage | The gateway avoids logging request bodies, tool arguments, provider errors and mapping values. HTTP errors omit original input. The host can retain original prompts, restored commands and tool output in its UI, history or debug logs. Shell history, OS crash dumps, other hooks and independent tool network traffic stay outside this boundary. |
 | Recognition limits | Unsupported forms include unseparated mnemonic text, custom dictionaries, arbitrary encodings, multiply percent-encoded values, unknown token variants or unconfigured network parameters, free-form recovery passphrases, raw wallet backups and binary attachments. A supported-looking string can match a short checksum by coincidence. Exact repeats preserve identity. Alternate encodings, case changes and cryptographically related values can produce distinct placeholders. Amounts, path structure, timing, descriptions and repeated-value patterns can remain visible. |
 
 RGB uses separately versioned invoice, recipient-seal and consignment encodings. Its formats are outside this filter's recognition. Bitcoin addresses and keys embedded as recognizable literals can still be detected by their own format rules. The extension validators check encodings and local structure. Full invoice signatures, Ark VTXO policy and spendability, Taproot Asset proofs and Spark transfer state belong to the wallet. [RGB invoice documentation](https://docs.rgb.info/annexes/invoices), [RGB releases and format changes](https://github.com/RGB-WG/rgb/releases)
 
-A random per-session HMAC key yields the same opaque placeholder for each exact recognized string in one process. The inverse lookup accepts only markers issued by that process. A collision rejects the operation, and capacity checks run before committing new mappings. Other sessions and restarts use fresh keys and maps. The map lives in memory and is discarded on process exit. A filter gateway binds to the first accepted Codex thread or Claude Code session ID, even if another thread shares its provider cache key. A bare Responses client without thread or session headers uses the whole process as its conversation scope. [Codex request headers](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/requests/headers.rs)
+A random per-session HMAC key yields the same opaque placeholder for each exact recognized string in one process. The inverse lookup accepts only markers issued by that process. A collision rejects the operation, and capacity checks run before committing new mappings. Other sessions and restarts use fresh keys and maps. Only recoverable entries retain original strings. Permanent entries retain keyed HMAC fingerprints, lengths and policy metadata in memory for repeat detection, without a reverse mapping. The process still handles input in memory and cannot promise secure erasure of JavaScript strings. A gateway in any filtering mode binds to the first accepted Codex thread or Claude Code session ID, even if another thread shares its provider cache key. A bare Responses client without thread or session headers uses the whole process as its conversation scope. [Codex request headers](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/requests/headers.rs)
 
-Limits are 8 MiB of input, 16 MiB of HTTP output, 8,192 map entries or 16 MiB of mapped originals, four simultaneous HTTP requests and a three-minute upstream timeout. In trusted mode the gateway retains the same frame limits and forwards valid request and response bodies as received.
+Limits are 8 MiB of input, 16 MiB of HTTP output, 8,192 distinct values or 16 MiB of distinct input values (including masked-only entries), four simultaneous HTTP requests and a three-minute upstream timeout. In trusted mode the gateway retains the same frame limits and forwards valid request and response bodies as received.
 
 ## Verify
 
@@ -157,4 +185,4 @@ npm run test:claude --prefix hooks/crypto-privacy
 npm run test:omp --prefix hooks/crypto-privacy
 ~~~
 
-The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. All fixtures use public vectors and synthetic inputs.
+The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic and extended private key probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. All fixtures use public vectors and synthetic inputs.

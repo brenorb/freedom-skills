@@ -2,7 +2,7 @@
 import { once } from "node:events";
 import { parseArgs } from "node:util";
 import { utf8 } from "./lib/encoding.mjs";
-import { MAX_REQUEST, startGateway } from "./lib/gateway.mjs";
+import { MAX_REQUEST, readBytes, startGateway } from "./lib/gateway.mjs";
 import { parseJson, PrivacyError, PrivacySession } from "./lib/session.mjs";
 
 async function writeLine(value) {
@@ -50,18 +50,26 @@ async function main() {
     },
   });
   if (values.help) {
-    process.stdout.write("Usage\n  node crypto-privacy.mjs stdio --mode filter|trusted [--mask32]\n"
-      + "  node crypto-privacy.mjs gateway --mode filter|trusted --upstream URL [--wire-api responses|anthropic-messages] [--port PORT] [--mask32] [--restore-tools LIST]\n"
-      + "Both commands accept repeatable --elements-network JSON.\n"
+    process.stdout.write("Usage\n  node crypto-privacy.mjs stdio --mode watch-only|redact|filter|trusted [--mask32]\n"
+      + "  node crypto-privacy.mjs gateway --mode watch-only|redact|filter|trusted --upstream URL [--wire-api responses|anthropic-messages] [--port PORT] [--mask32] [--restore-tools LIST]\n"
+      + "  node crypto-privacy.mjs report --mode redact < input.log > sanitized.log\n"
+      + "Choose watch-only for public lookup data, redact for permanent placeholders, filter for full restoration, or trusted for passthrough.\n"
+      + "All commands accept repeatable --elements-network JSON.\n"
       + "Gateway reads CRYPTO_PRIVACY_CLIENT_TOKEN and optionally CRYPTO_PRIVACY_UPSTREAM_KEY.\n");
     return;
   }
   if (extra.length) throw new PrivacyError("Unexpected arguments");
   const { mode, mask32 } = values;
   const elementsNetworks = values["elements-network"]?.map(value => JSON.parse(value));
-  if (command === "stdio" && values.port === undefined && values.upstream === undefined
+  if (["stdio", "report"].includes(command) && values.port === undefined && values.upstream === undefined
     && values["restore-tools"] === undefined && values["wire-api"] === undefined) {
-    await stdio(new PrivacySession({ mode, mask32, elementsNetworks }));
+    const session = new PrivacySession({ mode, mask32, elementsNetworks });
+    if (command === "report") {
+      if (mode !== "redact") throw new PrivacyError("Report requires redact mode");
+      const report = session.redact(utf8.decode(await readBytes(process.stdin, MAX_REQUEST)));
+      if (Buffer.byteLength(report) > MAX_REQUEST) throw new PrivacyError("Report too large");
+      process.stdout.write(report);
+    } else await stdio(session);
     return;
   }
   if (command !== "gateway" || !values.upstream) throw new PrivacyError("Expected gateway configuration");

@@ -133,7 +133,9 @@ test('Key Redactor displays supported formats and a worked example that matches 
   const key = catalog.hooks.find(hook => hook.slug === 'crypto-privacy');
   const [user, model, proposed, local, result] = key.example.steps.map(step => step.code);
   const fixtureToken = model.match(/CPRV_[0-9a-f]{32}_END/)[0];
-  const session = new PrivacySession({ mode: 'filter' });
+  assert.match(entryRoot.innerHTML, /watch-only \(recommended\)/);
+  assert.match(entryRoot.innerHTML, /In redact mode even this address would remain a placeholder/);
+  const session = new PrivacySession({ mode: 'watch-only' });
   const actualToken = session.redact(testAddress);
   const actual = text => text.replaceAll(fixtureToken, actualToken);
   assert.equal(session.redact(user), actual(model));

@@ -99,12 +99,12 @@ export async function startGateway({
       // cache identifier. A bare Responses client shares the process scope.
       const thread = anthropic ? req.headers["x-claude-code-session-id"] ?? null
         : req.headers["thread-id"] ?? req.headers["session-id"] ?? null;
-      if (mode === "filter" && boundThread !== undefined && thread !== boundThread) {
+      if (mode !== "trusted" && boundThread !== undefined && thread !== boundThread) {
         sendError(res, 409, "Local privacy gateway is bound to a different conversation");
         return;
       }
       const filtered = (anthropic ? filterMessagesRequest : filterRequest)(body, session, opaque);
-      if (mode === "filter") boundThread = thread;
+      if (mode !== "trusted") boundThread = thread;
       const outgoing = mode === "trusted" ? raw : JSON.stringify(filtered);
       if (Buffer.byteLength(outgoing) > MAX_REQUEST) throw new PrivacyError("Filtered request too large");
       const headers = { "content-type": "application/json",

@@ -90,9 +90,9 @@ function* uriDestinations(value) {
 export function findPayments(text, add, isChecksummedPayment) {
   const knownDestination = value => isChecksummedPayment(value) || isPaymentAlias(value) || rawLnurl(value)
     || (/^ln[oirp]1/i.test(value) && bolt12(value));
-  for (const match of text.matchAll(ALIAS)) add(match.index, match.index + match[0].length);
+  for (const match of text.matchAll(ALIAS)) add(match.index, match.index + match[0].length, "public");
   for (const match of text.matchAll(BOLT12_START)) {
-    if (bolt12(match[0])) add(match.index, match.index + match[0].length);
+    if (bolt12(match[0])) add(match.index, match.index + match[0].length, /^lno1/i.test(match[0]) ? "public" : "hidden");
   }
   for (const match of text.matchAll(RAW_LNURL)) {
     const value = isolatedToken(text, match);
@@ -107,8 +107,12 @@ export function findPayments(text, add, isChecksummedPayment) {
     } catch {
       return;
     }
-    if (knownDestination(decoded)
+    const kind = isChecksummedPayment(decoded);
+    if (kind || isPaymentAlias(decoded)) {
+      add(start, start + value.length, kind || "public");
+    } else if (knownDestination(decoded)
       || (PAYMENT_SCHEME.test(decoded) && Array.from(uriDestinations(decoded)).some(candidate => knownDestination(candidate.value)))) {
+      // An opaque URI can carry credentials alongside a public destination.
       add(start, start + value.length);
     }
   }

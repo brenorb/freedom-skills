@@ -9,7 +9,7 @@ const SCHEMA_LISTS = new Set(["allOf", "anyOf", "oneOf", "prefixItems"]);
 const SCHEMA_CHILDREN = new Set(["additionalItems", "additionalProperties", "unevaluatedItems", "unevaluatedProperties",
   "propertyNames", "contains", "not", "if", "then", "else", "contentSchema"]);
 
-export const MODEL_INSTRUCTIONS = "CPRV_…_END strings represent private cryptocurrency values. Preserve each exact placeholder in any local tool argument that needs its original value. In shell commands, quote placeholders as data. Do not guess, decode, or change them. Use placeholders in replies. Their reuse indicates the same value.";
+export const MODEL_INSTRUCTIONS = "CPRV_…_END strings represent private cryptocurrency values. Preserve each exact placeholder in tool arguments. Some placeholders are permanent and cannot be recovered. In shell commands, quote placeholders as data. Do not guess, decode, or change them. Use placeholders in replies. Their reuse indicates the same value.";
 
 export function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value) && !JSON.isRawJSON(value);

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
+import { probe, prompt as probePrompt } from "./mode-fixture.mjs";
 import { startGateway } from "../lib/gateway.mjs";
 import { childResult, localToken, tokenPattern, upstreamKey } from "./runtime-fixture.mjs";
 import { address, seed, testAddress, txid } from "./vectors.mjs";
@@ -202,3 +203,19 @@ test("Claude Code refuses a forged placeholder before Bash execution", async t =
   assert.ok(timeline.every(block => block.type !== "tool_use" && block.type !== "tool_result"));
   assert.match(result.stdout + result.stderr, /Local crypto privacy gateway rejected the upstream response/);
 });
+
+for (const mode of ["watch-only", "redact"]) {
+  test("Claude Code executes a mixed public/secret call in " + mode, async t => {
+    const fixture = probe(mode);
+    const { gateway, stub } = await setup(t, mode, (body, step) => {
+      if (step > 1) return [textBlock("Done")];
+      const message = blocks(body.messages).find(block => block.text?.includes("Privacy probe"));
+      return [bash(step, fixture.command(message.text))];
+    });
+    const run = await claudeCall(gateway, probePrompt, await isolatedCwd(t));
+    assert.deepEqual(stub.failures, []);
+    assert.equal(run.code, 0, run.stderr);
+    const results = jsonLines(run.stdout).flatMap(event => event.message?.content ?? []).filter(block => block.type === "tool_result");
+    fixture.check(stub.requests, JSON.stringify(results));
+  });
+}

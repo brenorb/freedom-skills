@@ -260,3 +260,34 @@ test("paired gateway requests in flight share one local map, with no upstream se
   assert.ok(!stub.requests.some(request => request.raw.includes(address)));
   assert.ok(replies.every(reply => reply.output[0].content[0].text === replies[0].output[0].content[0].text));
 });
+
+for (const mode of ["watch-only", "redact"]) {
+  test(mode + " protects tool literals and placeholders, preserves thread binding and the existing tool list", async t => {
+    let masked;
+    const { gateway, stub } = await setup(t, body => {
+      masked = body.input.split(" | ");
+      return responseFor(body.model, [invoke(tool.name, { action: "a",
+        nested: { seed: masked[1], literal: seed, address: masked[0] } }), messageOutput(seed)]);
+    }, { mode, restoreTools: [tool.name] });
+    const payload = { model: "fixture", input: address + " | " + seed, tools: [tool], stream: true };
+    const result = await send(gateway, payload, "/responses", { ...headers, "thread-id": "one" });
+    assert.equal(result.status, 200);
+    const output = completedResponse(await result.text()).output;
+    assert.match(masked[0], tokenPattern);
+    assert.match(masked[1], tokenPattern);
+    assert.deepEqual(JSON.parse(output[0].arguments).nested, {
+      seed: masked[1], literal: masked[1], address: mode === "watch-only" ? address : masked[0],
+    });
+    assert.equal(output[1].content[0].text, masked[1]);
+    const foreign = await send(gateway, payload, "/responses", { ...headers, "thread-id": "two" });
+    assert.equal(foreign.status, 409);
+    assert.equal(stub.requests.length, 1);
+    assert.ok(!stub.requests[0].raw.includes(address) && !stub.requests[0].raw.includes(seed));
+    const restricted = await setup(t, body => responseFor(body.model, [
+      invoke(tool.name, { nested: { value: body.input } }),
+    ]), { mode });
+    const forbidden = await send(restricted.gateway, { ...payload, input: address });
+    assert.equal(forbidden.status, mode === "redact" ? 200 : 502);
+    assert.ok(!(await forbidden.text()).includes(address));
+  });
+}

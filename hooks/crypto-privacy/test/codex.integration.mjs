@@ -3,6 +3,7 @@ import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { probe, prompt as probePrompt } from "./mode-fixture.mjs";
 import { startGateway } from "../lib/gateway.mjs";
 import { address, testAddress, txid } from "./vectors.mjs";
 import { childResult, localToken, messageOutput, responseFor, stubProvider, tokenPattern } from "./runtime-fixture.mjs";
@@ -146,3 +147,26 @@ test("installed Codex CLI fails before tool execution on a forged placeholder", 
   assert.ok(!run.stdout.includes(address));
   assert.match(run.stdout + run.stderr, /Local crypto privacy gateway rejected the upstream response/);
 });
+
+for (const mode of ["watch-only", "redact"]) {
+  test("Codex CLI executes a mixed public/secret call in " + mode, async t => {
+    const cwd = await mkdtemp(join(tmpdir(), "crypto-privacy-codex-"));
+    t.after(() => rm(cwd, { recursive: true, force: true }));
+    const fixture = probe(mode);
+    const stub = await stubProvider((body, step) => {
+      if (step > 1) return responseFor(body.model, [messageOutput("Done")]);
+      const exec = exportedFunctions(body.tools).find(tool => tool.name === "exec_command");
+      const args = { [exec.parameters.properties.cmd ? "cmd" : "command"]: fixture.command(userText(body)) };
+      return responseFor(body.model, [{ type: "function_call", name: exec.name, id: "fc_probe",
+        call_id: "call_probe", arguments: JSON.stringify(args), status: "completed" }]);
+    });
+    t.after(() => stub.close());
+    const gateway = await startGateway({ mode, clientToken: localToken, upstream: stub.url });
+    t.after(() => gateway.close());
+    const run = await codexCall(gateway, probePrompt, cwd);
+    assert.deepEqual(stub.faults, []);
+    assert.equal(run.code, 0, run.stderr);
+    fixture.check(stub.requests, events(run).find(event =>
+      event.type === "item.completed" && event.item.type === "command_execution").item.aggregated_output);
+  });
+}

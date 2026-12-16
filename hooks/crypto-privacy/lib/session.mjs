@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { isMnemonicWords } from "./bip39.mjs";
 import { cashuProof } from "./ecash.mjs";
-import { addressProfile, discover } from "./detect.mjs";
+import { addressProfile, credentialField, discover } from "./detect.mjs";
 
 const MARKER = /CPRV_[a-f0-9]{32}_END/g;
 const WHOLE_MARKER = /^CPRV_[a-f0-9]{32}_END$/;
@@ -107,13 +107,17 @@ function replaceSpans(text, spans, replacement) {
   const merged = [];
   for (const span of spans) {
     const last = merged.at(-1);
-    if (last && span.start < last.end) last.end = Math.max(last.end, span.end);
-    else merged.push({ ...span });
+    if (last && span.start < last.end) {
+      // Never restore a container on the strength of a public substring.
+      if (last.start !== span.start || last.end !== span.end || span.policy === "hidden") last.policy = "hidden";
+      else if (last.policy === "unspecified") last.policy = span.policy;
+      last.end = Math.max(last.end, span.end);
+    } else merged.push({ ...span });
   }
   const output = [];
   let cursor = 0;
   for (const span of merged) {
-    output.push(text.slice(cursor, span.start), replacement(text.slice(span.start, span.end)));
+    output.push(text.slice(cursor, span.start), replacement(text.slice(span.start, span.end), span.policy));
     cursor = span.end;
   }
   output.push(text.slice(cursor));
@@ -122,7 +126,6 @@ function replaceSpans(text, spans, replacement) {
 
 export class PrivacySession {
   #key;
-  #originals = new Map();
   #tokens = new Map();
   #bytes = 0;
   #mode;
@@ -132,17 +135,17 @@ export class PrivacySession {
   #maxMapBytes;
 
   constructor({ mode, mask32 = false, elementsNetworks, maxEntries = 8192, maxMapBytes = 16 * 1024 * 1024 } = {}) {
-    if (!["filter", "trusted"].includes(mode) || typeof mask32 !== "boolean"
+    if (!["filter", "trusted", "watch-only", "redact"].includes(mode) || typeof mask32 !== "boolean"
       || !Number.isSafeInteger(maxEntries) || maxEntries < 1
       || !Number.isSafeInteger(maxMapBytes) || maxMapBytes < 1) {
       throw new PrivacyError("An explicit valid privacy mode and limits are required");
     }
     this.#mode = mode;
-    this.#mask32 = mask32;
+    this.#mask32 = mask32 || mode === "watch-only" || mode === "redact";
     this.#addresses = addressProfile(elementsNetworks);
     this.#maxEntries = maxEntries;
     this.#maxMapBytes = maxMapBytes;
-    this.#key = mode === "filter" ? randomBytes(32) : null;
+    this.#key = mode === "trusted" ? null : randomBytes(32);
   }
 
   get mode() {
@@ -153,52 +156,79 @@ export class PrivacySession {
   // identifiers everywhere in the same payload regardless of field order.
   redact(value, { mapKeys = true, validate } = {}) {
     if (this.#mode === "trusted") return value;
-    const pending = new Map();
-    const pendingTokens = new Set();
+    // Stage changes until validation succeeds. Hidden entries carry keyed
+    // fingerprints and lengths only, including for matching later tool echoes.
+    const entries = new Map(this.#tokens);
     const byPrefix = new Map();
     let bytes = this.#bytes;
     let knownChecks = 0;
-    const tokenFor = original => {
+    let checkedUnits = 0;
+    const digestOf = (text, domain = "value") => createHmac("sha256", this.#key)
+      .update(domain).update(text, "utf16le").digest("hex");
+    const markerFor = digest => "CPRV_" + digest.slice(0, 32) + "_END";
+    const known = text => entries.size > 0 && entries.has(markerFor(digestOf(text)));
+    const tokenFor = (original, policy) => {
       if (WHOLE_MARKER.test(original)) return original;
-      const existing = pending.get(original) ?? this.#originals.get(original);
-      if (existing) return existing;
-      bytes += Buffer.byteLength(original);
-      if (bytes > this.#maxMapBytes || pending.size + this.#originals.size >= this.#maxEntries) {
-        throw new PrivacyError("Privacy session capacity reached");
+      const digest = digestOf(original);
+      const token = markerFor(digest);
+      const previous = entries.get(token);
+      if (previous && previous.digest !== digest) throw new PrivacyError("Placeholder collision");
+      if (!previous) {
+        bytes += Buffer.byteLength(original);
+        if (bytes > this.#maxMapBytes || entries.size >= this.#maxEntries) {
+          throw new PrivacyError("Privacy session capacity reached");
+        }
       }
-      const digest = createHmac("sha256", this.#key).update(original, "utf16le").digest("hex").slice(0, 32);
-      const token = "CPRV_" + digest + "_END";
-      if (this.#tokens.has(token) || pendingTokens.has(token)) throw new PrivacyError("Placeholder collision");
-      pending.set(original, token);
-      pendingTokens.add(token);
+      // An explicit secret always wins, even if the same bytes were once
+      // labelled as a transaction ID. A committed hidden token stays hidden.
+      let next = policy;
+      if (this.#mode === "filter") next = "public";
+      else if (this.#mode === "redact" || previous?.policy === "hidden"
+        || this.#tokens.get(token)?.policy === "unspecified") next = "hidden";
+      else if (policy === "unspecified" && previous) next = previous.policy;
+      if (!previous || next !== previous.policy) {
+        const length = original.length;
+        const prefix = length >= KNOWN_PREFIX ? digestOf(original.slice(0, KNOWN_PREFIX), "prefix") : null;
+        // Detach a retained public substring from the surrounding source text.
+        const copy = next === "public" ? Buffer.from(original, "utf16le").toString("utf16le") : undefined;
+        entries.set(token, { digest, prefix, length, policy: next, original: copy });
+      }
       return token;
     };
 
     function addKnownMatches(text, spans) {
       if (byPrefix.size === 0) return;
-      let matchedUntil = 0;
       for (let at = 0; at <= text.length - KNOWN_PREFIX; at++) {
-        if (at < matchedUntil || WORD_CHARACTER.test(text[at - 1] ?? "")) continue;
-        const candidates = byPrefix.get(text.slice(at, at + KNOWN_PREFIX));
+        if (at && WORD_CHARACTER.test(text[at - 1])) continue;
+        if (++knownChecks > MAX_KNOWN_CHECKS) throw new PrivacyError("Privacy matching limit reached");
+        const candidates = byPrefix.get(digestOf(text.slice(at, at + KNOWN_PREFIX), "prefix"));
         if (!candidates) continue;
-        for (const value of candidates) {
-          if (++knownChecks > MAX_KNOWN_CHECKS) throw new PrivacyError("Privacy matching limit reached");
-          const end = at + value.length;
-          if (end <= matchedUntil || WORD_CHARACTER.test(text[end] ?? "") || !text.startsWith(value, at)) continue;
-          matchedUntil = end;
+        let matchedUntil = at;
+        for (const { length, digest } of candidates) {
+          const end = at + length;
+          if (end > text.length || end <= matchedUntil || WORD_CHARACTER.test(text[end] ?? "")) continue;
+          checkedUnits += length;
+          if (checkedUnits > MAX_VALUE_BYTES * 8) {
+            throw new PrivacyError("Privacy matching limit reached");
+          }
+          if (digestOf(text.slice(at, end)) === digest) matchedUntil = end;
         }
-        if (matchedUntil > at) spans.push({ start: at, end: matchedUntil });
+        if (matchedUntil > at) {
+          spans.push({ start: at, end: matchedUntil, policy: "unspecified" });
+          at = matchedUntil - 1;
+        }
       }
     }
 
     const transform = (input, { field = "", force = false, tag = false, depth = 0, learn = false } = {}) => {
       if (depth >= MAX_DEPTH) throw new PrivacyError("Privacy value depth exceeded");
+      if (this.#mode !== "filter" && credentialField(field)) force = true;
       const child = (next, context) => transform(next, { ...context, learn });
       if (typeof input === "string") {
         if (WHOLE_MARKER.test(input)) return input;
         if (Buffer.byteLength(input) > MAX_VALUE_BYTES) throw new PrivacyError("Privacy string too large");
         const encoded = !force && embeddedJson(input);
-        if (encoded && !pending.has(input) && !this.#originals.has(input)) {
+        if (encoded && !known(input)) {
           if (learn) {
             child(encoded, { field, depth: depth + 1 });
             return input;
@@ -207,12 +237,11 @@ export class PrivacySession {
           return renderJson(input, encoded, redacted);
         }
         const redactText = text => {
-          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses,
-            known: original => pending.has(original) || this.#originals.has(original) });
-          if (!learn && !force) addKnownMatches(text, spans);
+          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known });
+          if (!learn && !force && !spans.some(s => s.start === 0 && s.end === text.length)) addKnownMatches(text, spans);
           return replaceSpans(text, spans, tokenFor);
         };
-        if (force || pending.has(input) || this.#originals.has(input)) return redactText(input);
+        if (force || known(input)) return redactText(input);
         const output = [];
         let cursor = 0;
         for (const { start, end, parsed } of jsonBlocks(input)) {
@@ -237,18 +266,14 @@ export class PrivacySession {
       return input;
     };
     transform(value, { learn: true });
-    for (const value of [...this.#originals.keys(), ...pending.keys()]) {
-      if (value.length < KNOWN_PREFIX) continue;
-      const prefix = value.slice(0, KNOWN_PREFIX);
-      if (!byPrefix.has(prefix)) byPrefix.set(prefix, []);
-      byPrefix.get(prefix).push(value);
+    for (const entry of entries.values()) {
+      if (!entry.prefix) continue;
+      if (!byPrefix.has(entry.prefix)) byPrefix.set(entry.prefix, []);
+      byPrefix.get(entry.prefix).push(entry);
     }
     const output = transform(value);
     validate?.(output);
-    for (const [original, token] of pending) {
-      this.#originals.set(original, token);
-      this.#tokens.set(token, original);
-    }
+    this.#tokens = entries;
     this.#bytes = bytes;
     return output;
   }
@@ -275,8 +300,10 @@ export class PrivacySession {
           if ((!hexPrefix && WORD_CHARACTER.test(before)) || WORD_CHARACTER.test(after)) {
             throw new PrivacyError("Placeholder is part of a larger identifier");
           }
-          const original = this.#tokens.get(marker);
-          if (original === undefined) throw new PrivacyError("Unknown privacy placeholder");
+          const entry = this.#tokens.get(marker);
+          if (!entry) throw new PrivacyError("Unknown privacy placeholder");
+          const { original } = entry;
+          if (original === undefined) return marker;
           if (syntax === "opaque" || (syntax === "shell" && !SHELL_ATOM.test(original))) {
             throw new PrivacyError("Placeholder cannot be restored in this tool input");
           }
@@ -299,6 +326,8 @@ export class PrivacySession {
       return input;
     };
 
-    return transform(value, 0);
+    // Also protect literal credentials generated directly in tool arguments.
+    const guarded = this.#mode === "watch-only" || this.#mode === "redact";
+    return transform(guarded ? this.redact(value) : value, 0);
   }
 }

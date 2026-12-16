@@ -127,7 +127,7 @@ function restoreTool(item, tool, session, permitted) {
   const args = argumentsObject(item.arguments);
   const local = tool?.type === "function" && permitted;
   const restored = restoreArguments(args, item.name, session, local);
-  return local ? { ...item, arguments: JSON.stringify(restored) } : item;
+  return local || session.mode !== "filter" ? { ...item, arguments: JSON.stringify(restored) } : item;
 }
 
 export function filterResponse(response, request, session, restoreTools, opaque) {
