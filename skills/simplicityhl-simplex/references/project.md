@@ -1,10 +1,10 @@
 # Project, modules and standard library
 
-For Liquid, use `simplex init NAME --target elements`. Elements is also the default when the target is omitted.
+Use `simplex init NAME --target bitcoin` for Bitcoin or `simplex init NAME --target elements` for Liquid. Keep the corresponding `target = "bitcoin"` or `target = "elements"` in the `[project]` section of `Simplex.toml`. Omitting it selects Elements. Rebuild bindings after a target change.
 
 In Simplex 0.4.0, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
 
-`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Continue with the workflow's fixture and `Simplex.toml`. Offline builds need cached dependencies.
+`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Set the target explicitly in `Simplex.toml` and use the testing workflow for that chain. Offline builds need cached dependencies.
 
 `simplex build` compiles every file that has a `fn main`, and writes `src/artifacts/CONTRACT.rs` and `metadata.json`. It exits nonzero on any error. Errors from `build` have no line numbers; the test fixture reports the same error with file, line and column. A file without `main` is a module and gets no artifact. `IO error: No such file or directory` means no file has a `main`.
 
@@ -35,11 +35,11 @@ fn main() { check_owner(witness::SIGNATURE) }
 - Only `pub fn` and `pub type` can be imported. An enum can be declared only in a file of the program itself, never in a dependency; if a shared file with an enum is rejected, use `Either`.
 - `param::` works in modules. `witness::` works only in `main`: bind it there and pass it.
 - Several programs in one project (`simf/deposit.simf`, `simf/withdraw.simf`) share `simf/lib/`. Never copy a helper between them.
-- Test a helper directly: `Spend::new("use crate::lib::math::f; fn main() { assert!(jet::eq_64(f(2), 4)); }").accepts()`.
+- On Bitcoin, test a helper through a mock main with [native unit tests](bitcoin.md). On Elements use the fixture: `Spend::new("use crate::lib::math::f; fn main() { assert!(jet::eq_64(f(2), 4)); }").accepts()`.
 
 ## Standard library
 
-It covers comparison, checked arithmetic, conversion, assertions, boolean logic, and reading assets, amounts and scripts. Set it up as in step 1 of the workflow, and do not rewrite what it has. Names follow patterns, for every width N:
+Use shared math, conversion, assertions and boolean logic on both targets. The UTXO asset and confidential amount helpers below are specific to Elements. For Bitcoin use [value and fee jets](bitcoin.md). Set it up as in step 1 of the workflow, and do not rewrite what it has. Names follow patterns, for every width N:
 
 | Import from | Functions |
 | --- | --- |

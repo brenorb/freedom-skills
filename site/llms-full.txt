@@ -124,7 +124,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`inference-optimisation`](skills/inference-optimisation/) | Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks. |
 | [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
-| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.4.0, modules, the standard library, and an execution fixture. |
+| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.0. |
 | [`napplet-design`](skills/napplet-design/) | Plan safe, conformant sandboxed Nostr napplets before implementation. |
 | [`napplet-ui`](skills/napplet-ui/) | Design applet interfaces that work from compact widgets to full panes. |
 | [`napplet-build`](skills/napplet-build/) | Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds. |
@@ -10110,16 +10110,18 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 ---
 name: simplicityhl-simplex
-description: Write, debug, and audit SimplicityHL contracts and Simplex Elements projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
-compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements/Liquid.
+description: Write, debug, test, and audit SimplicityHL contracts with Simplex for Liquid (Elements) and Bitcoin regtest or Simplicity signet. Covers signatures, witnesses, timelocks, covenants, payments, modules, and fuzz tests.
+compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements and Bitcoin.
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
 # SimplicityHL with Simplex
 
-Write `.simf` spending conditions for Liquid. A contract is a predicate on the spending transaction: finishing authorizes the spend, a failed assertion rejects it. SimplicityHL looks like Rust but is not: no operators, `if`, loops or methods.
+For a new project run `simplex init NAME --target bitcoin` for Bitcoin or `simplex init NAME --target elements` for Liquid. For an existing project follow `[project].target` in `Simplex.toml` (default `elements`). Resolve a mismatch with the requested chain before changing the project. Bitcoin support covers local regtest and the Simplicity signet. Do not assume mainnet support.
+
+A `.simf` contract is a predicate on the spending transaction. Finishing authorizes the spend and a failed assertion rejects it.
 
 Respect the user's access restrictions. Everything needed offline is here and in the project; do not fetch links in a closed-book task.
 
@@ -10127,21 +10129,19 @@ Respect the user's access restrictions. Everything needed offline is here and in
 | --- | --- |
 | [language.md](references/language.md) | Always, before writing a contract |
 | [project.md](references/project.md) | Always: layout, modules, standard library, build |
-| [testing.md](references/testing.md) | Writing unit tests |
+| [bitcoin.md](references/bitcoin.md) | Bitcoin transaction jets, payments, unit tests and fuzzing |
+| [testing.md](references/testing.md) | Elements execution fixture |
 | [regtest.md](references/regtest.md) | Funding and spending on a local node; confidential values in tests |
-| [fuzz.md](references/fuzz.md) | Writing fuzz tests |
+| [fuzz.md](references/fuzz.md) | Elements fuzz example and shared testing strategies |
 | [timelocks.md](references/timelocks.md) | Any height, time or delay |
 | [jets.md](references/jets.md) | Search it for a name or type; do not read it whole |
 | [audit.md](references/audit.md) | Auditing an existing contract instead of writing one |
 
 ## Workflow
 
-1. Run `simplex init NAME --target elements` for a new Liquid project. In the new directory, delete the sample `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml`, copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml`, and run `simplex install`:
+1. In a new project, replace the sample program and placeholder test with your own. Keep the selected target in `Simplex.toml` and add the build and dependency sections below, then run `simplex install`. For Elements only, add `hex = "0.4"` under `[dev-dependencies]` in `Cargo.toml` and copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`.
 
    ```toml
-   [project]
-   target = "elements"
-
    [build]
    unstable_features = ["imports"]
 
@@ -10149,10 +10149,10 @@ Respect the user's access restrictions. Everything needed offline is here and in
    std = { git = "https://github.com/BlockstreamResearch/simplicityhl-std.git" }
    ```
 2. List every condition of the request with its exact operands, widths and order. Fixed values are literals, spender values are `witness::NAME`, and only what the request leaves configurable is `param::NAME`. Keys never come from an unchecked witness. Add no check, parameter or restriction the request does not state, and do not "fix" an unusual one; mention it in the report.
-3. Write the contract. For every comparison beyond one jet, checked sum or product, conversion, boolean operation, and read of an asset, amount or script, import the standard library function from the table in project.md. Write a helper only when the table has none. With two or more branches, or more than about 40 lines, `simf/contract.simf` holds nothing but `main`: each branch is a `pub fn` in `simf/branches/`, each helper a `pub fn` in `simf/lib/` (project.md). Nothing large is inexpressible: wide arithmetic, bit extraction, hash chains and tree paths are built from casts, limbs and folds.
+3. Write the contract. Reuse standard library helpers that support the selected target. For Bitcoin transaction fields use [Bitcoin jets](references/bitcoin.md). With two or more branches, or more than about 40 lines, keep only `main` in `simf/contract.simf`. Put each branch in `simf/branches/` and shared helpers in `simf/lib/` as `pub fn`.
 4. `simplex build`, and fix every diagnostic. Built-in aliases such as `Pubkey` and `Signature` already exist.
-5. Test with the fixture; testing.md has its whole interface. Every authorized path needs an executed acceptance and every requirement an executed rejection. Run `simplex test --no-simplex --show-output` and confirm that tests ran.
-6. Compare the finished source with the list from step 2, and delete any function the standard library already has. Report the interface, what was executed, and what was not.
+5. Test every authorized path and a rejection for every requirement. For Bitcoin run `simplex test --unit` with the native Bitcoin context. For the Elements fixture run `simplex test --no-simplex --show-output`. Run `simplex test --fuzz` for fuzz cases and `simplex test` for local node tests. Confirm that the intended tests ran.
+6. Compare the finished source with the list from step 2. Report the target, network, interface, what was executed, and what was not.
 
 Run one Simplex command at a time and wait for it. A running command keeps its build lock.
 
@@ -10161,7 +10161,7 @@ Run one Simplex command at a time and wait for it. A running command keeps its b
 - `jet::bip_0340_verify((pk, jet::sig_all_hash()), sig)` returns `()` and fails on a bad signature. It is not a boolean. `Pubkey` is the 32-byte x-only key, and hashing a key hashes those 32 bytes.
 - "Exactly N signatures": verify every present one and compare the count with equality. An invalid extra signature rejects.
 - Mutually exclusive paths are an `Either` (or enum) witness; only the taken branch runs.
-- Matching an output's script does not preserve its asset or amount. Bind each one the request names, and unwrap `Option` results.
+- Bind the requested script and amount independently, plus the asset on Elements. Unwrap indexed `Option` results when the output is required.
 - A contract cannot see the chain height or a UTXO's age. Locks are lower bounds, so a deadline cannot be enforced.
 
 See [provenance.md](references/provenance.md) for sources. If the project uses another version, follow the project.
@@ -10186,12 +10186,12 @@ Use the supplied requirements to derive properties. Separate explicit guarantees
 
 - **Authority and messages:** trace each verification key to its commitment. A valid signature by a witness-selected key proves control of that key, not permission from the contract owner. Identify the complete digest: transaction authorization, oracle data and domain-separated external messages have different purposes. Check ordered serialization, widths and all intended message fields. Changing a protected transaction output after signing should invalidate a full-transaction signature. A signature over a constant or partial digest cannot substitute for it.
 - **Time and scope:** check which branch needs the lock. Use transaction lower bounds, not witness assertions of current height. Relative blocks require version >= 2 and the current input's parsed sequence, with disable/time flags handled. An unrelated input must not grant this UTXO's delay. Old aggregate distance/duration jets are unsafe; see [timelocks.md](timelocks.md). Offline program execution does not establish actual UTXO age or exact block inclusion. An upper deadline cannot be enforced by choosing a small nLockTime.
-- **Outputs and state:** bind index, existence, script, asset and amount where the policy requires them. Script equality alone does not preserve a balance. Inspect explicit/confidential sum branches and unwrap types. Fee outputs and separate fee inputs are policy-dependent. A claimed state transition is enforced only if the next output commits the intended state; a witness naming that state is insufficient. For coupled input contracts, confirm the actual shared layout instead of assuming another predicate performs the missing check.
+- **Outputs and state:** bind index, existence, script, asset and amount where the policy requires them. Script equality alone does not preserve a balance. On Elements inspect confidential values, asset IDs and fee outputs. On Bitcoin check satoshi values and compute fees across all inputs and outputs. A claimed state transition is enforced only if the next output commits the intended state; a witness naming that state is insufficient. For coupled input contracts, confirm the actual shared layout instead of assuming another predicate performs the missing check.
 - **Conservation and arithmetic:** express payment/burn/release quantities as equations, then locate the checks for every term. Exact division needs both quotient and zero remainder. Jet add/subtract flags and multiplication high limbs are data that must be checked when narrowing. Determine rounding direction, zero denominators and permitted numeric ranges. A wide result is not automatically safe if later reduced to a smaller word. Avoid alleging an overflow without concrete values that reach the acceptance path.
 
 ## Seek executable counterexamples
 
-Choose tests from policy relationships, not from restating existing assertions. Include a valid case so unconditional rejection does not pass the suite. Change one dimension at a time: authorized versus wrong key, absent/invalid signature, transaction mutation, lock threshold minus/at/plus one, wrong units or flags, current versus other input, wrong asset/script, exact ratio versus nonzero remainder, and word-boundary arithmetic. Preserve minimal concrete values and tool output. Use the provided execution harness if one is available; otherwise the bundled fixture and [testing.md](testing.md) support normal Simplex tests.
+Choose tests from policy relationships, not from restating existing assertions. Include a valid case so unconditional rejection does not pass the suite. Change one dimension at a time: authorized versus wrong key, absent/invalid signature, transaction mutation, lock threshold minus/at/plus one, wrong units or flags, current versus other input, wrong asset/script, exact ratio versus nonzero remainder, and word-boundary arithmetic. Preserve minimal concrete values and tool output. Use the provided execution harness if one is available; otherwise use [Bitcoin unit tests](bitcoin.md) or the [Elements fixture](testing.md) for the selected target.
 
 Confirm the compiler actually processes the intended source. Inspect the exit status and `metadata.json`. Distinguish successful compilation, witness satisfaction, BitMachine execution and node consensus. A missing witness rejected before execution is not a proof that the branch's arithmetic is safe. Multi-step properties require linked UTXOs and committed successor states, not arbitrary independent snapshots.
 
@@ -10203,11 +10203,102 @@ Adaptation provenance: trust/branch maps and guard-versus-invariant separation f
 
 ---
 
+## skills/simplicityhl-simplex/references/bitcoin.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/simplicityhl-simplex/references/bitcoin.md
+
+# Bitcoin with Simplex
+
+Run `simplex init p2pk --target bitcoin` for a new example. Keep the generated `simf/p2pk.simf` and replace the placeholder `tests/p2pk_test.rs` with the tests below. For other projects, adapt the crate, program, argument and witness names to the generated bindings.
+
+Use the Simplicity-enabled Bitcoin regtest for local spends. If a project specifies a network in its test configuration, use `BitcoinRegtest` or the project's `BitcoinSignet` (the [Simplicity signet](https://signet.simplicity-lang.org/)). A successful test does not establish support on Bitcoin mainnet.
+
+## Bitcoin transaction fields
+
+Values are satoshis. There are no asset IDs, confidential amounts, issuance or explicit fee outputs. Bind both the intended destination script hash and the value. Check the whole transaction fee separately when the policy requires it.
+
+| Bitcoin jet | Result |
+| --- | --- |
+| `jet::current_value()` | `u64` |
+| `jet::input_value(i)`, `jet::output_value(i)` | `Option<u64>` for a `u32` index |
+| `jet::output_script_hash(i)` | `Option<u256>` |
+| `jet::total_input_value()`, `jet::total_output_value()`, `jet::fee()` | `u64` |
+
+For example, require output zero and cap the total fee. Call this helper from the branch that enforces the payment, alongside its authorization checks.
+
+```simplicityhl
+fn require_payment(dest: u256, sats: u64, max_fee: u64) {
+    assert!(jet::eq_256(unwrap(jet::output_script_hash(0)), dest));
+    assert!(jet::eq_64(unwrap(jet::output_value(0)), sats));
+    assert!(jet::le_64(jet::fee(), max_fee));
+}
+```
+
+When a contract checks `jet::fee()`, automatic wallet estimation can run it with a placeholder change amount. For a fixed layout, add every output including change yourself. The unallocated input value pays the fee. Use `wallet.finalize_strict_fee(&tx, rate_sat_per_kvb)?`, check the returned fee in satoshis, then use `provider.broadcast_transaction(&signed)?.wait()?` on regtest. Test wrong amounts, changed scripts and excessive fees separately. Verify the confirmed recipient output and spent input.
+
+## Offline tests and fuzzing
+
+Use `simplex::bitcoin` types and the native test context. The bundled `Spend` fixture uses an Elements environment. In `tests/p2pk_test.rs` for the sample project:
+
+```rust
+use simplex::bitcoin::{
+    FinalTransaction, FuzzMode, OutPoint, PartialInput, PartialOutput, ProgramInput,
+    Scenario, ScriptBuf, TestContext, UnitMode, Utxo,
+};
+use simplex::transaction::ProgramSignature;
+use simplex::{Outcome, Rejection};
+use simplex_p2pk::artifacts::p2pk::P2pkProgram;
+use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
+
+fn spend(program: P2pkProgram, script: ScriptBuf) -> FinalTransaction {
+    let mut tx = FinalTransaction::new();
+    tx.add_program_input(
+        PartialInput::new(Utxo::new(OutPoint::null(), script, 10_000)),
+        ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
+        Some(ProgramSignature::new("SIGNATURE")),
+    );
+    tx.add_output(PartialOutput::new(ScriptBuf::from(vec![0x51]), 9_000));
+    tx
+}
+
+#[simplex::unit]
+fn only_owner(ctx: TestContext<UnitMode>) {
+    let owner = ctx.get_default_wallet().get_schnorr_public_key().serialize();
+    let other = ctx.random_wallet().get_schnorr_public_key().serialize();
+    for (public_key, expected) in [
+        (owner, Outcome::Accepted),
+        (other, Outcome::Rejected(Rejection::Assertion)),
+    ] {
+        let program = P2pkProgram::new(P2pkArguments { public_key });
+        let script = program.get_script_pubkey(ctx.get_network());
+        assert_eq!(ctx.run_in(&spend(program, script), 0).unwrap(), expected);
+    }
+}
+
+#[simplex::fuzz]
+fn signed_spends(ctx: TestContext<FuzzMode>) {
+    let public_key = ctx.get_default_wallet().get_schnorr_public_key().serialize();
+    let program = P2pkProgram::new(P2pkArguments { public_key });
+    let mut scenario = Scenario::new(spend(program, ScriptBuf::new()));
+    scenario.add::<P2pkProgram>("owner").spends(0)
+        .bind_arguments(move |args, _| args.public_key = public_key);
+    ctx.engine(scenario).run();
+}
+```
+
+Run `simplex build`, then `simplex test --unit` and `simplex test --fuzz`. The unit test spends a synthetic output with the default wallet and checks both key choices. The fuzz engine sets the input script for the program registered with `.spends(0)`. The sample output is a test placeholder. For covenants use the real destination and an independent rule over `simplex::bitcoin::FuzzCase`, including missing outputs and incorrect values.
+
+For a confirmed local spend, follow [regtest.md](regtest.md) with the Bitcoin import. Use `bitcoind-simplicity` and `electrs-bitcoin` from the Simplex distribution.
+
+---
+
 ## skills/simplicityhl-simplex/references/fuzz.md
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/simplicityhl-simplex/references/fuzz.md
 
 # Fuzz tests
+
+The renewal example uses Elements assets and a fee output. For Bitcoin start with [the Bitcoin scenario](bitcoin.md), use satoshi values and omit asset mutations.
 
 `#[simplex::fuzz]` generates thousands of spends, runs each locally, and compares the result with a rule you write. `simplex test --fuzz` runs only these tests, with no node. It finds what hand-picked cases miss, so write the rule from the specification, not from the contract.
 
@@ -10327,7 +10418,7 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 # Jets
 
-Every jet, generated from the compiler. A name that is not here does not exist: build it from these and the casts in language.md.
+This list covers core and Elements jets. For Bitcoin, use the [Bitcoin transaction jets](bitcoin.md) and check the selected target with `simplex build`. The two targets have different value and fee APIs.
 
 ## Integer jets by width
 
@@ -10664,7 +10755,9 @@ fn custom_digest() -> u256 {
 
 Compare a finished digest with its specification item by item: count, order, width, and items that appear twice. Surjection and range proofs enter the output hashes only when that asset or value is confidential.
 
-## Transaction fields
+## Transaction fields on Elements
+
+For Bitcoin read [Bitcoin transaction fields](bitcoin.md). The following asset and confidential amount examples apply only to Elements.
 
 Indexed jets return `Option`, because the index may not exist: `unwrap` to require it. `Asset1` and `Amount1` are `Either<confidential point, explicit value>`. The standard library getters do both and reject missing or confidential values:
 
@@ -10691,11 +10784,11 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 # Project, modules and standard library
 
-For Liquid, use `simplex init NAME --target elements`. Elements is also the default when the target is omitted.
+Use `simplex init NAME --target bitcoin` for Bitcoin or `simplex init NAME --target elements` for Liquid. Keep the corresponding `target = "bitcoin"` or `target = "elements"` in the `[project]` section of `Simplex.toml`. Omitting it selects Elements. Rebuild bindings after a target change.
 
 In Simplex 0.4.0, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
 
-`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Continue with the workflow's fixture and `Simplex.toml`. Offline builds need cached dependencies.
+`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Set the target explicitly in `Simplex.toml` and use the testing workflow for that chain. Offline builds need cached dependencies.
 
 `simplex build` compiles every file that has a `fn main`, and writes `src/artifacts/CONTRACT.rs` and `metadata.json`. It exits nonzero on any error. Errors from `build` have no line numbers; the test fixture reports the same error with file, line and column. A file without `main` is a module and gets no artifact. `IO error: No such file or directory` means no file has a `main`.
 
@@ -10726,11 +10819,11 @@ fn main() { check_owner(witness::SIGNATURE) }
 - Only `pub fn` and `pub type` can be imported. An enum can be declared only in a file of the program itself, never in a dependency; if a shared file with an enum is rejected, use `Either`.
 - `param::` works in modules. `witness::` works only in `main`: bind it there and pass it.
 - Several programs in one project (`simf/deposit.simf`, `simf/withdraw.simf`) share `simf/lib/`. Never copy a helper between them.
-- Test a helper directly: `Spend::new("use crate::lib::math::f; fn main() { assert!(jet::eq_64(f(2), 4)); }").accepts()`.
+- On Bitcoin, test a helper through a mock main with [native unit tests](bitcoin.md). On Elements use the fixture: `Spend::new("use crate::lib::math::f; fn main() { assert!(jet::eq_64(f(2), 4)); }").accepts()`.
 
 ## Standard library
 
-It covers comparison, checked arithmetic, conversion, assertions, boolean logic, and reading assets, amounts and scripts. Set it up as in step 1 of the workflow, and do not rewrite what it has. Names follow patterns, for every width N:
+Use shared math, conversion, assertions and boolean logic on both targets. The UTXO asset and confidential amount helpers below are specific to Elements. For Bitcoin use [value and fee jets](bitcoin.md). Set it up as in step 1 of the workflow, and do not rewrite what it has. Names follow patterns, for every width N:
 
 | Import from | Functions |
 | --- | --- |
@@ -10767,6 +10860,8 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 # Sources
 
+- [Simplex 0.4.0 Bitcoin examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/bitcoin) and [Bitcoin test fixtures](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/fixtures/bitcoin/tests)
+
 Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; these URLs record provenance, not a requirement to browse during an offline task.
 
 - https://docs.simplicity-lang.org/ and https://docs.simplicity-lang.org/llms-full.txt
@@ -10796,7 +10891,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 ## Fund and spend on regtest
 
-`simplex test` without flags starts a local Elements and Electrs, funds a default signer, and runs every `#[simplex::test]`. Add `anyhow = "1"` to `[dependencies]`. A complete `tests/p2pk_test.rs` for the `simf/p2pk.simf` of `simplex init p2pk`:
+`simplex test` uses a local node and indexer by default. For Elements these are `elementsd` and `electrs`. For Bitcoin they are `bitcoind-simplicity` and `electrs-bitcoin`. Use a fresh regtest configuration for local funding.
+
+Add `anyhow = "1"` to `[dependencies]`. Replace the generated `tests/p2pk_test.rs` with this example for the sample `simf/p2pk.simf`. If it already contains unit tests, save this as `tests/spend.rs` instead. **For Bitcoin, change the first import to `simplex::bitcoin`**, keeping the same four names.
 
 ```rust
 use simplex::elements::{FinalTransaction, PartialInput, ProgramInput, TestContext};
@@ -10838,16 +10935,21 @@ fn owner_spends(context: TestContext) -> anyhow::Result<()> {
 fn other_key_cannot_spend(context: TestContext) -> anyhow::Result<()> {
     let other = context.random_wallet().get_schnorr_public_key().serialize();
     let error = fund_and_spend(&context, other).expect_err("spend with the wrong key must fail");
-    assert!(format!("{error:?}").contains("did not execute"), "unexpected failure: {error:?}");
+    assert!(matches!(
+        error.downcast_ref::<simplex::wallet::WalletError>(),
+        Some(simplex::wallet::WalletError::Program(
+            simplex::program::ProgramError::ProgramExecution { input_index: 0, .. }
+        ))
+    ), "unexpected failure: {error:?}");
     Ok(())
 }
 ```
 
 - `ProgramSignature::new("SIGNATURE")` names a witness and signs `sig_all_hash`. Inside an `Either`, tuple or array, supply a witness that takes that branch and add `.at_path(["Left", "0"])`. For another digest add `.with_message(...)`. `None::<ProgramSignature>` uses the witness as supplied.
 - `signer.estimate(&tx)` gives the fee without broadcasting.
-- A rejected program fails locally in `broadcast`. Assert on `did not execute`: an unfunded script or malformed witness also errors, and proves nothing.
+- The wallet checks the program before broadcast. Match the execution error for the intended input. A funding or connection error cannot establish rejection. Confirm a valid spend with `wait()` and check its outputs on the local node.
 
-## Confidential values and proofs
+## Confidential values and proofs (Elements only)
 
 Commitments and proofs only need the right format here. A proof counts only if that output's asset (surjection) or value (range) is confidential, so make it confidential in both transactions to test the proof alone.
 
@@ -10881,7 +10983,9 @@ The sample continues the one in testing.md.
 
 Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/simplicityhl-simplex/references/testing.md
 
-# Testing
+# Testing on Elements
+
+For Bitcoin use the [native unit tests](bitcoin.md) instead of this Elements fixture.
 
 The fixture in `tests/common/mod.rs` runs your program in a real transaction environment with real signatures and contains no policy. Its whole interface:
 

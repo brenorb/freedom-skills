@@ -1699,8 +1699,9 @@ window.FREEDOM_SKILL_DETAILS = {
   "simplicityhl-simplex": {
     "slug": "simplicityhl-simplex",
     "install": "npx skills add brenorb/freedom-skills -s simplicityhl-simplex",
-    "what_for": "Develop modular Liquid spending predicates, use the standard library, generate Rust bindings, and test signatures, witnesses, timelocks, covenants, and asset conservation with execution, fuzz, and local regtest workflows.",
+    "what_for": "Generate Rust bindings and test signatures, timelocks, covenants, Bitcoin payments and Liquid asset conservation with unit tests, fuzzing and local regtest nodes.",
     "prompts": [
+      "On Bitcoin regtest, test a payment that requires a specific destination, amount and maximum fee.",
       "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "Add a 100,000-sat withdrawal limit every 1,440 blocks to this allowance contract.",
       "Audit this escrow: can the mediator spend alone, or can the buyer refund before 1,000 blocks?",
@@ -1747,11 +1748,12 @@ window.FREEDOM_SKILL_DETAILS = {
       "result": "A purchase escrow with both spending paths tested, generated Rust bindings, and validation limits stated."
     },
     "caveats": [
+      "Bitcoin support covers Simplicity regtest and the Simplicity signet. Mainnet support is not implied.",
       "Contracts cannot read current chain height or UTXO age; timelocks enforce transaction lower bounds, not upper deadlines.",
       "Offline execution tests do not establish blockchain inclusion or consensus validation on a node.",
       "Deployment keys must be committed parameters or constants, not unbound witnesses."
     ],
-    "needs": "Simplex 0.4.0 with the Elements target, smplx-std 0.4.0, and Rust/Cargo; install the standard library or use cached dependencies offline",
+    "needs": "Simplex 0.4.0 with the Bitcoin or Elements target, smplx-std 0.4.0, and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
   "napplet-design": {

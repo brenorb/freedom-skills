@@ -75,7 +75,9 @@ fn custom_digest() -> u256 {
 
 Compare a finished digest with its specification item by item: count, order, width, and items that appear twice. Surjection and range proofs enter the output hashes only when that asset or value is confidential.
 
-## Transaction fields
+## Transaction fields on Elements
+
+For Bitcoin read [Bitcoin transaction fields](bitcoin.md). The following asset and confidential amount examples apply only to Elements.
 
 Indexed jets return `Option`, because the index may not exist: `unwrap` to require it. `Asset1` and `Amount1` are `Either<confidential point, explicit value>`. The standard library getters do both and reject missing or confidential values:
 

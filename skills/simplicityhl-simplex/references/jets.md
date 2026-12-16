@@ -1,6 +1,6 @@
 # Jets
 
-Every jet, generated from the compiler. A name that is not here does not exist: build it from these and the casts in language.md.
+This list covers core and Elements jets. For Bitcoin, use the [Bitcoin transaction jets](bitcoin.md) and check the selected target with `simplex build`. The two targets have different value and fee APIs.
 
 ## Integer jets by width
 

@@ -1,5 +1,7 @@
 # Fuzz tests
 
+The renewal example uses Elements assets and a fee output. For Bitcoin start with [the Bitcoin scenario](bitcoin.md), use satoshi values and omit asset mutations.
+
 `#[simplex::fuzz]` generates thousands of spends, runs each locally, and compares the result with a rule you write. `simplex test --fuzz` runs only these tests, with no node. It finds what hand-picked cases miss, so write the rule from the specification, not from the contract.
 
 Example contract: the owner may renew into the same script, paying at most `MAX_FEE`.

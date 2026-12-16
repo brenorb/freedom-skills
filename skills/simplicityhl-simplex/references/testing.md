@@ -1,4 +1,6 @@
-# Testing
+# Testing on Elements
+
+For Bitcoin use the [native unit tests](bitcoin.md) instead of this Elements fixture.
 
 The fixture in `tests/common/mod.rs` runs your program in a real transaction environment with real signatures and contains no policy. Its whole interface:
 

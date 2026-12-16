@@ -1,15 +1,17 @@
 ---
 name: simplicityhl-simplex
-description: Write, debug, and audit SimplicityHL contracts and Simplex Elements projects for Liquid, including signatures, witnesses, timelocks, covenants, oracle messages, asset conservation, modules, the standard library, and fuzz tests.
-compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements/Liquid.
+description: Write, debug, test, and audit SimplicityHL contracts with Simplex for Liquid (Elements) and Bitcoin regtest or Simplicity signet. Covers signatures, witnesses, timelocks, covenants, payments, modules, and fuzz tests.
+compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements and Bitcoin.
 metadata:
-  version: "0.3.1"
+  version: "0.4.0"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
 # SimplicityHL with Simplex
 
-Write `.simf` spending conditions for Liquid. A contract is a predicate on the spending transaction: finishing authorizes the spend, a failed assertion rejects it. SimplicityHL looks like Rust but is not: no operators, `if`, loops or methods.
+For a new project run `simplex init NAME --target bitcoin` for Bitcoin or `simplex init NAME --target elements` for Liquid. For an existing project follow `[project].target` in `Simplex.toml` (default `elements`). Resolve a mismatch with the requested chain before changing the project. Bitcoin support covers local regtest and the Simplicity signet. Do not assume mainnet support.
+
+A `.simf` contract is a predicate on the spending transaction. Finishing authorizes the spend and a failed assertion rejects it.
 
 Respect the user's access restrictions. Everything needed offline is here and in the project; do not fetch links in a closed-book task.
 
@@ -17,21 +19,19 @@ Respect the user's access restrictions. Everything needed offline is here and in
 | --- | --- |
 | [language.md](references/language.md) | Always, before writing a contract |
 | [project.md](references/project.md) | Always: layout, modules, standard library, build |
-| [testing.md](references/testing.md) | Writing unit tests |
+| [bitcoin.md](references/bitcoin.md) | Bitcoin transaction jets, payments, unit tests and fuzzing |
+| [testing.md](references/testing.md) | Elements execution fixture |
 | [regtest.md](references/regtest.md) | Funding and spending on a local node; confidential values in tests |
-| [fuzz.md](references/fuzz.md) | Writing fuzz tests |
+| [fuzz.md](references/fuzz.md) | Elements fuzz example and shared testing strategies |
 | [timelocks.md](references/timelocks.md) | Any height, time or delay |
 | [jets.md](references/jets.md) | Search it for a name or type; do not read it whole |
 | [audit.md](references/audit.md) | Auditing an existing contract instead of writing one |
 
 ## Workflow
 
-1. Run `simplex init NAME --target elements` for a new Liquid project. In the new directory, delete the sample `simf/p2pk.simf` and `tests/p2pk_test.rs`, append `[dev-dependencies]` with `hex = "0.4"` to `Cargo.toml`, copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`, write this `Simplex.toml`, and run `simplex install`:
+1. In a new project, replace the sample program and placeholder test with your own. Keep the selected target in `Simplex.toml` and add the build and dependency sections below, then run `simplex install`. For Elements only, add `hex = "0.4"` under `[dev-dependencies]` in `Cargo.toml` and copy [the fixture](assets/contract_test_fixture.rs) to `tests/common/mod.rs`.
 
    ```toml
-   [project]
-   target = "elements"
-
    [build]
    unstable_features = ["imports"]
 
@@ -39,10 +39,10 @@ Respect the user's access restrictions. Everything needed offline is here and in
    std = { git = "https://github.com/BlockstreamResearch/simplicityhl-std.git" }
    ```
 2. List every condition of the request with its exact operands, widths and order. Fixed values are literals, spender values are `witness::NAME`, and only what the request leaves configurable is `param::NAME`. Keys never come from an unchecked witness. Add no check, parameter or restriction the request does not state, and do not "fix" an unusual one; mention it in the report.
-3. Write the contract. For every comparison beyond one jet, checked sum or product, conversion, boolean operation, and read of an asset, amount or script, import the standard library function from the table in project.md. Write a helper only when the table has none. With two or more branches, or more than about 40 lines, `simf/contract.simf` holds nothing but `main`: each branch is a `pub fn` in `simf/branches/`, each helper a `pub fn` in `simf/lib/` (project.md). Nothing large is inexpressible: wide arithmetic, bit extraction, hash chains and tree paths are built from casts, limbs and folds.
+3. Write the contract. Reuse standard library helpers that support the selected target. For Bitcoin transaction fields use [Bitcoin jets](references/bitcoin.md). With two or more branches, or more than about 40 lines, keep only `main` in `simf/contract.simf`. Put each branch in `simf/branches/` and shared helpers in `simf/lib/` as `pub fn`.
 4. `simplex build`, and fix every diagnostic. Built-in aliases such as `Pubkey` and `Signature` already exist.
-5. Test with the fixture; testing.md has its whole interface. Every authorized path needs an executed acceptance and every requirement an executed rejection. Run `simplex test --no-simplex --show-output` and confirm that tests ran.
-6. Compare the finished source with the list from step 2, and delete any function the standard library already has. Report the interface, what was executed, and what was not.
+5. Test every authorized path and a rejection for every requirement. For Bitcoin run `simplex test --unit` with the native Bitcoin context. For the Elements fixture run `simplex test --no-simplex --show-output`. Run `simplex test --fuzz` for fuzz cases and `simplex test` for local node tests. Confirm that the intended tests ran.
+6. Compare the finished source with the list from step 2. Report the target, network, interface, what was executed, and what was not.
 
 Run one Simplex command at a time and wait for it. A running command keeps its build lock.
 
@@ -51,7 +51,7 @@ Run one Simplex command at a time and wait for it. A running command keeps its b
 - `jet::bip_0340_verify((pk, jet::sig_all_hash()), sig)` returns `()` and fails on a bad signature. It is not a boolean. `Pubkey` is the 32-byte x-only key, and hashing a key hashes those 32 bytes.
 - "Exactly N signatures": verify every present one and compare the count with equality. An invalid extra signature rejects.
 - Mutually exclusive paths are an `Either` (or enum) witness; only the taken branch runs.
-- Matching an output's script does not preserve its asset or amount. Bind each one the request names, and unwrap `Option` results.
+- Bind the requested script and amount independently, plus the asset on Elements. Unwrap indexed `Option` results when the output is required.
 - A contract cannot see the chain height or a UTXO's age. Locks are lower bounds, so a deadline cannot be enforced.
 
 See [provenance.md](references/provenance.md) for sources. If the project uses another version, follow the project.

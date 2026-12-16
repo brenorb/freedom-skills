@@ -1,5 +1,7 @@
 # Sources
 
+- [Simplex 0.4.0 Bitcoin examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/bitcoin) and [Bitcoin test fixtures](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/fixtures/bitcoin/tests)
+
 Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; these URLs record provenance, not a requirement to browse during an offline task.
 
 - https://docs.simplicity-lang.org/ and https://docs.simplicity-lang.org/llms-full.txt

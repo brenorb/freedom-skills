@@ -2,7 +2,9 @@
 
 ## Fund and spend on regtest
 
-`simplex test` without flags starts a local Elements and Electrs, funds a default signer, and runs every `#[simplex::test]`. Add `anyhow = "1"` to `[dependencies]`. A complete `tests/p2pk_test.rs` for the `simf/p2pk.simf` of `simplex init p2pk`:
+`simplex test` uses a local node and indexer by default. For Elements these are `elementsd` and `electrs`. For Bitcoin they are `bitcoind-simplicity` and `electrs-bitcoin`. Use a fresh regtest configuration for local funding.
+
+Add `anyhow = "1"` to `[dependencies]`. Replace the generated `tests/p2pk_test.rs` with this example for the sample `simf/p2pk.simf`. If it already contains unit tests, save this as `tests/spend.rs` instead. **For Bitcoin, change the first import to `simplex::bitcoin`**, keeping the same four names.
 
 ```rust
 use simplex::elements::{FinalTransaction, PartialInput, ProgramInput, TestContext};
@@ -44,16 +46,21 @@ fn owner_spends(context: TestContext) -> anyhow::Result<()> {
 fn other_key_cannot_spend(context: TestContext) -> anyhow::Result<()> {
     let other = context.random_wallet().get_schnorr_public_key().serialize();
     let error = fund_and_spend(&context, other).expect_err("spend with the wrong key must fail");
-    assert!(format!("{error:?}").contains("did not execute"), "unexpected failure: {error:?}");
+    assert!(matches!(
+        error.downcast_ref::<simplex::wallet::WalletError>(),
+        Some(simplex::wallet::WalletError::Program(
+            simplex::program::ProgramError::ProgramExecution { input_index: 0, .. }
+        ))
+    ), "unexpected failure: {error:?}");
     Ok(())
 }
 ```
 
 - `ProgramSignature::new("SIGNATURE")` names a witness and signs `sig_all_hash`. Inside an `Either`, tuple or array, supply a witness that takes that branch and add `.at_path(["Left", "0"])`. For another digest add `.with_message(...)`. `None::<ProgramSignature>` uses the witness as supplied.
 - `signer.estimate(&tx)` gives the fee without broadcasting.
-- A rejected program fails locally in `broadcast`. Assert on `did not execute`: an unfunded script or malformed witness also errors, and proves nothing.
+- The wallet checks the program before broadcast. Match the execution error for the intended input. A funding or connection error cannot establish rejection. Confirm a valid spend with `wait()` and check its outputs on the local node.
 
-## Confidential values and proofs
+## Confidential values and proofs (Elements only)
 
 Commitments and proofs only need the right format here. A proof counts only if that output's asset (surjection) or value (range) is confidential, so make it confidential in both transactions to test the proof alone.
 

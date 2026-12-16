@@ -64,7 +64,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Inference optimisation](skills/inference-optimisation/SKILL.md): Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks.
 - [Nix](skills/nix/SKILL.md): Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval.
 - [napplet-make](skills/napplet-make/SKILL.md): **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills.
-- [SimplicityHL with Simplex](skills/simplicityhl-simplex/SKILL.md): Write, debug, audit, build, and test SimplicityHL contracts for Liquid with Simplex 0.4.0, modules, the standard library, and an execution fixture.
+- [SimplicityHL with Simplex](skills/simplicityhl-simplex/SKILL.md): Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.0.
 - [napplet-design](skills/napplet-design/SKILL.md): Plan safe, conformant sandboxed Nostr napplets before implementation.
 - [napplet-ui](skills/napplet-ui/SKILL.md): Design applet interfaces that work from compact widgets to full panes.
 - [napplet-build](skills/napplet-build/SKILL.md): Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds.
