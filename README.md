@@ -63,6 +63,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-l402-api`](skills/mdk-l402-api/) | Paid Next.js or Express APIs using HTTP 402 and Money Dev Kit Lightning payment flows. |
 | [`mdk-mcp`](skills/mdk-mcp/) | Connections between coding agents and Money Dev Kit MCP servers. |
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
+| [`alby-bitcoin-payments`](skills/alby-bitcoin-payments/) | Nostr Wallet Connect wallet operations, Lightning invoices, and explicitly approved paid requests. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
 
