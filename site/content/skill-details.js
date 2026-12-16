@@ -1584,6 +1584,54 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3, a local model server with an OpenAI-compatible API, measured hardware and model details; Bash and flock for the queue, Linux and Docker for the bundled memory probe",
     "music": null
   },
+  "gepa-optimize-anything": {
+    "slug": "gepa-optimize-anything",
+    "install": "npx skills add brenorb/freedom-skills -s gepa-optimize-anything",
+    "what_for": "Write a scoring function, choose a search budget, and compare GEPA with other optimizers using the same examples and metric. Inspect failed cases to see which changes helped.",
+    "prompts": [
+      "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test.",
+      "Write an evaluator that rejects invalid JSON and scores each extracted field separately.",
+      "My run stopped after one proposal. How many evaluations do I need for 12 validation cases?",
+      "Compare GEPA with best-of-N on the same SQL tasks and give each the same evaluation budget.",
+      "Make this function faster, but reject any version that fails a unit test."
+    ],
+    "demo": {
+      "prompt": "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Selects GEPA for a prompt that must work on unseen invoices."
+        },
+        {
+          "kind": "check",
+          "text": "Sets aside the last 20 invoices, splits the rest into training and validation sets, and scores the original prompt."
+        },
+        {
+          "kind": "run",
+          "text": "Checks the Python environment and provider configuration from the installed skill directory.",
+          "cmd": "python scripts/preflight.py"
+        },
+        {
+          "kind": "check",
+          "text": "Rejects malformed JSON and reports which fields were wrong without exposing invoice contents in feedback."
+        },
+        {
+          "kind": "confirm",
+          "text": "Run the search with the agreed model, evaluation budget, and time limit?",
+          "action": "Run"
+        }
+      ],
+      "result": "A proposed prompt and a field-by-field comparison with the original on the 20 reserved invoices."
+    },
+    "caveats": [
+      "The proposer sees candidate text and evaluator feedback. Remove sensitive data before using an external model.",
+      "A high validation score can be misleading. Reserve a separate test set for the final comparison.",
+      "The proposer cost limit excludes evaluator costs. Bound those separately and set a time limit.",
+      "The examples require the pinned source revision. The PyPI 0.1.4 release lacks the multi-engine configuration API."
+    ],
+    "needs": "Python 3.10–3.15, Git, the pinned GEPA source, a scoring function, and a model provider or local proposer. Some engines also use Claude Code.",
+    "music": null
+  },
   "nix": {
     "slug": "nix",
     "install": "npx skills add brenorb/freedom-skills -s nix",
