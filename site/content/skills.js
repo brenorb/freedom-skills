@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -117,6 +117,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@moneydevkit/agent-wallet",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-agent-wallet"
+    },
+    {
+      "slug": "cashu-wallet",
+      "name": "Cashu Wallet",
+      "category": "money",
+      "summary": "Inspect Cashu wallet balances and mints, create invoices, and guide private ecash transfers.",
+      "tagline": "Use Cashu ecash alongside Lightning without handing your wallet secrets to an agent.",
+      "example_prompt": "Which mints are configured in my dedicated Cashu wallet?",
+      "tool": "Cashu Wallet CLI",
+      "upstream": "https://github.com/cashubtc/cashu-skill",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/cashu-wallet"
     },
     {
       "slug": "mdk-l402-api",
