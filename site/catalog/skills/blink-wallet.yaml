@@ -1,0 +1,28 @@
+category: money
+order: 16
+name: Blink Wallet
+tagline: Check Blink balances and prepare Lightning workflows with limited permissions.
+summary: Check balances and invoice status in a Blink custodial wallet.
+readme: Check Blink balances and invoices and prepare operator-approved Lightning workflows.
+tool: Blink CLI
+upstream: https://github.com/blinkbitcoin/blink-skills
+version_source:
+  tool: "3.0.5"
+needs: An operator-installed Blink CLI and a scoped key for the selected environment.
+example_prompt: "Show the balances of my Blink staging wallets."
+prompts:
+- "Show the balances of my Blink staging wallets."
+- "Check whether this Blink Lightning invoice was paid."
+caveats:
+- Use environment-specific keys with the minimum scope.
+- Do not expose API keys, payment hashes, or transaction history.
+- Payments are completed by the operator, never by the agent.
+demo:
+  prompt: "Show the balances of my Blink staging wallets."
+  steps:
+  - kind: match
+    text: Recognized the Blink Wallet skill.
+  - kind: check
+    text: Verify staging and a staging-only Read key.
+  result: Report BTC in sats and Stablesats in USD cents.
+music: null

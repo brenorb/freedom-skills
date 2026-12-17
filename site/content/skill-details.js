@@ -319,6 +319,36 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "npx (Node.js); a wallet created with agent-wallet init",
     "music": null
   },
+  "blink-wallet": {
+    "slug": "blink-wallet",
+    "install": "npx skills add brenorb/freedom-skills -s blink-wallet",
+    "what_for": "",
+    "prompts": [
+      "Show the balances of my Blink staging wallets.",
+      "Check whether this Blink Lightning invoice was paid."
+    ],
+    "demo": {
+      "prompt": "Show the balances of my Blink staging wallets.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the Blink Wallet skill."
+        },
+        {
+          "kind": "check",
+          "text": "Verify staging and a staging-only Read key."
+        }
+      ],
+      "result": "Report BTC in sats and Stablesats in USD cents."
+    },
+    "caveats": [
+      "Use environment-specific keys with the minimum scope.",
+      "Do not expose API keys, payment hashes, or transaction history.",
+      "Payments are completed by the operator, never by the agent."
+    ],
+    "needs": "An operator-installed Blink CLI and a scoped key for the selected environment.",
+    "music": null
+  },
   "mdk-l402-api": {
     "slug": "mdk-l402-api",
     "install": "npx skills add brenorb/freedom-skills -s mdk-l402-api",
