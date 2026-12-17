@@ -421,6 +421,68 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "An MCP-capable agent: Claude Code, Codex, Cursor, VS Code or Replit Agent",
     "music": null
   },
+  "macaroon-bakery": {
+    "slug": "macaroon-bakery",
+    "install": "npx skills add brenorb/freedom-skills -s macaroon-bakery",
+    "what_for": "",
+    "prompts": [
+      "Prepare a read-only LND credential for node status.",
+      "Help me verify an LND read credential on regtest."
+    ],
+    "demo": {
+      "prompt": "Prepare a read-only LND credential for node status.",
+      "steps": [
+        {
+          "kind": "check",
+          "text": "Select only GetInfo, bind scope to the operator-approved node."
+        },
+        {
+          "kind": "confirm",
+          "text": "Approve the single-method credential plan?",
+          "action": "Review scope"
+        }
+      ],
+      "result": "The operator gets a scoped credential plan without sharing admin secrets."
+    },
+    "caveats": [
+      "Never give the agent admin credentials.",
+      "Even read access can disclose sensitive node information.",
+      "Revocation can affect all credentials sharing a root key."
+    ],
+    "needs": "An LND operator with an approved node and lncli.",
+    "music": null
+  },
+  "lnget": {
+    "slug": "lnget",
+    "install": "npx skills add brenorb/freedom-skills -s lnget",
+    "what_for": "",
+    "prompts": [
+      "Check whether this approved HTTPS URL requires payment without paying.",
+      "Explain what a 402 response means and what an operator should verify."
+    ],
+    "demo": {
+      "prompt": "Check whether this approved HTTPS URL requires payment without paying.",
+      "steps": [
+        {
+          "kind": "check",
+          "text": "Verify the HTTPS URL and that its GET is safe."
+        },
+        {
+          "kind": "confirm",
+          "text": "Send an unauthenticated request without redirects?",
+          "action": "Preview"
+        }
+      ],
+      "result": "Report the HTTP status; no wallet is used."
+    },
+    "caveats": [
+      "No payment backends or cached L402 credentials.",
+      "Do not follow redirects or use private network destinations.",
+      "A 402 response alone does not prove the challenge is L402."
+    ],
+    "needs": "curl and an approved HTTPS endpoint.",
+    "music": null
+  },
   "mdk-nextjs-checkout": {
     "slug": "mdk-nextjs-checkout",
     "install": "npx skills add brenorb/freedom-skills -s mdk-nextjs-checkout",
