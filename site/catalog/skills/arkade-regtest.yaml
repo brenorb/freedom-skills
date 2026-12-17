@@ -1,0 +1,18 @@
+category: money
+order: 81
+name: Test Arkade contracts on regtest
+tagline: Test Arkade contracts on regtest with Ark Labs' official development guidance.
+summary: Test Arkade contracts on regtest in a disposable Arkade test environment.
+readme: Test Arkade contracts on regtest with the official Ark Labs development workflow.
+tool: Arkade development tools
+upstream: https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-regtest/SKILL.md
+version_source: independent
+example_prompt: "Test Arkade contracts on regtest for a local test project."
+what_for: Test Arkade contracts on regtest as part of the Ark Labs contract development workflow.
+needs: A test project and the relevant Arkade toolchain.
+prompts:
+- "Test Arkade contracts on regtest for a local test project."
+caveats:
+- Use local regtest and synthetic funds, never production wallet state.
+- Some workflows require other skills in the same Ark Labs pack.
+music: null

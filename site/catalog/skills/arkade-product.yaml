@@ -1,0 +1,18 @@
+category: money
+order: 82
+name: Plan an Arkade contract
+tagline: Plan an Arkade contract with Ark Labs' official development guidance.
+summary: Plan an Arkade contract in a disposable Arkade test environment.
+readme: Plan an Arkade contract with the official Ark Labs development workflow.
+tool: Arkade development tools
+upstream: https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-product/SKILL.md
+version_source: independent
+example_prompt: "Plan an Arkade contract for a local test project."
+what_for: Plan an Arkade contract as part of the Ark Labs contract development workflow.
+needs: A test project and the relevant Arkade toolchain.
+prompts:
+- "Plan an Arkade contract for a local test project."
+caveats:
+- Use local regtest and synthetic funds, never production wallet state.
+- Some workflows require other skills in the same Ark Labs pack.
+music: null

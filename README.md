@@ -65,6 +65,13 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
+| [`arkade-product-ui`](skills/arkade-product-ui/) | Design an Arkade contract interface with the official Ark Labs development workflow. |
+| [`arkade-regtest`](skills/arkade-regtest/) | Test Arkade contracts on regtest with the official Ark Labs development workflow. |
+| [`arkade-product`](skills/arkade-product/) | Plan an Arkade contract with the official Ark Labs development workflow. |
+| [`covenant-viz`](skills/covenant-viz/) | Diagram Arkade contract transactions with the official Ark Labs development workflow. |
+| [`arkade-contract`](skills/arkade-contract/) | Integrate an Arkade contract with the official Ark Labs development workflow. |
+| [`arkade-executor`](skills/arkade-executor/) | Test Arkade executor templates with the official Ark Labs development workflow. |
+| [`writing-arkade-programs`](skills/writing-arkade-programs/) | Write and compile Arkade programs with the official Ark Labs development workflow. |
 
 ### Privacy, safety, and resilience
 

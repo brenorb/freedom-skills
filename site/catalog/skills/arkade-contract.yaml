@@ -1,0 +1,18 @@
+category: money
+order: 84
+name: Integrate an Arkade contract
+tagline: Integrate an Arkade contract with Ark Labs' official development guidance.
+summary: Integrate an Arkade contract in a disposable Arkade test environment.
+readme: Integrate an Arkade contract with the official Ark Labs development workflow.
+tool: Arkade development tools
+upstream: https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-contract/SKILL.md
+version_source: independent
+example_prompt: "Integrate an Arkade contract for a local test project."
+what_for: Integrate an Arkade contract as part of the Ark Labs contract development workflow.
+needs: A test project and the relevant Arkade toolchain.
+prompts:
+- "Integrate an Arkade contract for a local test project."
+caveats:
+- Use local regtest and synthetic funds, never production wallet state.
+- Some workflows require other skills in the same Ark Labs pack.
+music: null

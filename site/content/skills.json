@@ -16,7 +16,7 @@
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 14
     },
     {
       "id": "privacy",
@@ -170,6 +170,83 @@
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
+    },
+    {
+      "slug": "arkade-product-ui",
+      "name": "Design an Arkade contract interface",
+      "category": "money",
+      "summary": "Design an Arkade contract interface in a disposable Arkade test environment.",
+      "tagline": "Design an Arkade contract interface with Ark Labs' official development guidance.",
+      "example_prompt": "Design an Arkade contract interface for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-product-ui/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/arkade-product-ui"
+    },
+    {
+      "slug": "arkade-regtest",
+      "name": "Test Arkade contracts on regtest",
+      "category": "money",
+      "summary": "Test Arkade contracts on regtest in a disposable Arkade test environment.",
+      "tagline": "Test Arkade contracts on regtest with Ark Labs' official development guidance.",
+      "example_prompt": "Test Arkade contracts on regtest for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-regtest/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/arkade-regtest"
+    },
+    {
+      "slug": "arkade-product",
+      "name": "Plan an Arkade contract",
+      "category": "money",
+      "summary": "Plan an Arkade contract in a disposable Arkade test environment.",
+      "tagline": "Plan an Arkade contract with Ark Labs' official development guidance.",
+      "example_prompt": "Plan an Arkade contract for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-product/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/arkade-product"
+    },
+    {
+      "slug": "covenant-viz",
+      "name": "Diagram Arkade contract transactions",
+      "category": "money",
+      "summary": "Diagram Arkade contract transactions in a disposable Arkade test environment.",
+      "tagline": "Diagram Arkade contract transactions with Ark Labs' official development guidance.",
+      "example_prompt": "Diagram Arkade contract transactions for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/covenant-viz/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/covenant-viz"
+    },
+    {
+      "slug": "arkade-contract",
+      "name": "Integrate an Arkade contract",
+      "category": "money",
+      "summary": "Integrate an Arkade contract in a disposable Arkade test environment.",
+      "tagline": "Integrate an Arkade contract with Ark Labs' official development guidance.",
+      "example_prompt": "Integrate an Arkade contract for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-contract/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/arkade-contract"
+    },
+    {
+      "slug": "arkade-executor",
+      "name": "Test Arkade executor templates",
+      "category": "money",
+      "summary": "Test Arkade executor templates in a disposable Arkade test environment.",
+      "tagline": "Test Arkade executor templates with Ark Labs' official development guidance.",
+      "example_prompt": "Test Arkade executor templates for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-executor/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/arkade-executor"
+    },
+    {
+      "slug": "writing-arkade-programs",
+      "name": "Write and compile Arkade programs",
+      "category": "money",
+      "summary": "Write and compile Arkade programs in a disposable Arkade test environment.",
+      "tagline": "Write and compile Arkade programs with Ark Labs' official development guidance.",
+      "example_prompt": "Write and compile Arkade programs for a local test project.",
+      "tool": "Arkade development tools",
+      "upstream": "https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/writing-arkade-programs/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/writing-arkade-programs"
     },
     {
       "slug": "rampart-hook-configurator",
