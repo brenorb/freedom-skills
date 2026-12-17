@@ -27,6 +27,13 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Next.js checkout](skills/mdk-nextjs-checkout/SKILL.md): Money Dev Kit Lightning checkout in Next.js App Router applications.
 - [Replit checkout](skills/mdk-replit-checkout/SKILL.md): Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.
 - [Bitcoin PIR](skills/bitcoin-pir/SKILL.md): Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
+- [Design an Arkade contract interface](skills/arkade-product-ui/SKILL.md): Design an Arkade contract interface with the official Ark Labs development workflow.
+- [Test Arkade contracts on regtest](skills/arkade-regtest/SKILL.md): Test Arkade contracts on regtest with the official Ark Labs development workflow.
+- [Plan an Arkade contract](skills/arkade-product/SKILL.md): Plan an Arkade contract with the official Ark Labs development workflow.
+- [Diagram Arkade contract transactions](skills/covenant-viz/SKILL.md): Diagram Arkade contract transactions with the official Ark Labs development workflow.
+- [Integrate an Arkade contract](skills/arkade-contract/SKILL.md): Integrate an Arkade contract with the official Ark Labs development workflow.
+- [Test Arkade executor templates](skills/arkade-executor/SKILL.md): Test Arkade executor templates with the official Ark Labs development workflow.
+- [Write and compile Arkade programs](skills/writing-arkade-programs/SKILL.md): Write and compile Arkade programs with the official Ark Labs development workflow.
 
 ## Privacy, safety, and resilience
 

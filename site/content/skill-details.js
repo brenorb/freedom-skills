@@ -578,6 +578,111 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers",
     "music": null
   },
+  "arkade-product-ui": {
+    "slug": "arkade-product-ui",
+    "install": "npx skills add brenorb/freedom-skills -s arkade-product-ui",
+    "what_for": "Design an Arkade contract interface as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Design an Arkade contract interface for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "arkade-regtest": {
+    "slug": "arkade-regtest",
+    "install": "npx skills add brenorb/freedom-skills -s arkade-regtest",
+    "what_for": "Test Arkade contracts on regtest as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Test Arkade contracts on regtest for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "arkade-product": {
+    "slug": "arkade-product",
+    "install": "npx skills add brenorb/freedom-skills -s arkade-product",
+    "what_for": "Plan an Arkade contract as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Plan an Arkade contract for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "covenant-viz": {
+    "slug": "covenant-viz",
+    "install": "npx skills add brenorb/freedom-skills -s covenant-viz",
+    "what_for": "Diagram Arkade contract transactions as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Diagram Arkade contract transactions for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "arkade-contract": {
+    "slug": "arkade-contract",
+    "install": "npx skills add brenorb/freedom-skills -s arkade-contract",
+    "what_for": "Integrate an Arkade contract as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Integrate an Arkade contract for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "arkade-executor": {
+    "slug": "arkade-executor",
+    "install": "npx skills add brenorb/freedom-skills -s arkade-executor",
+    "what_for": "Test Arkade executor templates as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Test Arkade executor templates for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
+  "writing-arkade-programs": {
+    "slug": "writing-arkade-programs",
+    "install": "npx skills add brenorb/freedom-skills -s writing-arkade-programs",
+    "what_for": "Write and compile Arkade programs as part of the Ark Labs contract development workflow.",
+    "prompts": [
+      "Write and compile Arkade programs for a local test project."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use local regtest and synthetic funds, never production wallet state.",
+      "Some workflows require other skills in the same Ark Labs pack."
+    ],
+    "needs": "A test project and the relevant Arkade toolchain.",
+    "music": null
+  },
   "rampart-hook-configurator": {
     "slug": "rampart-hook-configurator",
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",

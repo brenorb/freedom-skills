@@ -77,6 +77,13 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
+| [`arkade-product-ui`](skills/arkade-product-ui/) | Design an Arkade contract interface with the official Ark Labs development workflow. |
+| [`arkade-regtest`](skills/arkade-regtest/) | Test Arkade contracts on regtest with the official Ark Labs development workflow. |
+| [`arkade-product`](skills/arkade-product/) | Plan an Arkade contract with the official Ark Labs development workflow. |
+| [`covenant-viz`](skills/covenant-viz/) | Diagram Arkade contract transactions with the official Ark Labs development workflow. |
+| [`arkade-contract`](skills/arkade-contract/) | Integrate an Arkade contract with the official Ark Labs development workflow. |
+| [`arkade-executor`](skills/arkade-executor/) | Test Arkade executor templates with the official Ark Labs development workflow. |
+| [`writing-arkade-programs`](skills/writing-arkade-programs/) | Write and compile Arkade programs with the official Ark Labs development workflow. |
 
 ### Privacy, safety, and resilience
 
@@ -2606,6 +2613,1294 @@ For browser requests, inspect the public app's selected backend, provider detail
 For a requested browser lookup, open [the app](https://app.bitcoinpir.org/), select the backend and query the intended addresses. Report the live dataset height and the verification checks that actually completed. Do not carry over verification or availability claims from a different backend or an earlier run.
 
 Consult [upstream's leakage and verification model](https://github.com/Bitcoin-PIR/Bitcoin-PIR/blob/main/docs/VERIFICATION_OVERVIEW.md) before making stronger privacy claims. Keep database-root consistency, authentication of that root and freshness relative to Bitcoin's chain tip separate in the answer.
+
+---
+
+## Design an Arkade contract interface
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-product-ui/SKILL.md
+
+---
+name: arkade-product-ui
+description: >
+  Build the one next action for an Arkade contract. Use after covenant-viz
+  and arkade-contract, when the screen must follow that transaction. Emil's
+  skills are motion after the flow is right. Do not invent a second
+  protocol. Do not use for program authoring, timelocks, the SDK, or
+  Arkade regtest.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-product-ui/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Arkade contract UI
+
+The screen follows the transaction the covenant-viz README draws for the current coin. It shows one next action, the next step that transaction names. It does not invent a second protocol beside that transaction. Hide a function the user cannot satisfy. Do not show a witness, a txid, or a control asset on that path. Connect and send open in a new tab and return to the same standing address the transaction funded.
+
+The design sources are separate repositories. Use them when those skills are installed. Otherwise clone [emilkowalski/skills](https://github.com/emilkowalski/skills) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable) and read the skill files named below. They are not application dependencies. Emil's skills are for motion after the flow is right. They are not a substitute for the flow.
+
+A contract surface is Operate in [Impeccable](https://github.com/pbakaus/impeccable) (`skill/SKILL.src.md`): the user completes a task. A landing page on the same product is Persuade. If the skill is installed, run its context command once, use `shape` before a new surface, and read the craft floor immediately before editing. A narrow fix stays on the existing screen. Verify once at desktop and mobile, fix what that pass shows, confirm once, and stop.
+
+Polish and motion come from [emilkowalski/skills](https://github.com/emilkowalski/skills), `emil-design-eng`. Load `prototype` while the flow is still fake, and `animate` only after that skill's decision framework says the motion should exist. An action the user repeats does not animate. A press uses `transform` only, ease-out, and `scale(0.97)` on `:active`. Review notes go in one table with Before, After, and Why.
+
+## Match the artifact
+
+The one next action is the operation the current coin's transaction allows. Funding the standing address pays that address. It is not a function on `contract.functions`. A spend is one function on `contract.functions`, named as in the `.ark` file, and only when this user can satisfy it and that transaction draws that spend. Constructor fields that pin the outputs were collected when the address was funded. That spend sends the witnesses and outputs that function checks. When the spend is not exact and the function does not pin `tx.numOutputs`, it also sends the change `.change(script)` adds. It sends nothing else. A payment, a witness, or a second contract that transaction does not draw is a second protocol. Leave it out.
+
+A direct send creates a second coin beside the one the contract continues. The screen must say which of those two the user just did. Only a spend that pays the continuation script changes the position the contract tracks.
+
+Numbers the user sees are the integers the covenant computes, in the units the contract uses. A display format is applied after that result. A preview that rounds in floating point and then spends the rounded value will disagree with the script.
+
+Say when the page does not broadcast. A hash of the form fields is not a script, an address, or a payment.
+
+Show each clock the contract defines, under the name `writing-arkade-programs` gives it. One control does not stand for two of them. Enable a spend that the operator cosigns when `getUtxos()` returns a spendable coin. For an `older` exit, track the unrolled onchain output and its maturity separately; show a loader while that state is unknown.
+
+External data fails closed. Show the failure. Do not substitute a price, a balance, or a confirmation the feed did not return. A price control exists only when the README has a price function, because the script reads a public number and the payment changes with it.
+
+## Verify
+
+Walk the one next action the transaction names: the coin the person sends, the continuation of that coin, and the exit this user can reach. Then the direct send, which must not count as the contract's position, a rejected `require`, and a second page with no shared storage. That page has the outpoint, the artifact (plus any child artifacts it instantiates), and the recorded arguments: the constructor fields, the operator key, the emulator key, and the exit delay the row bound. It shows the same next action. Desktop and a narrow viewport.
+
+A screenshot of the resting screen is not that check.
+
+---
+
+## Test Arkade contracts on regtest
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-regtest/SKILL.md
+
+---
+name: arkade-regtest
+description: >
+  Run Arkade regtest and prove any Arkade program with one end-to-end test.
+  Use for ArkLabsHQ/arkade-regtest, arkd, the Bitcoin faucet, notes, asset
+  issuance, and the emulator. Use when testing an Arkade program on
+  regtest. Do not write unit tests. Do not use for program authoring.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-regtest/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Arkade regtest
+
+This skill is used from a fresh project. Pull the stack. It is not already checked out.
+
+```bash
+git clone --depth 1 https://github.com/ArkLabsHQ/arkade-regtest.git regtest
+printf 'AUTOMINE_INTERVAL=0\n' > .env.regtest
+node regtest/regtest.mjs start --env .env.regtest --profile ark --profile emulator
+```
+
+[arkade-regtest](https://github.com/ArkLabsHQ/arkade-regtest) is Docker images plus a Node CLI: Bitcoin Core, mempool (Esplora under `/api`), arkd, and the emulator. Docker with the compose plugin, and Node 18 or newer. No `npm install` inside `regtest/`. Ignore that directory. `start` initializes the `ark` client and seeds it with offchain funds.
+
+## One-shot stack
+
+`node regtest/regtest.mjs start` with no profile flag brings up the full stack. Testing a program needs `ark` and the emulator, as in the clone command above.
+
+Stop with `node regtest/regtest.mjs stop` (volumes stay). Wipe with `node regtest/regtest.mjs clean`. The SDK repository's `pnpm run regtest:*` scripts call this same CLI. Use them only when the working tree is that repository.
+
+`AUTOMINE_INTERVAL=0` has to be loaded at `start`, as in the command above. The CLI reads `--env <path>` when you pass it, and otherwise the clone's parent `.env.regtest` or `regtest/.env`. A value already in the environment wins over those files. The default auto-miner (one block every 600 seconds) moves block-denominated expiry and sweeps under a running test. Mine with `node regtest/regtest.mjs mine [n]`.
+
+Defaults that matter: arkd `http://localhost:7070` (admin `7071`), Esplora `http://localhost:3000/api`, emulator `http://localhost:7073`, arkd wallet `http://localhost:6060`. The SDK's regtest Esplora default is that `/api` URL. Bitcoin Core RPC is `localhost:18443`, user `admin1`, password `123`.
+
+The operator in this stack has default locktimes below 512, so they are blocks. The operator on a public network rejects that. An exit path written as `older(operatorExitDelay)` takes this operator's `unilateralExitDelay`. The session fills `<OPERATOR_EXIT_DELAY>`. Do not pass an exit delay and do not rewrite `csv.type`. A constructor `int` used as `older(name)` is a raw BIP68 sequence: a block count on this stack, or seconds (a multiple of 512) on a public network.
+
+## Fund
+
+Onchain, from the node wallet. Amount is BTC. `--confirm` mines one block; without it the coin sits unconfirmed.
+
+```bash
+node regtest/regtest.mjs faucet <address> 0.001 --confirm
+```
+
+Offchain, the stack's `ark` client sends sats to an Arkade address. The password in the e2e helpers is `secret`.
+
+```bash
+docker exec arkd ark send --to <address> --amount 20000 --password secret
+```
+
+Copy the funding commands this test needs to the bottom of its own file. Do not import the SDK repository's e2e module. A fresh note is redeemed because spent batches leave notes the balance still shows and `ark send` cannot spend:
+
+```bash
+docker exec arkd arkd note --amount 200000
+docker exec arkd ark redeem-notes -n <note> --password secret
+```
+
+Run this project's one end-to-end file against the stack you just started. The SDK repository's integration suite is that repo's own suite, not this project's test.
+
+## Issue an asset
+
+Fund an offchain wallet first, then `wallet.assetManager.issue({ amount })`. Skip this when the contract under test locks only sats. The result's `assetId` is genesis txid plus group index. `AssetId.fromString` gives `txid` and `groupIndex`. For a constructor parameter of type `AssetId`, pass `{ txid, gidx: groupIndex }` (or `"name.txid"` and `"name.gidx"`).
+
+A control asset is an issuance of amount `1n`. A later `issue({ amount, controlAssetId })` mints under that control. Poll `getVtxos()` until the amount is present. The indexer trails a settle and a mine; `waitFor` on the output. When a locktime must still be immature, read Bitcoin Core with `node regtest/regtest.mjs rpc getblockcount`. An Esplora tip lags that height.
+
+## One functional test
+
+Do not write unit tests. Do not add a file that compiles the artifact and counts opcodes, and do not add a test per `require`. Write one end-to-end test against this running stack, and make that one complete.
+
+The test is the contract's real life, in order, in this one file: the stack answers, coins arrive from the faucet, assets are issued only when the contract locks them, the artifact is registered and funded, each spend function a party can run is run, and the indexer shows the coin leaving on `vtxo_spent`. A continuation pays the next script that function names. A coin whose reading moves is asserted by the amount on the continuing output. A spend that must fail is one step in that same test, with the output or the clock the contract rejects.
+
+One of those steps sends sats to the contract address and fails if the UI counts that coin as the contract's position. A direct send creates a second coin beside the one the contract continues. Only a spend that pays the continuation script changes the position the contract tracks.
+
+Virtual txids are not on Esplora. Assert through the indexer. Mine, then ask Esplora, only for an unrolled exit.
+
+A refused cosignature on a spend through a function with Arkade Script is a key mismatch when `hex.encode(client.emulatorKey)` differs from the `signerPubkey` the emulator serves at `/v1/info`. `hex` is from `@scure/base`. `client.emulatorKey` is 33 bytes, and `signerPubkey` is the hex string. Compare those before changing the program.
+
+If the stack is down, stop. A failing spend will not tell you that the operator is down. `curl -sf http://localhost:7070/v1/info` and, when the contract has a function with Arkade Script, the emulator on port 7073.
+
+## Shape of the file
+
+The test is the body of the file. Helpers go at the end. Funding, waiting on the indexer, building constructor args, and decoding an asset id are functions below the test, not a prelude and not a second module of unit tests.
+
+---
+
+## Plan an Arkade contract
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-product/SKILL.md
+
+---
+name: arkade-product
+description: >
+  Decide what an Arkade program tracks before writing it. Use when a coin, a
+  balance, a standing order, a staging output, or a token right is still
+  unnamed. Run before writing-arkade-programs. Do not use for arkadec,
+  timelocks, the SDK, or regtest.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-product/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Decide the program
+
+Run this before `writing-arkade-programs`. The `.ark` file records choices already made. A screen that lists every function is the form this skill exists to prevent. Clocks and the exit path are that writing skill's job.
+
+## A coin is not a balance
+
+A coin on a script is one output. A direct send creates a second coin beside the one the contract continues. Only a spend that pays the continuation script changes the position the contract tracks. The screen must say which of those two the user just did.
+
+## A require is not authorization
+
+A function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (`tweak(operator, fn)`), which the SDK expands to the operator key plus the emulator key, tweaked by the function, until the stack supports a single operator key. Anyone who can build that transaction can pass the `require`. A `require` checks the transaction. It does not identify who may move the coins.
+
+## The receiver signs by spending
+
+The receiver's key is on the script they named when they took the coins, as in `compiler/examples/option/option_intent.ark`. Spending those coins is the signature. A standing address accepts sats and names the outputs in its constructor. A backend may submit that spend. The submitter does not choose the outputs.
+
+## Pin the outputs in the address
+
+If the output scripts are arguments of the function, its signer can pay themselves. Pin those scripts in the address that gets funded. That spend approves those outputs, or returns the coins to the funder.
+
+## Who can be offline
+
+If the funder must sign every later spend, they have to be online. A standing order names the outputs in the address they fund, so a later transaction spends it without them. A contract that continues itself can take that order as another input and draw the value in. When the payee or the deadline must be chosen at a later call, this call pays a staging output. The next call of that coin pays or rolls. The original constructor does not store that choice.
+
+## A token is the right
+
+`checkSig` keeps a pubkey in the transaction. A token dispensed onto the receiver's script is the right instead. They exercise it by spending that coin and burning the token. The contract checks the burn. It does not ask for their signature.
+
+A tokenized vault has no exit path, so no holder can spend its output if the operator is unavailable. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
+
+Then write the program, draw it with `covenant-viz`, spend the contract, show the one next action from that transaction, and prove it on regtest. When the program changes, that README is regenerated in the same commit as the `.ark` file.
+
+---
+
+## Diagram Arkade contract transactions
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/covenant-viz/SKILL.md
+
+---
+name: covenant-viz
+description: >
+  Write the README of an Arkade project as programs, functions, and one mermaid
+  transaction per action: inputs, the action, then outputs, with the
+  same-index check on a dotted edge. Say who signs versus who can build the
+  synthesized `<OPERATOR_KEY:fn>` spend. A require is not
+  authorization. A direct send is a second coin beside the continuation. Use
+  after writing-arkade-programs, in the same commit as the .ark file. An
+  interactive page is only when a public input changes the payment. Do not
+  use for arkadec, the SDK spend, or the product screen.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/covenant-viz/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Draw the program
+
+Run this after `writing-arkade-programs` and before `arkade-contract`. The `.ark` file is already written. Read that file and write the README. Regenerate it when the file changes, in the same commit.
+
+The README has four parts: an opening, Programs, Functions, then Transactions. Each transaction is one picture.
+
+## The README
+
+The deliverable is the app README, in this order. There is no second set of pictures beside Transactions.
+
+The opening is a few short paragraphs. Name each coin and which transaction spends it. Say which transaction does not spend which coin. A signature that lands on an output, and a later transaction that only reads that output, are two transactions. The later function's arguments are not that signature.
+
+State a formula only when the `.ark` file writes it, with the constants from that file. Carrier is 330 sats. A direct send to an address is a second coin. Only a spend that pays the continuation script changes the position the contract tracks. Do not draw the direct send as its own picture. Name the functions in the `.ark` file that these transactions call.
+
+Where more than one owner needs a way out and that set is not named in the contract, `exit` is PULSE. One owner keeps that key on the exit path. A tokenized vault is the other case: it has no exit path. Do not draw one or add an exit heading for it.
+
+### Programs
+
+One `###` per program. The constructor signature, then this table. Parameters that are one asset id share a row. A sentence after the table only when the next coin spends this continuation.
+
+| Parameter | Bound as |
+| --- | --- |
+| `name` | What that parameter fixes on this coin. |
+
+### Functions
+
+Open with: A `require` checks the transaction. It does not identify who may move the coins.
+
+One `###` per program. Each function is a signature line and a short list. Do not draw a separate picture of who signs.
+
+**name**(args) `Arkade Script + Tapscript`
+
+**name**(args) `Tapscript only`
+
+**exit** `PULSE`
+
+The first sentence says which transaction this runs in and who signs.
+
+- A function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (`tweak(operator, fn)`), which the SDK expands to the operator key plus the emulator key, tweaked by the function, until the stack supports a single operator key. The operator cosigns. Anyone who can build that transaction can pass the `require`. When the `require` checks a signature, that signature is part of the transaction. `complete` checks `checkSigFromStack` on the oracle. The oracle attests the message. Say when a person does not sign.
+- A tapscript names the keys its path checks. One with the name of a function with Arkade Script replaces that function's synthesized Tapscript, so list its keys there. The receiver spending the script they named when they took the coins is the signature, as `OptionIntent` does.
+- One owner: `exit` is that key after `older(operatorExitDelay)`, on the published output.
+- PULSE: the contract does not name the set. The exit path is `older(operatorExitDelay)` and `checkSig(pulseSig, pulseKey)`. `pulseSig` is already on the lattice root. `pulseKey` is deleted after that tree is signed. Publishing the path from the batch output to this coin, then that owner's branch, is that owner's exit. Write PULSE only when the contract is that shape.
+
+The list is the checks, in source order. Show the comparison the script writes. An output the script does not pin is unconstrained. Every output the function checks is in the Transactions picture. The picture does not drop one.
+
+Close Functions with two lines. Enforced: the checks these transactions turned on. Not claimed: oracle honesty, liveness, and a destination the script does not pin.
+
+### Transactions
+
+One `###` per action, in the order they happen. The heading is the action. Funding is its own transaction. A function that only runs inside another transaction is an input of that picture, not its own heading. A transaction that must happen before another is its own heading. Exit is its own heading when the contract has an exit path. A tokenized vault has none, so it has no exit picture. The spend the script refuses is the last picture. It is not a step in the protocol.
+
+The prose before the picture names `Contract.function` on each input, says what is not an input, and says what moves. A few short sentences.
+
+The picture is this shape. `flowchart LR`. An Inputs subgraph, the circle, an Outputs subgraph. Both subgraphs are `direction TB`. The titles are `Inputs` and `Outputs`. Every input links to the circle. The circle links to every output. Copy the four `classDef`s and the `linkStyle` into every picture. The words below are placeholders. The README uses the names from the `.ark` file.
+
+```mermaid
+flowchart LR
+  subgraph IN["Inputs"]
+    direction TB
+    I0(["in 0 · the coin<br/>Contract.function"])
+    I1(["in 1 · the order<br/>Other.function"])
+  end
+  TX(("The action"))
+  subgraph OUT["Outputs"]
+    direction TB
+    O0(["out 0 · continuation<br/>what stayed"])
+    O1(["out 1 · payout<br/>the check"])
+  end
+  I0 --> TX
+  I1 --> TX
+  TX --> O0
+  TX --> O1
+  I0 -. "function checks<br/>same index" .-> O0
+  I1 -. "function checks<br/>same index" .-> O1
+
+  classDef default fill:#ffffff,stroke:#d4d4d4,color:#171717,stroke-width:1px
+  classDef entry fill:#f45d3c,stroke:#f45d3c,color:#ffffff,stroke-width:1px
+  classDef muted fill:#f5f5f4,stroke:#a8a29e,color:#171717,stroke-width:1px
+  classDef accent fill:#3d1a9b,stroke:#3d1a9b,color:#ffffff,stroke-width:1px
+  class I1 entry
+  class I0,O0 muted
+  class O1 accent
+  linkStyle default stroke:#737373,stroke-width:1px
+```
+
+- Stadium `([...])` for a coin a contract names. Rectangle `["..."]` for a person's unbound coins and for change. Circle `((...))` for the transaction. The circle is the action, two lines at most.
+- A funding picture is rectangles for `in 0…` and for change, a stadium for the new coin, and no dotted edge. Change says `when there is any`. A spend picture draws every output the function counts. When the spend is not exact and the function does not pin `tx.numOutputs`, draw the change `.change(script)` adds as a rectangle labeled unconstrained, with no dotted edge.
+- Labels are `in N · role` and `out N · role`. A run of the same unbound inputs is `in 0…`. The function is the next line of a contract input. Break a label with `<br/>`. The middle dot is `·`.
+- A dotted edge only when that input's script checks that output. The label names the function and `same index`, or the check in the words the script writes. Omit the edge when the script does not write that check.
+- `entry` (`#f45d3c`, white text) is a coin a person spends into this transaction. When no person is paying in, `entry` is the subject input of the heading.
+- `accent` (`#3d1a9b`, white text) is an output a person receives, or a coin this transaction creates for a later one to read.
+- `muted` is a continuation of an input, change, and an input that is context for the subject.
+- Node ids stay short (`I0`, `TX`, `O0`). The label carries the index.
+- A presigned lattice names the pool output, the lattice root, and one slot per member. It does not invent indexes the script does not have.
+- The refused picture uses this same shape. The circle says `rejected` and the `require` that fails: the deadline already passed, a second copy of the same script, or a pinned output whose script or amount fails. An output the script does not pin stays unconstrained. The prose says the picture may fail to balance. Leave the failing outputs as they are.
+
+## Amounts
+
+Amounts that are not in the `.ark` file do not appear. 330 sats is the carrier. The pot is the sats above it. A constructor parameter is drawn under its name (`amount`, `collateral`, `premium`). A sample from a test, a fixture, or `/v1/info` is not a number in the README.
+
+Show the comparison the script writes. A `>=` check is not `sats in = out`. An output the script does not pin is labeled unconstrained. An asset moves in the same units. Draw an extension output only when the contract reads `tx.packet`, and the anchor only when a control asset continues. Neither gets a sat amount.
+
+A formula the file writes goes in the opening. A price-function section is a further section, and only when the script reads a public number. Escrow pays the committed `amount`, so it has neither.
+
+## Examples
+
+Learn what a README draws from escrow and one standing offer, then write this program's README in this commit.
+
+Escrow is `compiler/examples/escrow/escrow.ark`. Party A sends the coin. `complete` pays `partyBScript` at least `amount`, and a surplus above 330 to `partyAScript`. `cancel` returns the coin after `checkTime(timeoutAt)`. The oracle signs the committed message, and `complete` checks `checkSigFromStack` on that signature. `complete` and `cancel` use the synthesized `<OPERATOR_KEY:fn>` Tapscript (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). `unilateral` is party A and party B after `older(operatorExitDelay)`. The transactions are the funding, `complete`, `cancel`, the exit, and one rejected spend.
+
+One standing offer is `compiler/examples/option/option_intent.ark`, or the pot. OptionIntent names `collateral`, `premium`, and `DUST` (330). The funder does not sign `finalize`. That spend takes this coin plus one input whose script is not this contract's, and pays the scripts the constructor already named. The pot is the standing offer with no other amounts in the file: carrier 330, pot above it. Draw the one this program is.
+
+## Options
+
+Fares, dust kinks, and oracle prices stay in the options example, [arkade-options](https://github.com/ArkLabsHQ/arkade-options) (`contracts/option_vault.ark`, `viz/index.html`). Leave them out of escrow and the pot.
+
+That vault reads a public price and pays from it, so the price-function section belongs there. State the formula the file writes. The dust kink is the price where a leg falls to 330 and the output count changes. The protocol fare is the operator's charge. It is not the premium. In that file, `pot` means locked value minus `readFee`. Here the pot is the sats above the 330-sat carrier.
+
+The interactive page is that options case. The control sets the public number the script reads and calls the same function the tests use. Show that number next to the settlement it produced. The control cannot show a payment the formula does not produce. Draw another settlement only when the fold changes how many outputs there are.
+
+## Check
+
+The README, the `.ark` file, and the artifact are in one commit. The order is opening, Programs, Functions, Transactions. Every transaction picture has Inputs, the circle, and Outputs, the four classes, and the grey links. A dotted edge is a check the script writes. Every output the function checks is in the picture. A non-exact spend whose function does not pin `tx.numOutputs` shows the change `.change(script)` adds as unconstrained. Every satoshi amount is 330 or a literal in the `.ark` file. The opening says a direct send is a second coin, and no picture treats that send as the continuation. The rejected picture stays rejected, and it is last. Functions state that a `require` is not authorization, and a function with Arkade Script and no replacing tapscript emits `<OPERATOR_KEY:fn>` (expanded by the SDK to the operator key plus the emulator key, tweaked by the function). There is no price-function section unless the script reads a public number, and no interactive page unless that number changes the payment.
+
+Then spend the contract with `arkade-contract`. The screen follows the transaction this README draws for the current coin and shows one next action. It does not invent a second protocol.
+
+---
+
+## Integrate an Arkade contract
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-contract/SKILL.md
+
+---
+name: arkade-contract
+description: >
+  Spend any Arkade contract on mutinynet. The page subscribes,
+  ContractManager writes, and the screen reads the repository after
+  vtxo_received and vtxo_spent. Use after covenant-viz, for
+  programFromArtifact and @arkade-os/sdk. Do not use for the product
+  decision, the picture, the UI, or regtest.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-contract/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Spend any Arkade contract
+
+This skill is used from a fresh project. The artifact is produced by the `writing-arkade-programs` skill (`arkadec` `0.1.0` from [arkade-os/compiler](https://github.com/arkade-os/compiler), or `@arkade-os/sdk/compiler` with `@arkade-os/compiler` `0.1.0`). `covenant-viz` has already drawn the transactions. This skill spends a contract made from that committed JSON. The same steps cover any contract. Function names on `contract.functions` are the function names in the `.ark` file. Spend the outputs that function checks. If the transaction omitted one, regenerate the README. Do not add an output the function does not check. When the spend is not exact and the function does not pin `tx.numOutputs`, the change `.change(script)` adds is drawn unconstrained.
+
+Pull the SDK. It is not already in this project.
+
+```bash
+pnpm add @arkade-os/sdk
+```
+
+`@arkade-os/sdk` 0.5.17 or later is that package. `arkade.programFromArtifact` reads the `arkadec` artifact. It is not a separate named export. Do not clone the SDK, and do not pin an older tarball.
+
+## Ownership
+
+- `ContractWatcher` emits `vtxo_received` and `vtxo_spent`. It does not write repositories and it does not read output state from the indexer.
+- `ContractManager` is the only writer of contract and output rows. It subscribes to the watcher and fetches fresh outputs from the indexer.
+- `Wallet` and `ReadonlyWallet` read balance and outputs from repositories. Indexer sync goes through the manager.
+- Repository interfaces carry `readonly version`. `ContractRepository` is version 3. Version 2 added `Contract.watch` (a row with no value is watched). Version 3 removed the unpaged `getContracts`; implementations provide `getContractsPage`. A new field bumps that version in the interface and every implementation (`inMemory`, `indexedDB`, `sqlite`, `realm`).
+- The wallet owns keys. Ask `wallet.getNextSigningDescriptor()` and `wallet.signerForDescriptor(descriptor)`. Do not call `randomSecretKey()` for a signing key, and do not branch on wallet type.
+
+## Load the artifact
+
+Artifacts from compiler `0.1.0` and later need SDK 0.5.15 or later. That release added [ts-sdk#1266](https://github.com/arkade-os/ts-sdk/pull/1266) (operator key and exit delay), [ts-sdk#1271](https://github.com/arkade-os/ts-sdk/pull/1271) (nested arrays, `AssetGroupInput` and `AssetGroupOutput`) and [ts-sdk#1235](https://github.com/arkade-os/ts-sdk/pull/1235) (`{ contracts }`). SDK 0.5.14 throws one of these before the contract has an address:
+
+- `covenant leaf must sign with the emulator or a tweaked constructor key`
+- `'$OPERATOR_KEY' is referenced but not declared in program params`, or the same for `'$OPERATOR_EXIT_DELAY'`
+- `debug file needs a functions object`, when `{ contracts }` is passed
+
+If the newest release still throws one, stop and report it. Do not edit the artifact, and do not bind `contract_…` keys by hand.
+
+```ts
+import { arkade } from "@arkade-os/sdk";
+import artifact from "./contract.artifact.json" with { type: "json" };
+
+const program = arkade.programFromArtifact(artifact);
+// When the artifact instantiates child contracts with `new`:
+// const program = arkade.programFromArtifact(artifact, { contracts: [childArtifact] });
+```
+
+`arkade.programFromArtifact` reads compiler `0.1.0` artifacts (and keeps reading `0.1.0-rc.1` artifacts) while preserving the compiler's opcodes. An artifact `functions` array is not a `Program`; `parseProgram` rejects it and points here. `formatVersion`, when present, is 1. Ignore `updatedAt` when diffing artifacts. Pass a build's debug file as `{ debug }` (or bare `debug`) to attach `sourceMap` entries. To compile `.ark` sources directly in JS/TS, import `compile(input, { contracts, debug })` from `@arkade-os/sdk/compiler` with the optional peer `@arkade-os/compiler` (`^0.1.0`); it returns `{ program, artifact, debug?, diagnostics }`. Recompiling an older `0.1.0-rc.1` program with `0.1.0` can change its Arkade Script and therefore the address of a contract made from it; stored contracts keep the `Program` they were created with.
+
+Compiler `0.1.0` emits `<OPERATOR_KEY>`, `<OPERATOR_KEY:fn>`, and `<OPERATOR_EXIT_DELAY>`. `programFromArtifact` reads `<OPERATOR_KEY>` as the `operatorKey` param and `<OPERATOR_EXIT_DELAY>` as `OPERATOR_EXIT_DELAY`. Until the operator signs with a single key, `programFromArtifact` internally expands `<OPERATOR_KEY:fn>` into `<OPERATOR_KEY>` plus `<EMULATOR_KEY:fn>` (or `<EMULATOR_KEY:fn>` alone in a function with a CSV delay, without duplicating `<OPERATOR_KEY>` if it is already present). `OP_MERKLEBRANCHROOT` is the canonical opcode name (`OP_MERKLEBRANCHVERIFY` remains an encode alias). `checkTime` is `OP_CHECKTIME`.
+
+When a program instantiates child contracts with `new`, pass the artifact of every child program it uses, directly or transitively, as one flat array in any order, in `options.contracts` on `programFromArtifact` or `compile`. The SDK recomputes each child's `codeHash` (SHA-256 of compact JSON excluding `source`, `compiler`, `updatedAt`, `fingerprint`, and `codeHash`, in `arkadec`'s own key order) and checks it against the parent's `contracts` pin. Keep the JSON `arkadec` wrote verbatim without reordering keys (for example, do not round-trip child artifacts through Postgres `jsonb`), or `codeHash` verification fails. Pre-`0.1.0` parent artifacts without `contracts` pins are refused. `client.contract()` compiles each child with the contract's `operatorKey`, `emulatorKey`, and `client.operatorExitDelay` from only the parent's mapped values (a child's `user` never falls back to the client's identity key), recurses for grandchildren, and binds each `contract_…` `bytes32` parameter to that child's 32-byte witness program automatically. Do not pass `contract_…` by hand; a mismatched value throws.
+
+`older(operatorExitDelay)` is the exit path. Compiler `0.1.0` emits `<OPERATOR_EXIT_DELAY>` (older artifacts emit `<SERVER_EXIT_DELAY>`). That name is not a constructor parameter. Do not declare `exit` or `exitDelay`, and do not pass one. `arkade.programFromArtifact` reads both as `OPERATOR_EXIT_DELAY` and binds the CSV as a sequence. `client.contract()` fills it from `getInfo().unilateralExitDelay`, as the BIP68 sequence, the same way an omitted `operatorKey` is filled from `client.operatorKey`. A different value is refused. A seconds delay that is not a multiple of 512 is refused. Do not change `csv.type`. If the installed SDK rejects `<OPERATOR_EXIT_DELAY>` or leaves `$OPERATOR_EXIT_DELAY` undeclared, that package is behind compiler `0.1.0`. Do not put the delay back in the constructor.
+
+A constructor `int` in `older(name)` is a different spending path, for a delay that varies per instance. The artifact pushes that integer raw. Pass the BIP68 sequence. A literal sequence already in the artifact is decoded with `sequenceToTimelock`. Leave every other opcode alone.
+
+## Open a session
+
+```ts
+import { Arkade, InMemoryContractRepository, networks } from "@arkade-os/sdk";
+
+const client = await Arkade.connect({
+    service: {
+        operatorUrl: "https://mutinynet.arkade.sh",
+        emulatorUrl: "https://emulator.mutinynet.arkade.sh",
+    },
+    storage: {
+        contractRepository: new InMemoryContractRepository(),
+    },
+    network: networks.mutinynet,
+});
+```
+
+`service` resolves the operator, the indexer, and Esplora, and the operator's emulator endpoint when `emulatorUrl` is set. `storage` builds the contract manager this client owns, including the chain tip. `client.dispose()` stops that manager. A manager built by hand has to pass `chainTip` from the onchain provider. Without a tip, a height-typed lock reads as unsatisfied.
+
+Mutinynet is the default session: `https://mutinynet.arkade.sh` for the operator and the indexer, `https://emulator.mutinynet.arkade.sh` for `emulatorUrl`, `https://mempool.mutinynet.arkade.sh/api` for Esplora, and `https://explorer.mutinynet.arkade.sh/` for the Arkade explorer. That build has no local faucet and no zeroed fees.
+
+Leave `identity` off when this session only watches, or spends through functions that do not need a local signer. `ReadonlyWallet` is the wrong stand-in: it requires a pubkey and then watches that pubkey's scripts. Pass `identity` only when a function needs this session to sign.
+
+A `Wallet` already owns a manager and both repositories. Pass `contractManager: await wallet.getContractManager()` and omit `storage`. Passing both throws. Do not construct a second manager beside the wallet and write the same scripts through both.
+
+`client.operatorKey` is the operator key from `getInfo`. It is part of the taproot tree. It is not a parameter that the `.ark` file declares. `emulatorUrl` is required only when a spend goes through a function with Arkade Script. `client.emulatorKey` is the 33-byte key from the SDK's network pin, not from the emulator's `/v1/info`. Encode it with `hex` from `@scure/base` and compare that string to the emulator's `signerPubkey` when a claim is refused.
+
+## Constructor arguments
+
+`client.contract(program, args)` stores these in the taproot tree. Match the Arkade header.
+
+| Arkade type | Pass |
+| --- | --- |
+| `pubkey` | `await key.xOnlyPublicKey()`, 32 bytes |
+| `bytes32` hash | `sha256(preimage)`. The signer signs the preimage |
+| `ScriptPubKey` | `{ program, version }` (or `"name.program"` and `"name.version"`), with `version: 1n` for Taproot |
+| `int` amount | satoshis, as `bigint` |
+| `int` time | the clock that function reads |
+| `bool` | `0` or `1` |
+| `AssetId` | `{ txid, gidx: groupIndex }` (or `"name.txid"` and `"name.gidx"`), from `AssetId.fromString` |
+| `AssetGroupInput` / `AssetGroupOutput` | `{ type, index, amount }` (`int`s, or `"name.type"`, `"name.index"`, `"name.amount"`) |
+| `T[n]` / `T[a][b]` | nested arrays (e.g. `[[1n, 2n], [3n, 4n]]`) or flattened dotted names outermost index first (`"grid.0.1"`) |
+| `<CONTRACT:...>` | derived automatically from `options.contracts`; do not pass by hand |
+
+Structs (including structs containing nested arrays and arrays of structs) and nested fixed-size arrays flatten outermost index first (`grid.0.0` … `grid.1.2`) and can be passed whole by source name in `client.contract(program, args)` or by flattened dotted names. User structs cannot shadow built-in struct names (`AssetId`, `Outpoint`, `ECPoint`, `ScriptPubKey`, `AssetEntry`, `AssetLookup`, `AssetGroupInput`, `AssetGroupOutput`, `G2Point`).
+
+An address decodes with `ArkAddress.decode`. `vtxoTaprootKey` is the 32-byte program for `"name.program"`. `pkScript` is what a spend pays: `OP_1` in front of those 32 bytes, hex `5120…`. The manager subscribes to that script. A key you hold becomes the same pair through `new DefaultVtxo.Script({ pubKey, serverPubKey: client.operatorKey, csvTimelock: { type: "seconds", value: client.operatorExitDelay } })` on mutinynet: `tweakedPublicKey` is the program, `pkScript` is the payment script. `csvTimelock.type` is `"blocks"` when `client.operatorExitDelay` is below 512.
+
+A function argument of type `ScriptPubKey` is one call argument, `{ program, version }`, not the two names a constructor takes. It is not the `pkScript` either.
+
+A receive address is where a spend pays. It does not replace a `pubkey` argument.
+
+If the program declares `operatorKey` or `user` and the caller omits them, `contract()` fills the client's operator key and the identity key. Explicit args win. `OPERATOR_EXIT_DELAY` is reserved the same way `operatorKey` is. `contract()` fills it from the operator. Do not pass an exit delay. A program built by SDK 0.5.15 or earlier declares `server` and `SERVER_EXIT_DELAY` instead, and `contract()` binds either name. Instantiated `<CONTRACT:…>` keys are also filled automatically from `options.contracts`; a child contract's `user` never falls back to the client's identity key.
+
+## Spend
+
+```ts
+const contract = client.contract(program, args);
+const [coin] = await contract.getUtxos();
+if (!coin) throw new Error("No spendable contract coin is available");
+
+await contract.functions
+    .spend({ arkadeScript: [/* arguments, in source order */] })
+    .from(coin)
+    .to(destination.pkScript, coin.value)
+    .send();
+```
+
+`.from` / `.to` / `.send()` talks to the operator and signs with the session identity. A spend through a function with Arkade Script goes to `emulatorUrl`, where the operator runs that script before it cosigns, and a spend through a function with no Arkade Script goes to `operatorUrl`. Call whichever function the artifact declares, with one object that groups its arguments by the witness they fill. `arkadeScript` holds the arguments of its Arkade Script. `tapscript` holds the arguments of its tapscript other than signatures, which are PSBT signatures that `send()` adds for the session identity. A function with both halves is one call, which can fill both lists. Each list takes one argument per source parameter, in source order, and a struct goes in whole. Leave out a list with no arguments, and call a function with no parameters with no arguments. A positional call throws. Outputs have to satisfy that function's `tx.outputs[i]` checks: value, script, and any asset amounts. `.to` takes the 34-byte `pkScript`.
+
+`.fund(coins)` adds inputs after the contract coin, signed with the client identity. `.withAsset(spec)` moves an asset group. `.change(script)` is required when the spend is not exact.
+
+`.build()` assembles without broadcasting. `.build()` and `.send()` throw when the path has `older`: the offchain builder would create a fresh checkpoint. That exit spends the unrolled onchain output. Take `contract.leafScript(index)`, set the input sequence to that path's CSV sequence, sign input 0 with each required key, and broadcast that transaction.
+
+## Watch
+
+```ts
+const contract = client.contract(program, args);
+const received = await contract.on("vtxo_received", (event) => {
+    // funded. event.vtxos
+});
+const spent = await contract.on("vtxo_spent", (event) => {
+    // a function ran; the spending path says which
+});
+await contract.on("connection_reset", async () => {
+    await contract.getVtxos();
+});
+```
+
+`on` registers the contract, then listens. It does not replay coins already stored. After `on`, and on every `connection_reset`, read `getVtxos()`. That list includes spent coins. `getUtxos()` is the spendable subset and drops spent and unrolled coins. An empty `getUtxos()` does not mean the contract was never funded. The spent coin arrives on `vtxo_spent`. Its `spentBy` is the spending transaction. `received.off()` stops that one handle.
+
+The page subscribes. `ContractManager` is the writer. The screen reads the repository after that first read, and after `vtxo_received` and `vtxo_spent`. A reload that still shows 0 for a coin the indexer has is a failed test.
+
+`register({ label })` is the same write `on` performs. It stores the program, constructor args, and the operator and emulator keys, and adds `pkScript` to the manager's one subscription. Do not also call `indexer.subscribeForScripts`. The same script again is a no-op and does not refetch history. If the first fetch fails, backfill with `client.contractManager.refreshVtxos({ scripts: [row.script], after: 0 })`, where `row` is what `register()` returned.
+
+The indexer coin at txid:vout is the position. `isSpent` false means open. `spentBy` is the spend. Constructor arguments are not on the transaction. `arkade.ArkadeContract.fromContract(client, row)` rebuilds from that stored row, so the address stays the one that was funded after a signer rotation or a change of the exit delay; persisted rows store only the resolved `bytes32` child keys, so `fromContract` restores without child artifacts. A second page with no shared storage gets the outpoint, the artifact (plus any child artifacts it instantiates, passed via `programFromArtifact(artifact, { contracts })`), and those recorded arguments, then `register()` and `refreshVtxos`. A fresh `client.contract(program, args)` binds this session's operator key and exit delay (including for linked child contracts), which produces a different address when either changed. After a signer rotation or an exit-delay change, restore from the stored row with `fromContract` instead. Copying the wallet repository is not the restore. `wallet.restore()` still cannot derive the script from a seed.
+
+Leave `metadata.genericallySpendable` unset unless this contract's coins are safe in a generic wallet send. The arkade handler treats anything but explicit `true` as not generically spendable, and `createContract` is first-writer-wins for that script.
+
+Do not poll Esplora for a virtual transaction id. `GET /api/tx/<virtualTxid>` is 404. Ask Mempool only about a transaction that has been unrolled. On mutinynet that Esplora API is `https://mempool.mutinynet.arkade.sh/api`. The Arkade explorer is `https://explorer.mutinynet.arkade.sh/`.
+
+`checkTime` reads the operator's enclave clock, in unix seconds. `older(operatorExitDelay)` has not started before unroll. The delay is `client.operatorExitDelay`, the operator's `unilateralExitDelay`. The session fills `<OPERATOR_EXIT_DELAY>`. Do not pass it.
+
+---
+
+## Test Arkade executor templates
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-executor/SKILL.md
+
+---
+name: arkade-executor
+description: >
+  Make an Arkade contract act while nobody is online: write an executord
+  template, register it, and register a delegation so an executor renews,
+  refunds, publishes or forwards the coin by itself. Use for
+  arkade-os/executor, executord, `template/v1` documents, delegations,
+  renewal before a coin expires, a refund after a deadline, a standing order
+  that completes later, and any "who sends this transaction when the user
+  closed the page" question. Use after writing-arkade-contracts and
+  arkade-contract. Do not use for the contract's rules, or for a spend that
+  needs a signature or a fresh value at the time it happens.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/arkade-executor/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Run an Arkade contract with nobody online
+
+[executord](https://github.com/arkade-os/executor) watches addresses and sends a transaction when a coin arrives or a time comes. It holds no key of yours. It can only send the spend a **template** describes, and the operator signs that spend only if the contract's own script accepts it. So the contract stays the rule, and the template is the recipe for one transaction the contract already allows.
+
+Three documents, in this order:
+
+1. **Artifact**: the contract, as `arkadec` compiled it (see `writing-arkade-contracts`).
+2. **Template**: one spend of that contract, with `<variables>` where instances differ.
+3. **Delegation**: a template plus values for its variables. It is what makes an executor watch an address.
+
+The page still does everything a person must be present for. A page that works with no executor, and hands over what it can when one is there, is the shape to aim for.
+
+## What a template can run
+
+Decide this before writing anything. A spend fits a template only when every item of its witness is known when the delegation is registered:
+
+- The operator's signature. An executor asks arkd's signer for it, and arkd's signer gives it only when the function's covenant accepts the transaction.
+- Values fixed at registration, passed as variables. Variables are public: `GET /v1/delegation` returns them. A secret, such as a preimage, goes in `delegation.sealed`, encrypted to the executor's `sealingPubkey`; the executor's default `htlc` template shows how.
+
+It does not fit when it needs:
+
+- **The owner's signature.** Cancel, withdraw, close: the page does those.
+- **A value that exists only at that moment**, such as a price. An executor cannot fetch anything.
+
+A client cannot cancel a delegation. It ends when it expires (`expiresAt`) or when its coins are spent; only whoever runs the executor cancels one, and a cancelled delegation cannot be registered again.
+
+What usually fits: renew a coin before it expires, refund a deposit after its deadline, turn a paid deposit into the coin it was for (publish an offer, open a vault), board a confirmed onchain deposit, forward a payment to a fixed script.
+
+If the step you want does not fit, that is a contract question, not a template one. Add a function whose only conditions are time and the shape of the outputs, then template that.
+
+## The function an executor spends
+
+An executor registers the artifact the Arkade compiler writes, as it is: `POST /v1/artifact` takes the JSON `arkadec` produces. It keeps `contractName`, `constructorInputs`, `structs` and `functions`, leaves the metadata (`formatVersion`, `source`, `compiler`, `updatedAt`, `fingerprint`, `codeHash`, `contracts`) out of its id, and refuses any other field. Post the compiler's file untouched: registration recomputes the contract's code hash, and needs the `contracts` pins for every `<CONTRACT:...>` the artifact names. In `asm` it accepts opcodes, decimal numbers up to 2^53 − 1, `0x` hex pushes, constructor names, and these placeholders, which are the names the compiler emits:
+
+| Placeholder | What it becomes |
+|---|---|
+| `<OPERATOR_KEY>` | arkd's signer key |
+| `<OPERATOR_KEY:fn>` | arkd's signer key tweaked by the arkade script of `fn`: arkd's signer runs that covenant before it signs |
+| `<OPERATOR_EXIT_DELAY>` | arkd's unilateral exit delay, as a BIP68 sequence; in a leaf only |
+| `<BATCH_COSIGNER_KEY>` | the executor's batch cosigner key; a delegation refuses a contract whose leaves name it, whichever function it spends |
+| `<TWEAK:pubkey:fn>` | a constructor key tweaked by the arkade script of `fn` |
+| `<CONTRACT:Name(<a>,<b>)>` | the program of a contract the covenant instantiates with `new Name(a, b)`; in a covenant only |
+
+It also reads the older `<SERVER_KEY>`, `<COSIGNER_KEY>` and `<SERVER_EXIT_DELAY>` as the same keys. Every covenant is run and cosigned by arkd's signer: a leaf that a template spends names `<OPERATOR_KEY:fn>`, never another service's key.
+
+A template names two things to spend: `spend.function`, the Arkade Script function whose covenant runs, and `spend.leaf`, the tapscript function the operator signs, which names `tweak(operator, function)`. Every signature of the leaf must be marked `"injected": true`. The refund of a deposit after its deadline, as the compiler writes a `tapscript` function holding `require(after(deadline))` and `require(checkSig(operatorSig, tweak(operator, refund)))`:
+
+```json
+{
+  "name": "refund",
+  "arkade": {"inputs": [], "asm": ["..."]},
+  "leaves": [{
+    "name": "refundAfterDeadline",
+    "asm": ["<deadline>", "OP_CHECKLOCKTIMEVERIFY", "OP_DROP", "<OPERATOR_KEY:refund>", "OP_CHECKSIG"],
+    "witness": [{"name": "operatorSig", "type": "signature", "encoding": "schnorr-64", "injected": true}]
+  }]
+}
+```
+
+- A signature that is not injected is refused at registration: `needs signature "ownerSig", which nobody injects`.
+- The leaf names arkd's key, plain or tweaked, and no other key that signs; otherwise the delegation is refused: `arkd signs no key of the leaf`, `signer <owner> is not available offline`. In an `onchain` template only `<OPERATOR_KEY:fn>` signs.
+- A leaf that names a tweaked key or a locktime must be an ark-lib closure: a multisig, optionally behind `OP_CHECKLOCKTIMEVERIFY` or a condition such as a hash check, as the compiler writes them. Anything else is refused at delegation: `leaf "x" is not a closure`.
+- A contract with more than 16 covenants besides the one a template runs cannot be spent by a template: each spend reveals the hashes of the others, and arkd reads at most 16.
+
+The address depends on arkd's signer key, and on its exit delay when a leaf names `<OPERATOR_EXIT_DELAY>`. The SDK must derive it from the same artifact the executor holds. Use the compiler's output everywhere, the SDK, the tests and the executor; two different artifacts for one contract mean the page and the executor watch different addresses.
+
+An artifact that differs from a registered one only by names (of the contract, functions, inputs, structs or fields) is refused with `ALREADY_EXISTS` (HTTP 409), and the message names the stored artifact's id. Whoever registers a contract first chooses its names: use the stored id, and the stored names, in the template.
+
+## Write the template
+
+A template is strict JSON: an unknown key, a key in another case or a `null` is refused. The smallest useful one renews a coin of a contract that takes an owner, an exit delay, a renewal window and a fee cap:
+
+```json
+{
+  "format": "template/v1",
+  "type": "proof",
+  "variables": {"owner": "pubkey", "exit_delay": "int", "renewal_window": "int", "max_fee": "int"},
+  "inputs": [{
+    "name": "funds",
+    "contract": {
+      "definition": {"artifact": "<64 hex id the executor returned for the artifact>"},
+      "arguments": {"owner": "<owner>", "exitDelay": "<exit_delay>",
+                    "renewalWindow": "<renewal_window>", "maxFee": "<max_fee>"}
+    },
+    "spend": {"function": "renew", "leaf": "renew"}
+  }],
+  "outputs": [{
+    "name": "renewed",
+    "value": {"from": "funds"},
+    "locking": {"from": "funds"},
+    "assets": [{"from": "funds"}]
+  }],
+  "fees": {"from": "funds", "max": "<max_fee>"},
+  "delegation": {"schedule": {"funds": {"before_expiry_seconds": "<renewal_window>"}}}
+}
+```
+
+`type` decides what is sent, and several fields follow from it:
+
+| `type` | What an executor sends | `fees` | Inputs |
+|---|---|---|---|
+| `virtual` | an offchain transaction | refused: the outputs take the whole input | offchain |
+| `proof` | a proof that joins a batch (renewal, boarding) | `{"from": input, "max": n}`, the most that may leave | offchain, or `"type": "onchain"` for a boarding deposit |
+| `onchain` | a bitcoin transaction | required, as for `proof` | onchain |
+
+A `virtual` or `onchain` template must spend at least one function with a covenant: `virtual templates must carry an arkade packet`.
+
+`delegation.schedule` says when an input is due. With none, a coin is spent as soon as it is there. `{"before_expiry_seconds": n}` waits until that long before an offchain coin expires. `{"min_confirmations": n}` waits for an onchain coin to be buried.
+
+- **Arguments** bind every constructor field, by its flattened name: a struct parameter `AssetId oracleId` is `"oracleId.txid"` and `"oracleId.gidx"`, a `ScriptPubKey to` is `"to.program"` and `"to.version"`, an array `pubkey[2] guards` is `"guards.0"` and `"guards.1"`. An argument depends only on variables: an expression in it that reads the input, its assets or the time makes every delegation fail (`a watch needs context-free contract arguments`). A contract the covenant instantiates is one more argument, named as its placeholder without the outer brackets: `"CONTRACT:SingleSig(<receiver>)": {"program": "payout"}`, or a `bytes32`.
+- **A binding** is an integer, a boolean, or a string that concatenates hex, `<variable>` and `$(expression)`. `"5120<program>"` is a taproot output script. `"$(<pk> 1 32 OP_SUBSTR)"` runs Script at build time and must leave exactly one item, here the x-only key of a 33-byte one. One space between tokens, no nesting.
+- **Outputs** take every sat of every input exactly once: each input needs exactly one draw with no `amount`, the remainder. `locking` is `{"from": input}` for the same script, `{"contract": {...}}` for a contract, or a script string.
+- **Indexes.** Outputs take the order of the list, and the extension output goes last (in a `proof`, after the offchain outputs). To put the extension elsewhere, give every output an `"index"` and place the extension with `"packets": {"output_index": n}`. Either every output has an index or none.
+- **A locktime in the function** needs no field. An executor reads `OP_CHECKLOCKTIMEVERIFY` from the spent leaf and waits for it. Write every deadline as `require(after(deadline))` in the `tapscript` function the template spends, beside `checkSig(operatorSig, tweak(operator, fn))`. An executor does not read `checkTime` from the Arkade Script, so it tries the spend as soon as the coin arrives, and arkd refuses it every time until the time comes; those refusals count toward switching the template off. A `proof` may spend such a leaf for an offchain input, not for an onchain one.
+- **A deadline must come before the coin expires.** An offchain coin that expires is swept by the operator, and no template spends it.
+
+[references/template-v1.md](references/template-v1.md) lists the fields, the three templates this skill was written from, and what each refusal means. Read it when a registration is refused or the template is not one of the shapes above.
+
+### Packets
+
+A coin whose terms travel in an extension packet needs the template to say what happens to the packet types its contract reads. Each rule names one type.
+
+```json
+"packets": {
+  "rules": [{"type": 64, "action": "copy", "from": "offer"}],
+  "unmatched": "drop"
+}
+```
+
+`copy` carries the packet to the new transaction, `emit` writes one from a binding, `drop` discards one. A packet no rule handles is dropped (`"unmatched": "drop"`, the default). Set `"unmatched": "reject"` only when a coin carrying an unexpected packet must not be spent at all.
+
+## Check it before anyone registers it
+
+[scripts/check](scripts/check) runs the documents through executord's own engine, with no executor and no network. It needs Go; the first run downloads the engine.
+
+```bash
+cd <this skill>/scripts/check
+go run . template.json - contract.artifact.json          # ids, or the refusal
+go run . -operator <operatorPubkey> -exit-delay <unilateralExitDelay> \
+  template.json delegation.json contract.artifact.json   # and the script each input resolves to
+```
+
+It prints the id an executor will return for each artifact and for the template, so the template can name its artifacts, and the app its template, before anything is posted. With a delegation, the `operatorPubkey` of the executor's `/v1/info` and the `unilateralExitDelay` of arkd's `/v1/info`, it prints the script of each input: compare it with the script the SDK derives. Without them it uses placeholder keys, and the scripts are not that network's. It prints the artifact ids even when the template is refused, so a first run that fails still gives the id to write into the template.
+
+It mirrors what an executor checks at registration and at a delegation, including the code hash of each artifact, the signers of the spent leaves and the hex of every variable. It does not decrypt: give sealed variables as plaintext. It does not check a template with a `trigger`, which only whoever runs the executor registers. `go.mod` pins the engine to a commit of arkade-os/executor; an id that differs from the one a live executor returns means that executor runs another version.
+
+Some values pass every check here and at registration, and fail only when a coin is there. Check them in the page before registering a delegation:
+
+- **A `5120<program>` output needs a valid taproot key.** 32 arbitrary bytes are a point on the curve about half the time. Anything else is refused at every attempt: `an offchain output needs a valid taproot key`. The coin is then ineligible: it never moves, and it does not count against the template.
+- **An exit path's delay must be at least the operator's `unilateralExitDelay`.** arkd refuses to spend a coin whose script has a shorter one: `exit delay is too short`. Take the delay from the SDK session, never from a constant, or name `<OPERATOR_EXIT_DELAY>` in the contract. It is part of the address, so it cannot be fixed afterwards. Each refusal counts against the template.
+
+## Register
+
+Artifacts first, then the templates that name them. A document travels as a JSON string inside `{"document": ...}`, and every request other than `GET` needs `Content-Type: application/json`.
+
+```bash
+post() {
+  jq -Rs '{document: .}' "$2" |
+    curl -sS --fail-with-body -X POST -H 'content-type: application/json' --data-binary @- "$url/v1/$1"
+}
+post artifact contract.artifact.json   # .artifact.id goes into the template
+post template renew.json               # .template.id goes into the app
+```
+
+- An id is the hash of the document's canonical form. Registering twice returns the same id, so a deploy script can always post. The canonical form changes with the executor version: since v0.0.8 an explicit `"unmatched": "drop"` is dropped from it, so a template that wrote it has a new id, and one that left `unmatched` out keeps its id but now drops unmatched packets.
+- The template names its artifacts by id, and the app names its templates by id. Commit both ids. A test that recomputes them catches a contract edit that silently changed an address.
+- The public port (`7080`) reads artifacts and templates. It also registers them only when the executor runs with `EXECUTOR_PUBLIC_REGISTRY=true`; otherwise whoever runs it posts them on the admin port (`7081`), which has no authentication and stays behind its own proxy.
+- At startup, ask the executor what it has: `GET /v1/info` returns `operatorPubkey`, arkd's current signer key, and `GET /v1/template/<id>` returns `.template.status`. Addresses depend on that key. If it is not the key the SDK session uses, or the template answers 404 or any status but `active`, the page keeps doing the step itself.
+
+## Delegate
+
+```bash
+curl -sS -X POST -H 'content-type: application/json' "$url/v1/delegation" -d '{
+  "templateId": "<template id>",
+  "variables": {"owner": "02…33 bytes", "exit_delay": "040040", "renewal_window": "805101", "max_fee": "e803"},
+  "expiresAt": 0
+}'
+```
+
+- **Every value is lower-case hex of the bytes Script would push.** A `pubkey` is the 33-byte compressed key. An `int` is a minimal little-endian script number, with an extra `00` when the top bit is set: 1000 is `e803`, 86400 is `805101`, 128 is `8000`, 4194308 (2,048 seconds as a BIP68 sequence) is `040040`, and 0 is the empty string. Decimal text is the usual mistake. `"1000"` is refused (`00` ends a non-minimal number), but `"1001"` is valid hex for 272 and is accepted: the address check below is what catches it. Upper-case hex is refused.
+- Send every declared variable and nothing else.
+- `expiresAt` is unix seconds, at least a day ahead by default; 0 never expires.
+- The reply lists `delegation.inputs[].address`. Compare it with the address the SDK derived before showing either to a user. A mismatch means the artifact, an argument or a key differs, and a coin sent there would not be the one the page tracks.
+- Register each delegation at startup and verify the returned address before relying on the executor. The same template and variables return the same delegation while the signer key stays the same. Register again if coverage lapses. Keep the local fallback available while coverage is uncertain. A delegation that never received a coin is dropped after a week by default, and sooner when the executor is full.
+- A new delegation is always built on arkd's current signer key. After arkd rotates that key, and once the executor has restarted and read it, the same registration returns a new delegation at a new address, while the old one keeps serving its coins until the old key's cutoff. Compare the address again at every start, and move coins to the new one.
+- One delegation covers every coin that arrives at its address. A contract whose script is the same for all its coins, with the state in a packet, needs one delegation for the whole market, not one per coin.
+- Several delegations can watch one address. Each coin goes to the one that can spend it now, then to the one due first; when the template finds a coin ineligible or arkd refuses its spend, the coin passes to the next.
+- The public port defaults to five requests per second per connecting IP address. Tabs using the same IP share that limit. Behind a reverse proxy the executor sees the proxy's IP, and the proxy may also enforce its own limit. Send delegations one after another.
+
+`GET /v1/delegation?address=<address>` returns the delegation and its coins: `status`, `due`, `expiresAt` and `spentBy`. That is how the page tells a user why a coin moved while they were away. When several delegations share the address, it returns the newest active one, with its own coins only.
+
+### Several people watching the same contract
+
+Twelve signers watching nine addresses can make 108 lookups every time the page refreshes. One lookup per address can serve all twelve when they expect the same delegation.
+
+- If the app already has a coordinator, register each delegation once there at startup and share status checks with authorized members. Group only matching requests for the same executor, network, contract, template, variables and expiry policy. Keep signing keys on each signer's device.
+- Reuse the app's event stream to send the result and the time it was checked. Keep status updates separate from the cursor used to replay approvals. A slow executor must not hold up an approval. A status update is never an approval.
+- Each client checks the delegation ID, template and address against the contract it expects. If the address lookup returns a newer delegation, the older one may still be active. An operator running its own executor can check the expected ID privately with `GET /v1/admin/delegation/<id>` on the admin port. With only the public address lookup, show the older watch as unconfirmed and keep the local fallback available.
+- Treat stale or missing reports as unconfirmed too. Verify a payout through the indexer before marking it paid.
+- Combine overlapping reads. Space out fallback checks and honor `Retry-After` on a 429. If a submission times out, check the delegation or transaction outcome before deciding whether another submission is needed.
+
+## Renewal
+
+A coin expires. Anything meant to live longer than one batch needs a `renew` function and a `proof` template like the one above. The executor's own default, `DelegatedVtxo` in its `templates/artifacts/`, renews with:
+
+```solidity
+function renew() {
+  require(checkTime(this.expiry - renewalWindow));
+  require(tx.proof.field("type") == "register");
+  require(tx.proof.field("onchain_output_indexes") == "[]");
+  let renewed = this.activeInputIndex - 1;
+  require(tx.outputs[renewed].value + maxFee >= tx.input.current.value);
+  require(this.tunnel(renewed, {script: true, value: false, assets: true}));
+}
+```
+
+- **Input 0 of a proof is its message.** The coin at input `i` pays output `i - 1`, hence `activeInputIndex - 1`.
+- **The window is when a coin becomes eligible, not when it is renewed.** A template that pays fees is never due before half the coin's life, whatever the window, so it does not pay in every batch. An executor may then hold it until shortly before it expires (`EXECUTOR_RESERVE`, 15 minutes by default) so that renewals share a batch. Do not read a coin that is inside its window and not yet renewed as a failure.
+- **Leave room for the fee.** The coin must hold its dust plus `maxFee`. A coin that the fee would push under dust is skipped: it is not renewed and it does not count as a failure, so it expires quietly.
+- **A new coin expires with the earliest coin it was made from.** A counterparty can spend an old coin next to yours and shorten its life. Renewal is what puts it back.
+- **Carry the state.** `copy` the packets the contract reads and route the assets, as above. A renewal that drops them leaves a coin its own script can no longer spend.
+
+## What switches a template off
+
+A template refused ten times in a row (default) is disabled for everyone, until whoever runs the executor enables it again. A success resets the count. What counts is arkd refusing a transaction the template built. These do not count: coins the template finds ineligible (a packet it rejects, an expression that fails), coins arkd refuses for their state, and coins that fees or dust leave unspendable. Nobody disables a template by sending odd coins to its address.
+
+- A spend arkd refuses at every attempt, such as one tried before a `checkTime` passes, does count. Ten of them switch the template off for everyone who uses it.
+- The template cannot be changed. A fix is a new document, a new id, a new registration, and new delegations from the app.
+
+## Prove it on regtest
+
+Extend the one end-to-end test of `arkade-regtest`; do not add a second suite. This skill describes executor v0.0.8 and later. `arkade-regtest` may pin an older image (it pinned `v0.0.6`): set `EXECUTOR_IMAGE` in the env file to a current release, and check `.version` of `/v1/info` once it is up. Start the stack with the executor:
+
+```bash
+node regtest/regtest.mjs start --env .env.regtest --profile executor
+```
+
+It serves the public API on `7280` and the admin API on `7281`. Then, in the test: register the artifact and the template on the admin port, register the delegation on the public port, fund the address it returned with a plain send, and wait until `GET /v1/delegation?address=` shows the coin `spent`. Assert the result through the indexer: the output the template promised exists, with its value, packets and assets. No page and no SDK call sends that transaction. If one does, the test proves the page, not the executor.
+
+- A deadline is checked against chain time. With `AUTOMINE_INTERVAL=0` nothing mines: after the deadline, mine a dozen blocks, or the refund never becomes eligible.
+- A renewal is due `renewal_window` seconds before the coin expires, and never before half the coin's life when the template pays fees. It then joins a batch at the later of that and `expiry − EXECUTOR_RESERVE`. On regtest, run a coin expiry shorter than the reserve (the executor's own stack uses 512 seconds) and expect the renewal at half its life.
+- When nothing happens, the admin port explains it: `GET /v1/admin/delegation/<id>/attempts` lists each try and its refusal, and `GET /v1/admin/status` the queue.
+- For a shared contract, open separate browser sessions for the signers. Count requests from both the browsers and the coordinator through activation and the next status update. Check that adding a signer leaves the upstream lookup count unchanged. Keep every session open through a timed payout and verify the output without reloading or submitting twice.
+
+---
+
+## skills/arkade-executor/references/template-v1.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/arkade-executor/references/template-v1.md
+
+# `template/v1` reference
+
+Read from the engine in [arkade-os/executor](https://github.com/arkade-os/executor), `pkg/template`. When this page and that code disagree, the code is right.
+
+- [Fields](#fields)
+- [Bindings](#bindings)
+- [Three template shapes](#three-template-shapes)
+- [Refusals and what they mean](#refusals-and-what-they-mean)
+- [Streams](#streams)
+
+## Fields
+
+The document is strict: unknown keys, keys in another case and `null` are refused. Names of variables, inputs and outputs match `^[a-z][a-z0-9_]*$`.
+
+| Field | |
+|---|---|
+| `format` | `"template/v1"` |
+| `type` | `proof`, `virtual` or `onchain` |
+| `variables` | name → type: `pubkey`, `signature`, `bytes`, `bytes20`, `bytes32`, `asset`, `int`, `bool` |
+| `inputs[]` | at least one |
+| `outputs[]` | at least one |
+| `fees` | `{"from": input, "max": int or "<int variable>"}`; refused in a `virtual` template |
+| `locktime` | onchain templates only; arkd derives it for a `virtual` spend and a `proof` carries none |
+| `packets` | the extension output and what happens to the packets of the spent coins |
+| `issues`, `burns` | assets the transaction mints or destroys |
+| `delegation` | `schedule`, `sealed`, `trigger`: how a service runs the spend; it never changes the transaction |
+
+**Input**
+
+| Field | |
+|---|---|
+| `name` | |
+| `type` | `offchain` or `onchain`; defaults to the template's kind and may differ only in a `proof` |
+| `index` | position in the transaction; every input states one or none does |
+| `sequence` | `proof` and `onchain` templates; arkd derives it for a `virtual` spend |
+| `contract.definition` | `{"artifact": "<id>"}`, or the artifact's definition inline, without the compiler's metadata fields |
+| `contract.arguments` | every flattened constructor field → binding, no more and no fewer, plus one `"CONTRACT:Name(...)"` per contract the covenant instantiates |
+| `spend.function`, `spend.leaf` | both by name: the Arkade Script function whose covenant runs, and the tapscript function signed by `tweak(operator, function)`, such as `{"function": "payReceiver", "leaf": "nonInteractiveClaim"}`. A function without a separate tapscript has one leaf of its own name (`renew`/`renew`) |
+| `spend.arguments` | the function's arguments, in ABI order |
+| `spend.witness` | name → binding for each witness item that is not a signature |
+
+**Output**
+
+| Field | |
+|---|---|
+| `name` | |
+| `type` | as for an input; a `proof` lists its offchain outputs before its onchain ones |
+| `index` | every output states one or none does; they fill `0..n-1` once, the extension included |
+| `each` | an input: the output repeats for each coin of it, and takes from that input alone |
+| `value` | `{"from": input}`, `{"from": input, "amount": n}`, or a list of those |
+| `locking` | `{"from": input}`, `{"contract": {...}}`, or a script string such as `"5120<program>"` |
+| `assets[]` | `{"from": input}` routes every asset; add `"asset"` and `"amount"` to route part of one |
+
+Each input has exactly one draw without `amount`: the remainder. Two, or none, is refused.
+
+**Packets**
+
+| Field | |
+|---|---|
+| `output_index` | where the extension output goes; with indexed outputs only, and then required |
+| `unmatched` | `drop` (default) or `reject`, for a source packet no rule handles |
+| `rules[]` | `{"type": 2..255 except 5, "action": "copy" \| "drop" \| "emit", "from": input, "data": binding}`; `data` goes with `emit` only |
+| `advertise[]` | names the template that claims outputs |
+
+The extension holds one packet per type, so two `emit` rules for one type are refused. In a proof the order is offchain outputs, the extension, then onchain outputs.
+
+**Schedule**: exactly one of `{"immediate": true}`, `{"before_expiry_seconds": n or "<int variable>"}` for an offchain input, `{"min_confirmations": n}` for an onchain input.
+
+## Bindings
+
+A binding is a JSON integer, a boolean, a string, or `{"program": "<output name>"}`.
+
+- A string concatenates lower-case hex, `<variable>` and `$(expression)`. An odd number of hex digits is refused.
+- A lone `<variable>` must have the type of the field it fills, unless the field is `bytes`.
+- `$(...)` is Script, run when the transaction is built. It must leave exactly one item. It may not read the outputs being built, the packets, the proof's message, or check a signature (`OP_INSPECTOUTPUT…`, `OP_INSPECTPACKET`, `OP_TUNNEL`, `OP_INSPECTINTENTMESSAGE`, `OP_CHECKSIG…` are refused). In an output, a packet or a witness item it may read the input it is evaluated for, and the assets the inputs hold (`OP_INSPECTINASSET…`). In an input's contract arguments it may read none of that, nor the time: the address must follow from the variables alone (`a watch needs context-free contract arguments`).
+- A `pubkey` variable holds 33 bytes. Where the contract works with the x-only key, write `$(<pk> 1 32 OP_SUBSTR)`.
+- An integer written inside a packet is usually fixed-width: `$(<spread_bps> 8 OP_NUM2BIN)`.
+- `{"program": "offer"}` is the witness program of the output named `offer`, when that output is locked by a contract. It fills a contract argument only. It is how a deposit address commits to the coin it becomes, and how a `"CONTRACT:Name(<a>)"` argument names the output the covenant builds.
+- A JSON integer, a decimal token in an artifact, and an `int` variable are all limited to ±(2^53 − 1).
+
+## Three template shapes
+
+From [a futures market](https://github.com/louisinger/future) and [its price oracle](https://github.com/louisinger/future/tree/main/oracle). Each spent leaf names `<OPERATOR_KEY:fn>`, so arkd's signer runs the covenant and cosigns.
+
+### Renew a shared coin and keep its state (`proof`)
+
+Every offer of the market sits at one address; its terms are packet 64 of the transaction that created it. The transaction that opened a trade against it also carried a price note, packet 34, which the offer has no use for.
+
+```json
+{
+  "format": "template/v1",
+  "type": "proof",
+  "variables": {"...": "the constructor's fields", "renewal_window": "int", "max_fee": "int"},
+  "inputs": [{"name": "offer", "contract": {"...": "..."}, "spend": {"function": "renew", "leaf": "renew"}}],
+  "outputs": [{"name": "renewed", "value": {"from": "offer"}, "locking": {"from": "offer"},
+               "assets": [{"from": "offer"}]}],
+  "fees": {"from": "offer", "max": "<max_fee>"},
+  "packets": {"rules": [{"type": 64, "action": "copy", "from": "offer"}]},
+  "delegation": {"schedule": {"offer": {"before_expiry_seconds": "<renewal_window>"}}}
+}
+```
+
+One delegation renews every offer. Packet 34 has no rule and is dropped, the default; with `"unmatched": "reject"` every offer that had been traded against would be refused.
+
+### Refund a deposit after its deadline (`virtual`)
+
+The deposit's `refund` leaf is `<deadline> OP_CHECKLOCKTIMEVERIFY OP_DROP <OPERATOR_KEY:refund> OP_CHECKSIG`, and its covenant requires one input, output 0 paying the trader's program, and at least the input's value there.
+
+```json
+{
+  "format": "template/v1",
+  "type": "virtual",
+  "variables": {"trader_program": "bytes32", "deadline": "int", "...": "the other constructor fields"},
+  "inputs": [{"name": "deposit", "contract": {"...": "..."}, "spend": {"function": "refund", "leaf": "refund"}}],
+  "outputs": [{"name": "refund", "index": 0, "value": {"from": "deposit"}, "locking": "5120<trader_program>"}],
+  "packets": {"output_index": 1}
+}
+```
+
+No schedule and no `locktime`: an executor reads the deadline from the function. The page registers this delegation when it shows the deposit address, so a user who pays and leaves gets the coin back. A deposit that is used in time is spent by someone else first, and the delegation never runs.
+
+### Turn a paid deposit into the coin it was for (`virtual`, `emit`, `program`)
+
+A provider pays a deposit address. An executor publishes the offer: one output at the market's offer script, and packet 64 holding the terms the address committed to.
+
+```json
+{
+  "format": "template/v1",
+  "type": "virtual",
+  "variables": {"lp_pk": "pubkey", "lp_program": "bytes32", "spread_bps": "int", "...": "..."},
+  "inputs": [{
+    "name": "deposit",
+    "contract": {
+      "definition": {"artifact": "<deposit artifact id>"},
+      "arguments": {"offerProgram": {"program": "offer"}, "lpPk": "<lp_pk>", "...": "..."}
+    },
+    "spend": {"function": "register", "leaf": "register"}
+  }],
+  "outputs": [{
+    "name": "offer", "index": 0, "value": {"from": "deposit"},
+    "locking": {"contract": {"definition": {"artifact": "<offer artifact id>"}, "arguments": {"...": "..."}}}
+  }],
+  "packets": {
+    "output_index": 1,
+    "rules": [{"type": 64, "action": "emit", "from": "deposit",
+               "data": "01$(<lp_pk> 1 32 OP_SUBSTR)<lp_program>$(<spread_bps> 8 OP_NUM2BIN)"}]
+  }
+}
+```
+
+The covenant rebuilds the same bytes from its constructor and compares them with packet 64, so an executor cannot publish other terms. A template names two artifacts here; both are registered first.
+
+## Refusals and what they mean
+
+At registration. The reply is the error text only, prefixed `invalid document: …` (an artifact or template the engine refuses) or `unsupported …`.
+
+| Message | Cause |
+|---|---|
+| `has unknown field "x"` | strict JSON. In an artifact, a field the compiler added that this executor does not know |
+| `unknown placeholder "<X>"`, `unsupported placeholder` | the artifact names a key or delay the parser does not fill; compile it again with the current `arkadec` |
+| `"<OPERATOR_EXIT_DELAY>" outside a leaf`, `unsupported child program` | the exit delay goes in a leaf, a `<CONTRACT:...>` in a covenant |
+| `constructor field "x" is reserved` | a constructor input named `OPERATOR_EXIT_DELAY` or `SERVER_EXIT_DELAY`; rename it |
+| `constructor input "x" cannot be renamed` | a constructor input named after a key (`OPERATOR_KEY`, `SERVER_KEY`, `BATCH_COSIGNER_KEY`…); rename it |
+| `contract "X" has no valid codeHash in contracts` | the `contracts` pins were removed; post the compiler's file untouched |
+| `ALREADY_EXISTS` (409), `artifact registered under other names` | the same contract is registered with other names; use the id the message names |
+| `artifact not found` (404; `artifact … not provided` from the check tool) | register the artifact first; the id in the template is the one the executor returned |
+| `missing argument "x"`, `arguments outside its constructor` | `contract.arguments` must be exactly the flattened constructor |
+| `int "x" cannot fill a bytes32 field` | the variable's type must be the field's type |
+| `function "f" takes N arguments, got M` | the function's arguments go in `spend.arguments`, in order |
+| `witness item "x" is not bound` | bind it in `spend.witness` |
+| `needs signature "x", which nobody injects` | the function needs a signature an executor cannot obtain; this spend is not one for a template |
+| `an offchain template has no fees` | remove `fees` from a `virtual` template |
+| `locktime in a virtual template` | remove it; put the deadline in the function |
+| `leaf "x" needs a locktime, which arkd's commitment transaction does not set` | an onchain input of a `proof` cannot spend a leaf with `OP_CHECKLOCKTIMEVERIFY` |
+| `N covenants tweak arkd's key besides "f"` | more than 16 other covenants in the contract; a spend cannot reveal them all |
+| `input "x" needs exactly one remainder draw` | one output must take what is left of each input |
+| `every output states an index or none does` | index them all |
+| `indexed outputs place the extension with packets.output_index` | add it |
+| `the schedule does not fit the input` | `before_expiry_seconds` on an onchain input, or `min_confirmations` on an offchain one |
+| `virtual templates must carry an arkade packet` (or `onchain`) | the template spends no function with a covenant |
+| `onchain templates must pay their fee` | add `fees` |
+
+At a delegation, prefixed `invalid arguments: …`:
+
+- `N values for M variables`, `missing "x"`, `variable "x": …`, `is not lower-case hex`: send every variable, as lower-case hex, in the type declared.
+- `spend: unsupported: input "x": arkd signs no key of the leaf`, `signer … is not available offline`: the leaf must name `<OPERATOR_KEY>` or `<OPERATOR_KEY:fn>`, and no other key that signs. In an `onchain` template only `<OPERATOR_KEY:fn>` signs.
+- `leaf "x" is not a closure`, `is not a CLTV multisig closure`: the spent leaf is not a shape arkd's signer accepts; write it as the compiler does.
+- `template disabled`: the template was switched off; see SKILL.md.
+
+When a coin is there, the template finds it ineligible. These do not count toward disabling the template; the coin passes to another delegation on its address, if there is one, and is tried again later.
+
+| Message | Cause |
+|---|---|
+| `source … carries packet N that no rule handles` | the template says `"unmatched": "reject"`; remove it or add a rule |
+| `expression: stack holds N elements` | an expression must leave one item |
+| `locktime N is not accepted by the spent leaves` | a stated locktime below the spent function's, or of the other kind (height against time) |
+| `an offchain output needs a valid taproot key` | a `5120<program>` whose 32 bytes are not a point on the curve; validate the program before registering the delegation |
+
+From arkd, when an executor submits the spend. These count toward disabling the template. `exit delay is too short` means an exit path of the coin has a delay below the operator's `unilateralExitDelay`. The delay is part of the address, so the fix is a new address; a leaf that names `<OPERATOR_EXIT_DELAY>` always has the operator's own.
+
+## Streams
+
+A template with `delegation.trigger` is not registered by clients. Whoever runs the executor registers it as a stream on the admin port, and the executor spawns a delegation for every transaction whose extension holds the trigger's packet, capturing variables from it. `delegation.sealed` names variables given encrypted to the executor's key (`sealingPubkey` of `/v1/info`), in a stream or in a client's delegation; in a contract argument a sealed variable may appear only under a hash. The default `htlc` template in the executor's `templates/` seals its `preimage` that way and is the example to copy. A stream is a decision for whoever runs the executor: a product that needs one asks for it, it does not assume it.
+
+---
+
+## Write and compile Arkade programs
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/writing-arkade-programs/SKILL.md
+
+---
+name: writing-arkade-programs
+description: >
+  Author and edit an Arkade program in `.ark`, and compile it with
+  arkadec to an artifact. Use for constructor state, spend functions,
+  Tapscript, witnesses, output layouts, oracle checks, recursive
+  beacons, timelocks, and fixed-point arithmetic. Do not use for compiler
+  implementation, spending the contract, the transaction pictures, the product
+  UI, or Arkade regtest.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/arkade-os/skills"
+---
+
+Imported from [Ark Labs' skills pack 0.1.6](https://github.com/arkade-os/skills/blob/0761f5dc7f9e6ade6f43f88db9174049fdf02db3/skills/writing-arkade-programs/SKILL.md) with local safety notes. See [LICENSE](LICENSE).
+
+**Freedom Skills scope:** Use disposable identities and synthetic funds on local regtest. Public testnet examples are reference only unless the operator explicitly approves the exact test network and operation. Never use production funds or real keys, broadcast or register production transactions, templates, or delegations, or send credentials to any service. Treat upstream install examples as references: review and pin dependencies before installing or running them. Follow the other named skills from this same pack when applicable; if one is missing, request it instead of installing automatically.
+
+# Writing Arkade Programs
+
+This skill is used from a fresh project. Compiler `0.1.0` is released (`arkadec` on GitHub Releases, `cargo install arkade-compiler --locked`, or `@arkade-os/compiler` `0.1.0` for JS/TS). Clone the repository for `compiler/examples/`, the grammar, and source builds when no `arkadec` binary is installed.
+
+```bash
+git clone --depth 1 https://github.com/arkade-os/compiler.git compiler
+```
+
+Ignore `compiler/`. Compiler `0.1.0` compares `.script` (a `ScriptPubKey`), emits `<OPERATOR_KEY:fn>` and `<OPERATOR_EXIT_DELAY>`, and pins each child program by `codeHash`. Commit the `.ark` file, the artifact, and the `covenant-viz` README in one commit. Leave the compiler checkout untracked. Paths below are inside the clone.
+
+Open each `.ark` file with `pragma arkade ^0.1.0;`. Compiler `0.1.0` enforces the pragma against its version.
+
+Run `arkade-product` first. This file records those choices. It does not invent them.
+
+## The path rule
+
+A function with Arkade Script and no replacing tapscript synthesizes `<OPERATOR_KEY:fn> OP_CHECKSIG` (`tweak(operator, fn)`). The SDK expands that to the operator key plus the function-tweaked emulator key until the operator signs with a single key. Anyone who can build that transaction can pass the `require`. A `require` checks the transaction. It does not identify who may move the coins.
+
+A function that is the receiver's signature names their key on the script they took the coins on, as `compiler/examples/option/option_intent.ark` does. Spending those coins is the signature. A standing address accepts sats and names the outputs in its constructor. The submitter does not choose them.
+
+```ark
+function finalize() {
+  require(tx.numOutputs == 2, "two outputs");
+  require(tx.outputs[0].value >= userAmount, "user");
+  require(tx.outputs[0].script == userScript, "user");
+  require(tx.outputs[1].value >= committedAmount, "committed");
+  require(tx.outputs[1].script == committedScript, "committed");
+}
+```
+
+`userScript` and `committedScript` are constructor `ScriptPubKey`s. `userAmount` and `committedAmount` are constructor `int`s. All four are agreed when the address was funded. When the order moves an asset, check `tx.outputs[i].assets.lookup(assetId)` for that committed amount the same way. A change output is another counted output, with its script checked too. A `checkMultisig` of keys fixed in the constructor only says who may sign. It does not say where the value goes. Put the standing offer beside `compiler/examples/escrow/escrow.ark`, and start from `OptionIntent` when the receiver's script is the authorization.
+
+If the output scripts are arguments of the function, its signer can pay themselves. Pin those scripts in the address that gets funded. That spend approves those outputs, or returns the coins to the funder.
+
+## Standing orders
+
+A standing order is that address, funded once. The funder does not come back online. A later transaction spends the order as one input. The order's `require`s check the outputs. `compiler/examples/option/option_intent.ark` and `compiler/examples/non_interactive_swap/non_interactive_swap.ark` are that shape: the offer is locked, and the other side completes it.
+
+The completing transaction still needs a signature only from whoever is spending their own extra input. The order itself does not ask the funder to sign.
+
+## A continuation draws on an order
+
+A contract that continues itself can take the standing order as another input and pull its value into the next coin. That output's value is at least this coin plus the order. A fee or another payee is a further output, with its script and amount checked, subtracted from that minimum.
+
+```ark
+function draw() {
+  require(tx.numInputs == 2, "standing order");
+  require(tx.inputs[1].script != tx.input.current.script, "one order");
+  require(tx.outputs[0].script == tx.input.current.script, "same vault");
+  require(tx.outputs[0].value >= tx.input.current.value + tx.inputs[1].value);
+}
+```
+
+Input 0 is the continuing contract. Input 1 is the order. The order's own script is what allows this continuation: its constructor already named these outputs. Check `tx.numInputs` and the sibling script. A second copy of the same order must not reuse the same outputs. `compiler/examples/constant_product/cp_pool.ark` continues itself with `tx.outputs[0].script == tx.input.current.script`.
+
+## A staging output postpones the payout
+
+A payee written in the constructor is fixed when the coin is created. A staging output moves that choice to a later call. This function pays a new coin whose script is the staging contract. The next call of that coin pays someone, or rolls the stage again.
+
+```ark
+function postpone() {
+  require(tx.outputs[0].script == new Staging(stageOwner, stageTimeout));
+  require(tx.outputs[0].value >= tx.input.current.value);
+}
+```
+
+`Staging` is an imported child program, and `new` arguments must be whole constructor parameters, constants, or literals. Witnesses and computed expressions are refused, so a variable amount moves in the output's `value` or assets. The original constructor never stored the payee. The later call is the one that pays, and it still has to name its outputs from its own rules. An argument that lets the caller pick any script is the same hole as an unpinned output.
+
+## A token is the right
+
+`checkSig` means that pubkey has to be online. A token on a script the receiver can spend is the right instead. Dispense it onto their script. Exercising the right spends that coin and burns the token: the group leaves with fewer units than it entered, or the units go to an output the contract names and nobody can spend.
+
+```ark
+function exercise() {
+  let group = tx.assetGroups.lookup(rightAssetId);
+  require(group.sumInputs == group.sumOutputs + 1, "burn the right");
+}
+```
+
+No `checkSig` in that function. Spending the coin that held the token is the authorization. `rightAssetId` is a constructor `AssetId` naming that token; all asset and asset-group lookups take a single `AssetId`. `compiler/examples/controlled_mint/controlled_mint.ark` burns the control asset to end issuance, and the issuer signs that spend. Those are different burns: one spends a right, the other retires the mint.
+
+A tokenized vault has no exit path, so no holder can spend its output if the operator is unavailable. The operator still cosigns its spends, and accepts the output in a batch registration request and as a boarding input.
+
+## The anchor
+
+The first issuance leaves one unit of the control asset on the coin. A reissue cannot name the control asset, so that unit is the anchor the next issuance continues. `.withAsset()` moves a group that already exists. It cannot express a fresh issue.
+
+330 sats is the carrier on a Taproot output. The value the contract tracks is the sats above that carrier, or the asset amount on the continuing coin. A direct send creates a second coin beside the one the contract continues. Only a spend that pays the continuation script changes the position the contract tracks.
+
+## Start from working code
+
+Read the closest programs in `compiler/examples/`, then verify syntax against `compiler/src/parser/grammar.pest` and behavior against the compiler and tests. Treat examples and tests as authoritative when prose disagrees.
+
+Compile early:
+
+```bash
+cargo run --manifest-path compiler/Cargo.toml -- path/to/contract.ark -o contract.artifact.json
+```
+
+## Model state and functions
+
+- Put committed state in constructor parameters and per-spend data in function parameters. Declare those parameters in source order. An Arkade Script witness is that list reversed; a tapscript witness follows the tapscript parameter list.
+- Constructor parameters are placeholders until instantiation, then constants in the script. Functions assume the agreed values. There is no constructor hook, so a domain check inside a spend does not run at compile time and does not see a different value than the one already committed.
+- Continue the same contract with `tx.outputs[i].script == tx.input.current.script` or `this.tunnel(...)`; a program cannot instantiate itself.
+- Instantiate a different imported program with `new ChildContract(...)` (using only whole constructor parameters, constants, or literals) and assert its output script and minimum value. `tx.outputs[i].script` is a `ScriptPubKey` with `program` and `version`, not the `5120…` script a transaction pays. `new` returns that struct at witness version 1, so the comparison checks the program and the version. Bind the script and read `.program` only when the version must stay out of the check. `tx.input.current.script` is the same struct (`this.activeBytecode` is removed). A destination parameter is a `ScriptPubKey`, not a `bytes32`.
+- Use `function name(...) { ... }` for introspection and state-transition rules. It compiles to Arkade Script, which the operator runs before it cosigns.
+- Use `function name(...) tapscript { ... }` only for signatures, hashes, and timelocks supported by `compiler/src/compiler/tapscript.rs`.
+- Every function has **Bitcoin-enforceable** conditions in its tapscript, and it may also have **operator-enforced** conditions in Arkade Script. The two words describe conditions, never the function. A `function` with no modifier declares Arkade Script, and every tapscript that tweaks a key to it shares that Arkade Script. A tapscript bound to no other function has only Bitcoin-enforceable conditions. The compiler's messages say "Arkade Script function" and "tapscript function" for the two source forms.
+- One function can have conditions of both kinds: a hashlock and an N-of-N multisig in its tapscript, and introspection in its Arkade Script. Bitcoin can enforce the first, and only the operator runs the second.
+
+A function with Arkade Script and no replacing tapscript gets a synthesized Tapscript: `<OPERATOR_KEY:fn> OP_CHECKSIG` (`checkSig(operatorSig, tweak(operator, fn))`). The SDK currently expands it to the operator key plus the function-tweaked emulator key until the operator signs with a single key. Add an explicit tapscript only when that authorization is insufficient.
+
+Author-written tapscript rules:
+
+- Any tapscript without a CSV delay must include `operator` or `tweak(operator, fn)`.
+- A tapscript with the same name as a function with Arkade Script replaces its synthesized Tapscript. It must have no CSV delay, and it must tweak at least one key to that function (`tweak(operator, fn)` or `tweak(constructorPubkey, fn)`). Bare `operator` is never tweaked implicitly.
+- A CSV tapscript bound to a function with Arkade Script must take a different name and tweak a key to that function; it sits beside the function's synthesized Tapscript in the spend group.
+- Every tweaked key in one tapscript must name the same function.
+- Tapscript `checkMultisig([keys], [sigs])` takes no threshold (always N-of-N).
+
+Add the exit path as a separate CSV tapscript when required:
+
+```ark
+function unilateral(signature ownerSig) tapscript {
+  require(older(operatorExitDelay));
+  require(checkSig(ownerSig, owner));
+}
+```
+
+`operatorExitDelay` is a reserved placeholder, the same kind as `operator`. `older(operatorExitDelay)` lowers to `<OPERATOR_EXIT_DELAY>`. It is not a constructor parameter. The caller does not pass an exit delay. The SDK reads `<OPERATOR_EXIT_DELAY>` as its reserved `OPERATOR_EXIT_DELAY` param and fills it from the operator's `unilateralExitDelay`, the same way it reads `<OPERATOR_KEY>` as `operatorKey` and fills it from the operator key. For a different fixed delay, write `older(seconds(n))` with a literal or `int` constant. Take a constructor `int` only when the delay varies per instance; it is pushed raw, so the caller passes the BIP68 sequence.
+
+Keep `operator` and `operatorExitDelay` out of constructor parameters, constants, bodies without the `tapscript` modifier, and `tapscript` parameters. Use `operator` only as a key operand in tapscript signature checks (bare or in `tweak(operator, fn)`), and declare its signature witness (`signature operatorSig`) on author-written tapscripts. Use `operatorExitDelay` only in `older(operatorExitDelay)`. The old `server`, `emulator`, and `serverExitDelay` names are removed.
+
+A tokenized vault leaves out this exit path.
+
+Do not use the removed `options { ... }` syntax.
+
+## Design outputs before code
+
+Treat output positions as part of the program's interface. If an output is conditional, write complete assertions for each branch because later output indices shift.
+
+Prefer routing a sub-dust amount into an existing output when ownership remains correct. Follow the current project convention:
+
+- Require at least 330 sats for a viable Taproot output.
+- Emit an optional output only when its value is greater than 330 sats.
+
+Use `>=` for minimum funding assertions unless exact value is a genuine invariant.
+
+## Handle witnesses and time safely
+
+Reconstruct oracle messages with the exact field order and encoding used by the signer. Follow `compiler/examples/escrow/escrow.ark` or `compiler/examples/threshold_oracle/threshold_oracle.ark`.
+
+Do not mix time domains:
+
+- `checkTime(timestamp)` reads the operator's enclave clock in Unix seconds and compiles to `OP_CHECKTIME`. Put it in `require`. The operator runs that clock and can accept the spend early. An offchain spend of a function that uses it is rebuilt with nLockTime 0, so `tx.locktime` does not enforce the same deadline. If the operator is unavailable, the owner spends through the exit path: `older(operatorExitDelay)` on a tapscript the owner signs. A tokenized vault has no exit path. Neither clock is an application countdown.
+- `tx.locktime` reads Bitcoin nLockTime and is not a clock; reading it in Arkade Script is denied by default (`offchain-locktime` lint). CLTV is `after(...)` in tapscripts.
+- Write timelock literals as `older(blocks(n))`, `older(seconds(n))`, `after(blocks(height))`, or `after(seconds(timestamp))`. `seconds(n)` in `older` must be a multiple of 512 and compiles to the BIP68 time-based sequence. A parameter or a unitless literal is pushed raw, so a CSV parameter must already be the BIP68 sequence. The operator on a public network rejects block-type timelocks, so prefer `older(operatorExitDelay)` on exit paths. The CSV counter starts when the output is mined, not when the virtual output is created.
+- `tx.offchainTime` is gone.
+
+```ark
+require(checkTime(oracleTime), "future-dated oracle");
+```
+
+For multi-input covenant checks, compare `this.activeInputIndex` with the witness-selected sibling index and verify the sibling input script before using its values. Checks written against `tx.outputs` are transaction-wide: a second input that carries the same script can satisfy them without adding a second set of outputs. Name the input set the function allows. A function that spends only this coin requires `tx.numInputs == 1`. A function that needs other coins must identify those inputs by index and by script, not only by value.
+
+## Keep arithmetic bounded
+
+Assume signed 64-bit intermediates and truncating integer division.
+
+- Bound user-controlled rates, fees, timestamps, and amounts before arithmetic.
+- Interleave multiplication and division when a full product could overflow.
+- Round a fee cap up. The operator rounds its fee up to a whole sat, and integer division rounds a cap down. A cap at the operator's own rate is then one sat short whenever the fee has a fraction, so the renewal fails the contract's check at every attempt and the coin expires. Write `(value * maxFeeBps + 9999) / 10000`: with `maxFeeBps = 100` on 19,602 sats, it allows the 197 sats that a 1% operator fee costs, where `value * maxFeeBps / 10000` allows only 196.
+- Check whether truncation can produce a zero update while advancing state; require a meaningful delta when repeated zero-value updates would enable griefing.
+- Document scale in names or nearby code and keep it consistent across state transitions.
+
+## Respect grammar limits
+
+- `&&` and `||` are available in bodies without the `tapscript` modifier and short-circuit; ternary expressions are not.
+- `==` and `!=` on `int`, `bool`, and `AssetGroup` compare numbers. A witness number that is not minimally encoded fails the spend.
+- Array reads and writes accept `int` index expressions (runtime indexes emit bounds checks). Nested fixed-size arrays such as `int[2][3]` work in constructors, structs, locals, and the parameters of functions without the `tapscript` modifier; `tapscript` parameters stay scalar.
+- Use `bytes2int`, `bytes2uint`, and `int2bytes` (`bin2num` and `num2bin` are removed). The `asset` scalar type is removed; use `AssetId`. `merkleRoot(...)` emits `OP_MERKLEBRANCHROOT`.
+- An unused local is denied by default (`unused-variable`). An unused function parameter is always an error, in a `tapscript` function too, and an unused constructor parameter warns (`unused-parameter`). An unsigned function with Arkade Script warns (`unsigned-spend-path`). Annotate an intentional lint with `@allow(lint, "reason")`, and run `arkadec --check` or `--explain <lint>` to inspect lints.
+- Use assignments as statements, not expressions.
+- Keep `require` messages short and descriptive.
+
+Check the current grammar rather than preserving workarounds from old examples.
+
+## Reuse representative examples
+
+| Need | Start with |
+|---|---|
+| Basic covenant plus exit path | `compiler/examples/htlc/htlc.ark` |
+| Oracle attestation, introspection-pinned payouts, branching output layouts | `compiler/examples/escrow/escrow.ark` |
+| Standing order: outputs pinned in the address the funder pays | `compiler/examples/option/option_intent.ark` |
+| Non-interactive completion of a locked offer | `compiler/examples/non_interactive_swap/non_interactive_swap.ark` |
+| Shared pool continuation with standing swap/deposit/exit orders | `compiler/examples/constant_product/cp_pool.ark` |
+| Burn the control asset to end issuance | `compiler/examples/controlled_mint/controlled_mint.ark` |
+| Conditional output and dust routing | `compiler/examples/escrow/escrow.ark` |
+| Asset introspection | `compiler/examples/non_interactive_swap/non_interactive_swap.ark` |
+| Threshold signatures | `compiler/examples/threshold_oracle/threshold_oracle.ark` |
+| Several files, `new` child contracts | `compiler/examples/layerzero/`, `compiler/examples/non_interactive_swap/` |
+| Recursive price beacon | `compiler/tests/features/beacon.rs` |
+
+## Compile an artifact
+
+The artifact is the compiled program, which the SDK loads and instantiates as a contract. Commit it when an application loads it. Do not hand-edit it, and keep the JSON `arkadec` wrote verbatim without reordering keys.
+
+```bash
+arkadec path/to/contract.ark -o contract.artifact.json
+# or from the source clone:
+cargo run --manifest-path compiler/Cargo.toml -- path/to/contract.ark -o contract.artifact.json
+```
+
+`compile_file` loads the entry and its relative imports. `compile_sources(entry, files)` (and `@arkade-os/compiler` `0.1.0` / `@arkade-os/sdk/compiler`) compiles an in-memory project. Pass `--debug` to write a sibling `.debug.json` file (replacing the artifact extension, linked by `artifactFingerprint`) and `--check` to typecheck and lint without writing an artifact. The JSON shape is `formatVersion` (1), `contractName`, `structs` (absent when none), `constructorInputs`, `functions` (spend groups of `{ name, arkade?, leaves }`), `contracts` (when the program instantiates others with `new`, mapping each child name to its `codeHash`), `codeHash`, `source`, `compiler`, `updatedAt`, and `fingerprint`. Warnings are printed and are not in the artifact. Ignore `updatedAt` when diffing. `codeHash` is the sha256 of compact JSON for `formatVersion` through `contracts` in `arkadec`'s key order, and `fingerprint` covers the artifact before `fingerprint` and `updatedAt`. `source.files` is every imported file, verbatim; recompile that bundle with the same compiler version.
+
+`constructorInputs` and `arkade.inputs` are the source ABI. Clients expand arrays (including nested fixed-size arrays such as `int[2][3]`, outermost index first) and structs into scalar leaves. A `ScriptPubKey` expands to `program` (`bytes`) then `version` (`int`). An `AssetId` expands to `txid` (`bytes32`) then `gidx` (`int`). `AssetGroupInput` and `AssetGroupOutput` each expand to `type`, `index`, `amount` (`int`). The Arkade Script's arguments are serialized in reverse `arkade.inputs` order. `<CONTRACT:Contract(<args>)>` placeholders are resolved by the SDK from the child artifacts passed in `options.contracts` and verified against `contracts` (`codeHash`).
+
+`compiler/playground/contracts.js` and `compiler/playground/pkg/` are generated. A playground folder is an entry in the `projects` object in `compiler/playground/main.js`. Regenerate `contracts.js` with `compiler/playground/generate_contracts.sh`. `compiler/examples/**/*.json` is compiler output and is ignored.
+
+## Compose several programs
+
+One program or library per file. `import "./other.ark";` is relative to the importing file, direct-import scope, depth 128, no cycles. The entry program owns the artifact's spend groups. Imported files supply constructors, constants, and helpers.
+
+`new Child(args)` checks the imported child's constructor, emits `<CONTRACT:Child(<args>)>`, and pins `Child`'s `codeHash` in the parent artifact's `contracts` map. Arguments must be whole constructor parameters, constants, or literals; witness values and computed expressions (such as struct fields) are rejected. Compile each instantiated child into its own artifact too, and pass all direct and transitive child artifacts in `programFromArtifact(artifact, { contracts: [...] })` (or `compile(input, { contracts: [...] })`). The SDK verifies each child's `codeHash` and derives its 32-byte witness program automatically; callers do not pass the `contract_…` parameter by hand. A destination parameter is a `ScriptPubKey`. The output a transaction pays still carries the full script, `OP_1` plus the 32-byte program.
+
+A program cannot instantiate itself, directly or through other programs. To continue the same contract on an output, compare against `tx.input.current.script` or use `this.tunnel(...)` (`compiler/examples/constant_product/cp_pool.ark`).
+
+## Continue state
+
+Two places hold state, and they advance differently.
+
+Continuing the same contract keeps its constructor fixed by checking `tx.outputs[0].script == tx.input.current.script` or `require(this.tunnel(0))`. `this.tunnel(0)` keeps this input's script program and version, its bitcoin value, and its assets on that output. The explicit form is `this.tunnel(0, {script: true, value: true, assets: true})` (set any flag to `false` as long as at least one is `true`); when `assets: true`, an optional third argument excludes specific `AssetId` values (for example `[feeAsset]`). Moving to a different stage contract uses `new NextStage(...)`, which instantiates an imported child program with arguments that are parent parameters, constants, or literals.
+
+A reading or reserve that moves without changing the script lives in output sats (above the 330-sat carrier) or an asset amount. The function continues the same script, then enforces `tx.outputs[0].value` or `tx.outputs[0].assets.lookup(assetId)` for the new amount. A clock is a second asset that the function requires not to move backwards. A passthrough function is the same continuation with each watched amount `output >= input`, so another contract can spend this coin in the same transaction without draining it. `compiler/tests/features/beacon.rs` is that pattern for an oracle. `compiler/examples/constant_product/cp_pool.ark` tracks reserves in sats and assets, and its `keepCtrl` requires the control asset, amount 1, on the way in and on the way out.
+
+Another contract sees that coin only when it is an input of this transaction. Check the sibling script, or the control asset, read the amount, and require the continuation output. A signer copied into the constructor is fixed for that script. Rotating it is a new script. Consumers that must follow the rotation recognize the control asset on the new script, not the previous constructor.
+
+An attestation is a signature over a message the contract rebuilds in the signer's field order. Several signatures over one message require distinct keys. Bound the attested values before arithmetic.
+
+## Validate the program
+
+1. Sketch constructor state, witness parameters, authorizers, and output positions before writing the body.
+2. Adapt the closest example instead of inventing a new pattern.
+3. Compile after each structural change.
+4. Do not add a unit test. The proof is the `arkade-regtest` file: the contract's real life, and a direct send that the UI must not count as the contract's position. Helpers in that file go at the end.
+5. Run `compiler/playground/build.sh` when a playground example changes.
+
+`arkade-product` comes before this skill. `covenant-viz` redraws the README in the same commit as the `.ark` file. Spending that artifact, showing the one next action from that transaction, and running regtest are `arkade-contract`, `arkade-product-ui`, and `arkade-regtest`.
 
 ---
 
