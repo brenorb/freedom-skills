@@ -16,7 +16,7 @@
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 9
     },
     {
       "id": "privacy",
@@ -170,6 +170,28 @@
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
+    },
+    {
+      "slug": "coco-wallet",
+      "name": "Coco Wallet",
+      "category": "money",
+      "summary": "Build Cashu wallets with Coco, from ecash transfers to operation recovery.",
+      "tagline": "Build Cashu wallets with Coco, from ecash transfers to operation recovery.",
+      "example_prompt": "Help this app recover Cashu wallet operations after a restart.",
+      "tool": "Coco",
+      "upstream": "https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-wallet",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/coco-wallet"
+    },
+    {
+      "slug": "coco-browser-wallet",
+      "name": "Coco Browser Wallet",
+      "category": "money",
+      "summary": "Integrate Cashu wallets into browser apps with Coco.",
+      "tagline": "Integrate Cashu wallets into browser apps with Coco.",
+      "example_prompt": "Review browser wallet setup for duplicate sessions across tabs.",
+      "tool": "Coco",
+      "upstream": "https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-browser-wallet",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/coco-browser-wallet"
     },
     {
       "slug": "rampart-hook-configurator",

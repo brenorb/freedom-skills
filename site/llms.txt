@@ -27,6 +27,8 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Next.js checkout](skills/mdk-nextjs-checkout/SKILL.md): Money Dev Kit Lightning checkout in Next.js App Router applications.
 - [Replit checkout](skills/mdk-replit-checkout/SKILL.md): Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications.
 - [Bitcoin PIR](skills/bitcoin-pir/SKILL.md): Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance.
+- [Coco Wallet](skills/coco-wallet/SKILL.md): Build Cashu wallets with Coco, from ecash transfers to operation recovery.
+- [Coco Browser Wallet](skills/coco-browser-wallet/SKILL.md): Integrate Cashu wallets into browser apps with Coco.
 
 ## Privacy, safety, and resilience
 

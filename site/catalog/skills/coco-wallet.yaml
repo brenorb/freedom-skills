@@ -1,0 +1,19 @@
+category: money
+order: 73
+version_source: independent
+name: Coco Wallet
+tagline: "Build Cashu wallets with Coco, from ecash transfers to operation recovery."
+summary: "Build Cashu wallets with Coco, from ecash transfers to operation recovery."
+readme: "Build Cashu wallets with Coco, from ecash transfers to operation recovery."
+tool: Coco
+upstream: https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-wallet
+example_prompt: "Help this app recover Cashu wallet operations after a restart."
+what_for: "Build Cashu wallets with Coco, from ecash transfers to operation recovery."
+needs: "An application using a matching released version of Coco."
+prompts:
+- "Help this app recover Cashu wallet operations after a restart."
+- "Integrate Cashu sends and receives using Coco."
+caveats:
+- Use an isolated test wallet for development and tests.
+- Do not expose wallet secrets or move real funds during validation.
+music: null
