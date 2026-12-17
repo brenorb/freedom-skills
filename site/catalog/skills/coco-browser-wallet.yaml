@@ -1,0 +1,20 @@
+category: money
+order: 74
+version_source: independent
+name: Coco Browser Wallet
+tagline: "Integrate Cashu wallets into browser apps with Coco."
+summary: "Integrate Cashu wallets into browser apps with Coco."
+readme: "Integrate Cashu wallets into browser apps with Coco."
+tool: Coco
+upstream: https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-browser-wallet
+example_prompt: "Review browser wallet setup for duplicate sessions across tabs."
+what_for: "Integrate Cashu wallets into browser apps with Coco."
+needs: "The coco-wallet companion skill and a browser application using Coco."
+prompts:
+- "Review browser wallet setup for duplicate sessions across tabs."
+- "Integrate Coco React hooks without exposing the wallet seed."
+caveats:
+- Use an isolated test wallet for development and tests.
+- Do not expose wallet secrets or move real funds during validation.
+- IndexedDB does not encrypt wallet secrets at rest.
+music: null
