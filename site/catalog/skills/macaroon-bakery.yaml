@@ -1,0 +1,28 @@
+category: money
+order: 32
+name: LND Macaroon Bakery
+tagline: Give an agent only the LND read access it needs.
+summary: Prepare an operator-run plan for scoped LND read credentials.
+readme: Prepare and verify least-privilege LND read credentials.
+tool: lncli
+upstream: https://docs.lightning.engineering/lightning-network-tools/lnd/macaroons
+version_source: independent
+example_prompt: "Prepare a read-only LND credential for node status."
+needs: An LND operator with an approved node and lncli.
+prompts:
+- "Prepare a read-only LND credential for node status."
+- "Help me verify an LND read credential on regtest."
+caveats:
+- Never give the agent admin credentials.
+- Even read access can disclose sensitive node information.
+- Revocation can affect all credentials sharing a root key.
+demo:
+  prompt: "Prepare a read-only LND credential for node status."
+  steps:
+  - kind: check
+    text: Select only GetInfo, bind scope to the operator-approved node.
+  - kind: confirm
+    text: Approve the single-method credential plan?
+    action: Review scope
+  result: The operator gets a scoped credential plan without sharing admin secrets.
+music: null

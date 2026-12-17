@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 9
     },
     {
       "id": "privacy",
@@ -139,6 +139,28 @@ window.FREEDOM_SKILLS = {
       "tool": "Money Dev Kit MCP",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-mcp"
+    },
+    {
+      "slug": "macaroon-bakery",
+      "name": "LND Macaroon Bakery",
+      "category": "money",
+      "summary": "Prepare an operator-run plan for scoped LND read credentials.",
+      "tagline": "Give an agent only the LND read access it needs.",
+      "example_prompt": "Prepare a read-only LND credential for node status.",
+      "tool": "lncli",
+      "upstream": "https://docs.lightning.engineering/lightning-network-tools/lnd/macaroons",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/macaroon-bakery"
+    },
+    {
+      "slug": "lnget",
+      "name": "lnget Preview",
+      "category": "money",
+      "summary": "Inspect an approved HTTP endpoint without loading a Lightning wallet or paying.",
+      "tagline": "Check whether a URL asks for payment before opening it in lnget.",
+      "example_prompt": "Check whether this approved HTTPS URL requires payment without paying.",
+      "tool": "curl",
+      "upstream": "https://github.com/lightninglabs/lnget",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/lnget"
     },
     {
       "slug": "mdk-nextjs-checkout",
