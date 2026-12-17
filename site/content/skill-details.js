@@ -578,6 +578,39 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers",
     "music": null
   },
+  "coco-wallet": {
+    "slug": "coco-wallet",
+    "install": "npx skills add brenorb/freedom-skills -s coco-wallet",
+    "what_for": "Build Cashu wallets with Coco, from ecash transfers to operation recovery.",
+    "prompts": [
+      "Help this app recover Cashu wallet operations after a restart.",
+      "Integrate Cashu sends and receives using Coco."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use an isolated test wallet for development and tests.",
+      "Do not expose wallet secrets or move real funds during validation."
+    ],
+    "needs": "An application using a matching released version of Coco.",
+    "music": null
+  },
+  "coco-browser-wallet": {
+    "slug": "coco-browser-wallet",
+    "install": "npx skills add brenorb/freedom-skills -s coco-browser-wallet",
+    "what_for": "Integrate Cashu wallets into browser apps with Coco.",
+    "prompts": [
+      "Review browser wallet setup for duplicate sessions across tabs.",
+      "Integrate Coco React hooks without exposing the wallet seed."
+    ],
+    "demo": {},
+    "caveats": [
+      "Use an isolated test wallet for development and tests.",
+      "Do not expose wallet secrets or move real funds during validation.",
+      "IndexedDB does not encrypt wallet secrets at rest."
+    ],
+    "needs": "The coco-wallet companion skill and a browser application using Coco.",
+    "music": null
+  },
   "rampart-hook-configurator": {
     "slug": "rampart-hook-configurator",
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",

@@ -77,6 +77,8 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
+| [`coco-wallet`](skills/coco-wallet/) | Build Cashu wallets with Coco, from ecash transfers to operation recovery. |
+| [`coco-browser-wallet`](skills/coco-browser-wallet/) | Integrate Cashu wallets into browser apps with Coco. |
 
 ### Privacy, safety, and resilience
 
@@ -2606,6 +2608,1216 @@ For browser requests, inspect the public app's selected backend, provider detail
 For a requested browser lookup, open [the app](https://app.bitcoinpir.org/), select the backend and query the intended addresses. Report the live dataset height and the verification checks that actually completed. Do not carry over verification or availability claims from a different backend or an earlier run.
 
 Consult [upstream's leakage and verification model](https://github.com/Bitcoin-PIR/Bitcoin-PIR/blob/main/docs/VERIFICATION_OVERVIEW.md) before making stronger privacy claims. Keep database-root consistency, authentication of that root and freshness relative to Bitcoin's chain tip separate in the answer.
+
+---
+
+## Coco Wallet
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/SKILL.md
+
+---
+name: coco-wallet
+description: Build Cashu wallets with Coco on any platform. Use when integrating Coco APIs, implementing ecash or quote-backed payments, or handling Wallet identity and Operation Recovery.
+license: MIT
+metadata:
+  version: "1.0.0"
+  upstream: "https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-wallet"
+---
+
+# Build a wallet with Coco
+
+This is a development guide. Use only synthetic or isolated test wallets for validation. Never read, print, or transmit real seeds or bearer tokens, initiate a real payment, or open a production wallet while following examples.
+
+Use Coco's public APIs to own proofs, counters, quotes, and durable operations. The app owns
+Wallet Seed storage, runtime lifecycle, and the user interface. A Wallet is the durable holding
+context; a Coco Session is the running `Manager` returned by `initializeCoco()`.
+
+This skill owns the shared wallet workflow. Apply a platform skill's adapter and lifecycle
+instructions within that workflow. When no platform skill applies, select an adapter using the
+[Storage Adapters guide](https://cashubtc.github.io/coco/pages/storage-adapters) and its package
+documentation.
+
+## 1. Match the app and API version
+
+Inspect the app's runtime, framework, package manifest, and lockfile. Keep its existing framework
+and package manager. Use `@cashu/coco-core` with a persistent adapter for the target runtime;
+verify the selected packages' peer compatibility before installing.
+
+These examples use Coco's quote-first API: `quotes.mint.create()` followed by
+`ops.mint.prepare({ quote, amount })`. Verify signatures against the installed packages'
+declarations and export maps before adapting examples. Import app APIs from the package roots.
+Let Coco perform Cashu protocol calls and persistence through those APIs.
+
+For API details, start with the [Coco docs](https://cashubtc.github.io/coco/). If the app uses a
+prerelease or checkout, use its matching docs/source; the current repository's
+`packages/core/api/` and `packages/core/Manager.ts` are authoritative for that checkout.
+An installed copy of this skill does not require a Coco checkout.
+
+**Done when:** the chosen package versions are compatible and the requested wallet actions map to
+public APIs available in those versions.
+
+## 2. Establish Wallet identity and the session
+
+Supply the same 64-byte `Uint8Array` from `seedGetter: () => Promise<Uint8Array>` for every access
+to one Wallet. Coco validates the seed's type and length; it does not require a particular
+derivation method or persist the seed. BIP39 is the recommended standard for mnemonic-based
+wallets. When using it, preserve the mnemonic-to-seed derivation, including any passphrase.
+Use the app's creation/import and unlock flow; persist recovery material before first use. A
+missing or unreadable secret for an existing Wallet is an unlock/import error, not new-wallet
+creation.
+
+Keep a stable database paired with that Wallet, with separate databases for different Wallets.
+Surface storage failures; clearing the database or falling back to memory loses durable state.
+Choose seed storage and a recovery flow that meet the app's security requirements. Keep seeds,
+recovery material, and bearer tokens out of logs and analytics.
+
+Built-in adapters, including IndexedDB, store proofs and other wallet secrets unencrypted at rest.
+Use them as provided unless the app's requirements call for additional storage protection.
+
+After unlock, call `initializeCoco({ repo, seedGetter })`. It initializes the adapter and starts
+the default background watchers, processors, and startup Operation Recovery. Keep those defaults
+unless the feature requires another policy.
+
+Give session initialization one owner and share its promise across concurrent callers. Await
+`coco.dispose()` when that owner ends the session, including wallet switching. Dispose a session
+that finishes initializing after its owner has gone away. Use the platform's lifecycle and
+coordination mechanisms to enforce ownership.
+
+On initialization failure, inspect `CocoInitializationError` from `@cashu/coco-core` when present.
+Its `cleanupState: 'confirmed'` means the partially initialized session was disposed; fix the
+underlying error before retrying through the same owner. With `'unconfirmed'`, stop replacement
+initialization against that Wallet store until the old runtime has been terminated or cleanup
+has otherwise been established. Preserve the database and recovery material. Storage initialization
+can also fail before a session exists, so handle ordinary errors as well.
+
+On app foreground, await `coco.ensureSubscriptions()` to initiate networking repair while
+preserving current owners and interests. Completion is local, not remote readiness or catch-up.
+Background owners are fixed at initialization; use explicit recovery APIs for reconciliation;
+see [Background services](references/background-services.md). Final shutdown uses `dispose()`.
+
+**Done when:** restarting opens the same Wallet and database, unavailable storage has a visible
+error state, and session ownership prevents duplicate initialization or abandoned sessions.
+
+## 3. Implement the requested wallet flows
+
+Read [Wallet basics](references/wallet-basics.md) for shared mint trust, amount, balance, and
+history rules. Then load only the references for the requested features:
+
+| Task                                                   | Reference                                                |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| Send an ecash token                                    | [Send ecash](references/ecash-send.md)                   |
+| Receive an ecash token                                 | [Receive ecash](references/ecash-receive.md)             |
+| Mint or melt using a BOLT11 invoice                    | [BOLT11](references/bolt11.md)                           |
+| Mint or melt using a BOLT12 offer                      | [BOLT12](references/bolt12.md)                           |
+| Mint from an onchain deposit or melt to an address     | [Onchain](references/onchain.md)                         |
+| Pay or create a Cashu payment request                  | [Payment requests](references/payment-requests.md)       |
+| Send or receive locked ecash, or manage spending keys  | [P2PK](references/p2pk.md)                               |
+| Import Wallet Recovery Material or reconstruct proofs  | [Wallet Import and Restore](references/restore.md)       |
+| Transfer another Wallet Seed's funds into this Wallet  | [Sweep](references/sweep.md)                             |
+| Authenticate with a mint or restore its login session  | [Mint authentication](references/auth.md)                |
+| Configure background progress or diagnose stalled work | [Background services](references/background-services.md) |
+
+Each payment-method reference loads [Shared mint and melt lifecycle](references/quote-operations.md).
+Read that common reference once when implementing a mint or melt; the method files add their
+specific inputs and decisions. Implement the requested subset.
+
+Prepare operations in response to a user action. Preparation can reserve funds and persist work.
+Show the selected mint, unit, amount, and fees before executing a payment. Serialize actions for
+each flow and render the persisted operation state as the authority for completion.
+
+**Done when:** each requested action has working inputs, pending/error/completion states, and the
+appropriate confirmation and cancellation behavior for its operation state.
+
+## 4. Reconcile after interruptions
+
+Retain operation IDs for resume screens; use `ops.<flow>.get(id)` and the corresponding list APIs
+to discover persisted work after startup. Prepared operations still need a user decision. For
+explicit refresh or recovery, use the flow's public `refresh` or recovery API supported by the
+installed version.
+
+A timeout is an ambiguous outcome. Reload the existing operation and reconcile it through Coco
+before offering another attempt. Do not automatically cancel in an execution error handler,
+create a replacement payment, release proofs, or edit operation records directly.
+
+For live views, subscribe through `coco.on(...)`, filter operation events by `operationId` and
+quote events by `{ mintUrl, quoteId }`, and call the returned unsubscribe functions on cleanup.
+Subscribe before starting an action that can finish immediately, then reconcile from its return
+value and persisted state. Events are best-effort notifications, so a view opened after completion
+must also load its current state. Quote payment observations and finalized wallet operations are
+different milestones.
+
+**Done when:** reopening a pending flow shows the existing operation, and a lost response or missed
+event cannot make the UI report an unproven failure or initiate a duplicate payment.
+
+## 5. Verify the integration
+
+Run the app's relevant typecheck, build, and tests. Exercise these cases for the flows implemented,
+using mocks or a designated test mint and test funds:
+
+- Restart preserves wallet identity, mint selection, balances, history, and pending operations.
+- Unknown mints require a trust decision; invalid amounts and insufficient spendable balance give
+  actionable feedback.
+- Preparing then cancelling releases the applicable reservation; repeated submission creates one flow.
+- A delayed response, disconnect, or restart during execution resumes the persisted operation.
+  A pending send or melt remains pending until Coco establishes its result.
+
+Also complete the platform skill's runtime checks when one applies.
+
+**Done when:** the requested flows pass relevant checks and the handoff names any untested live-mint
+behavior or unfinished seed-storage/recovery integration, including how the selected storage
+approach meets the app's security requirements.
+
+---
+
+## skills/coco-wallet/references/auth.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/auth.md
+
+# Mint authentication
+
+Use `coco.auth` for mints requiring NUT-21/22 authentication. Authentication grants access to
+the mint; the app still needs the separate mint trust decision from [Wallet basics](wallet-basics.md).
+An auth session is mint-scoped and distinct from the Wallet Seed and the Coco Session.
+
+## Sign in
+
+For device authorization, start the flow in response to the user's sign-in action:
+
+```ts
+const device = await coco.auth.startDeviceAuth(mintUrl);
+// Display device.verification_uri and device.user_code, or verification_uri_complete when present.
+// Keep device.cancel available to the screen's owner while authorization is pending.
+await device.poll();
+```
+
+Successful polling persists the auth session and attaches Coco's auth provider automatically.
+Cancel an abandoned poll with `device.cancel()` and handle its rejected promise. Keep poll
+completion tied to the owning screen/session so a late result cannot restart abandoned work.
+If the app already obtains OIDC tokens through its own authorization flow, pass them to
+`coco.auth.login(mintUrl, { access_token, refresh_token, expires_in, scope })` instead.
+Treat tokens, stored auth sessions, and blind-auth pools as secrets; display only authorization
+instructions and login status, not returned token objects.
+
+## Restore access after restart
+
+After initializing Coco, explicitly call `await coco.auth.restore(mintUrl)` for the relevant
+known mints before initiating protected actions. `initializeCoco()` does not restore their auth
+providers. A `true` result attaches the persisted provider; `false` means no usable session could
+be restored and the UI should offer sign-in. Handle rejected restore calls as errors too.
+
+An expired access token with a refresh token can be restored so Coco can refresh it on a later
+request. `auth.hasSession()` checks stored validity; it does not attach a provider and is not a
+substitute for `restore()`. `auth.getSession()` throws for a missing or expired stored session.
+
+Observe `auth-session:updated`, `auth-session:deleted`, and `auth-session:expired`, filtering by
+`mintUrl` and unsubscribing on cleanup. Expiry notifications are emitted when validity is checked,
+not by a deadline timer. Surface authentication failures from actions as well. If startup work
+or a payment failed for lack of authentication, restore access and reconcile its existing
+operation through that flow's refresh/recovery API before offering a replacement payment.
+
+## Sign out
+
+Call `await coco.auth.logout(mintUrl)` to remove the local auth session and disconnect its provider.
+This does not revoke mint trust, delete Wallet funds, or cancel pending operations. Cancel any
+app-owned authorization poll and await its settlement before logging out so a late successful
+poll cannot log the user back in.
+
+**Done when:** authorization, cancellation, restart restoration, expiry, and logout have explicit
+UI outcomes, and reauthentication reconciles existing work without creating duplicate payments.
+
+---
+
+## skills/coco-wallet/references/background-services.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/background-services.md
+
+# Background services
+
+Read when configuring automatic wallet progress, suspending background work, or diagnosing an
+operation that is not advancing. Keep `initializeCoco()` defaults when they meet the app's needs.
+
+## Responsibilities
+
+| Configuration entry                  | Responsibility                                                                                                                                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `watchers.mintOperationWatcher`      | Observe canonical mint quotes and quotes referenced by pending Mint Operations for BOLT11, BOLT12, and onchain payments. Persist observations before operation advancement.                          |
+| `processors.mintOperationProcessor`  | React to mint quote updates, claim available value, and advance Mint Operations according to the session's auto-claim policy.                                                                        |
+| `watchers.meltQuoteWatcher`          | Observe canonical melt quotes, retaining operation-owned interest while pending melts need settlement, including after quote expiry.                                                                 |
+| `processors.meltSettlementProcessor` | React to melt quote updates and reconcile interested pending Melt Operations through Coco's settlement workflow.                                                                                     |
+| `watchers.proofStateWatcher`         | Observe the proofs of pending Sends becoming spent and submit that evidence to Send, which completes the outgoing Send Operation. Other inflight proofs, including unowned ones, are not reconciled. |
+
+The proof-state watcher does not reconcile newly restored `pending` proofs. Those remain
+unavailable until repeated [Restore](restore.md) establishes their state. Watchers and processors
+also do not execute prepared Send, Receive, or Melt operations on the user's behalf.
+
+## Select the policy at initialization
+
+Pass `watchers` and `processors` in the `initializeCoco()` config. Each entry supports
+`disabled: true`; omitting it keeps that service enabled. Disabling a watcher stops that source
+of automatic observation. Disabling a processor leaves observed quote state without that
+automatic operation advancement. Neither setting cancels persisted operations or disables
+explicit quote/operation APIs. Startup Operation Recovery for Send, Melt, payment-request Receive, Mint and Batch Mint is separate
+and still runs even with every owner omitted. Mint Swap automatic recovery retains its own
+`processors.mintSwapOperationProcessor.disabled` selection.
+
+For app-controlled mint claims, use `processors.mintOperationProcessor.autoClaimMintQuotes: false`
+and follow [Reusable quote claims](quote-operations.md#reusable-quote-claims). That reference owns
+the session-wide policy and required explicit reconciliation. Disabling the processor omits
+automatic claims for the session; `ops.mint.refresh(id)` still reconciles a pending Mint Operation
+and can contact the mint.
+
+Startup scan options control whether a service discovers existing records when it starts:
+
+- Mint watcher: `watchExistingPendingOnStart` and `watchExistingPendingQuotesOnStart`.
+- Melt watcher: `watchExistingPendingQuotesOnStart`.
+- Proof-state watcher: `watchExistingInflightOnStart`.
+- Melt settlement processor: `initializeExistingPendingOperationsOnStart`.
+
+These default to true. Turning a scan off does not prevent processing new events and is not a
+general opt-out from recovery. If the app skips a scan, give persisted work another discovery
+and reconciliation path through quote/operation list and refresh/recovery APIs.
+
+For transport cadence, `subscriptions.slowPollingIntervalMs` controls backup polling while
+WebSocket is connected; `fastPollingIntervalMs` controls fallback polling after WebSocket failure.
+These are observation intervals, not payment deadlines. The Mint processor's `processIntervalMs`
+sets the window for collecting automatic claims into a batch. The Mint and Melt settlement
+processors have no retry queue: after a transient failure they rely on a later processing trigger
+or explicit refresh. A failed automatic Mint claim whose paid observation is unchanged stays pending
+until a later quote change, the next Session's startup discovery or `ops.mint.refresh(id)`.
+`requeuePaidMintQuotes()`, `mint-op:requeue` and the options `initialEnqueueDelayMs`, `maxRetries`
+and `baseRetryDelayMs` are removed.
+
+Use the installed `CocoConfig` declarations for supported options and the
+[Watchers and Processors guide](https://cashubtc.github.io/coco/pages/watchers-processors) and
+[Subscriptions guide](https://cashubtc.github.io/coco/starting/subscriptions) for API details.
+
+## Control the running session
+
+Choose all six owners and their options during initialization for the Coco Session's lifetime.
+The Mint, Melt and Proof watcher pairs and the Mint, Melt settlement and Mint Swap processor
+pairs of runtime enable/disable methods are removed. `disabled: true` omits an owner throughout
+the session. A different selection requires a new Session, with its normal startup recovery.
+No persistence migration is required.
+
+Use `ensureSubscriptions()` on app foreground. It replaces stale sockets, replays existing
+registrations, and ensures polling runs while preserving current owner settings and interests.
+It resolves after local initiation, even offline, without waiting for connectivity or catch-up.
+It does not rerun startup discovery or operation recovery. Normal observations may still persist
+canonical state and trigger enabled processors; already-started polling commits may finish.
+
+The old pause/resume APIs and events are removed. Migration loses coordinated background quieting:
+removing a background pause leaves enabled polling and work running. Keep app-owned foreground plugin sync and
+catch-up explicit; networking repair does not perform them. Teardown uses `dispose()`. If the app depended on resume's
+standalone Mint and Batch Mint recovery, call `ops.mint.recovery.run()` and
+`ops.mint.batch.recovery.run()` explicitly when needed. Final shutdown cannot be repaired or resumed.
+
+## Diagnose stalled work
+
+Load the canonical quote and existing operation before choosing an action. Check whether the
+quote changed but the operation did not, whether background services are disabled,
+whether startup discovery was skipped, and whether authentication or mint trust needs attention.
+An observed quote payment alone does not prove proofs were stored or a melt finalized.
+
+Use `quotes.mint.refresh()` / `quotes.melt.refresh()` for explicit quote observation and the
+matching `ops.<flow>.refresh(id)` or recovery API for operation reconciliation. Explicit quote
+checks target the requested quote without requiring Background Watcher interests. Follow the
+flow's state-specific rules; prepared work still needs a decision, and ambiguous execution needs
+reconciliation of the existing operation before another attempt. See
+[Shared mint and melt lifecycle](quote-operations.md) and [Mint authentication](auth.md).
+
+**Done when:** the selected policy progresses new and persisted work, foreground repair preserves the
+intended policy, and a delayed observation or retry never becomes an unproven failure or a new
+replacement payment.
+
+---
+
+## skills/coco-wallet/references/bolt11.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/bolt11.md
+
+# BOLT11 invoices
+
+Apply [Shared mint and melt lifecycle](quote-operations.md) to these flows.
+
+## Receive Lightning: mint
+
+```ts
+const quote = await coco.quotes.mint.create({ mintUrl, amount: 100, method: 'bolt11' });
+const pendingMint = await coco.ops.mint.prepare({ quote, amount: 100 });
+const invoiceToDisplay = pendingMint.request;
+```
+
+Display the invoice and track `pendingMint.id`. BOLT11 quotes have a fixed amount: prepare the
+full quote amount, using the quote's stored unit. A custom-unit quote uses a unit-coupled amount
+when creating the quote and a bare `AmountLike` when preparing the mint operation, as described
+in [Wallet basics](wallet-basics.md).
+
+Wait for the operation's finalized state before showing the funds as received. The default
+processor claims paid quotes, including those observed after restart.
+
+For a NUT-20 locked mint quote, add `locked: true` to `quotes.mint.create()` after checking the
+mint's NUT-20 support. Coco allocates and persists its quote-signing key. This locks quote issuance,
+not the resulting ecash token; recipient-locked sends use [P2PK](p2pk.md). Preserve the quote's
+key material with the database; a quote ID or snapshot alone cannot supply a missing signing key.
+
+When adopting an existing BOLT11 quote, use
+`coco.quotes.mint.import({ mintUrl, method: 'bolt11', quote: existingQuoteSnapshot })` to persist
+the canonical quote before preparing a claim. Use the installed API's import snapshot type,
+including its unit and ownership fields. Importing a locked quote does not import its private key;
+surface missing-key errors rather than creating a replacement deposit invoice. Quote import is
+currently exposed only for BOLT11.
+
+## Pay Lightning: melt
+
+```ts
+const quote = await coco.quotes.melt.create({
+  mintUrl,
+  method: 'bolt11',
+  methodData: { invoice },
+});
+const prepared = await coco.ops.melt.prepare({ quote });
+// Review the destination and fees, then await user confirmation.
+const result = await coco.ops.melt.execute(prepared.id);
+```
+
+For an amountless invoice, provide the user-selected `methodData.amountSats` when requesting the
+melt quote if supported by the mint. That input is in sats; Coco handles the protocol conversion.
+Use the canonical quote and prepared operation to display the resulting amount and fees.
+
+**Done when:** incoming invoices finalize into proofs and outgoing payments handle both pending
+and immediate finalization, including a resumed payment after a lost response.
+
+---
+
+## skills/coco-wallet/references/bolt12.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/bolt12.md
+
+# BOLT12 offers
+
+Apply [Shared mint and melt lifecycle](quote-operations.md), including the reusable-quote claim
+policy, to these flows.
+
+## Receive Lightning through an offer: mint
+
+```ts
+const quote = await coco.quotes.mint.create({
+  mintUrl,
+  method: 'bolt12',
+  unit: 'sat',
+  description: 'Wallet deposit',
+});
+const offerToDisplay = quote.request;
+```
+
+Omitting `amount` creates an amountless offer. To request a fixed amount per payer payment, add
+an amount such as `{ amount: 100, unit: 'sat' }` to quote creation. The offer remains reusable;
+its fixed payment amount does not fix the size of every local Mint Operation.
+
+Keep `{ mintUrl: quote.mintUrl, quoteId: quote.quoteId }` for the deposit screen. Refresh the quote
+or observe `mint-quote:updated` for additional payments, then load `ops.mint.listByQuote(...)` to
+show the claims. Use the shared lifecycle's app-controlled claim procedure only when partial
+claims are required. One finalized operation does not complete a reusable offer for all time.
+
+## Pay a BOLT12 offer: melt
+
+```ts
+const quote = await coco.quotes.melt.create({
+  mintUrl,
+  method: 'bolt12',
+  methodData: { offer, amountSats: 1000 },
+});
+const prepared = await coco.ops.melt.prepare({ quote });
+// Review the destination and fees, then await user confirmation.
+const result = await coco.ops.melt.execute(prepared.id);
+```
+
+The example supplies an amount for an amountless offer. Omit `amountSats` when using an offer's
+embedded amount. Pass sats to Coco; it performs the millisatoshi conversion for the underlying
+BOLT12 request. Paying an offer again is a new user-approved payment with a new quote and
+operation; retrying an interrupted payment resumes its existing operation.
+
+**Done when:** the app handles fixed and amountless offers, repeated incoming payments update the
+same quote, and outbound retries cannot become unintended repeat payments.
+
+---
+
+## skills/coco-wallet/references/ecash-receive.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/ecash-receive.md
+
+# Receive ecash
+
+Decode with `coco.wallet.decodeToken(encodedToken)`, show its mint and unit, and resolve trust
+before preparing. Decoding validates the encoded input; it does not prove the proofs remain
+spendable. Decoding may fetch and persist mint metadata; a failure does not necessarily mean the
+token is malformed. After the mint trust decision:
+
+```ts
+const prepared = await coco.ops.receive.prepare({ token: encodedToken });
+// Show prepared.amount, prepared.unit, and prepared.fee; await user confirmation.
+const received = await coco.ops.receive.execute(prepared.id);
+```
+
+Persist or retain `prepared.id` for resuming this screen. Render completion from the finalized
+operation, not from decoding or scanning the token. If the user abandons a prepared receive,
+call `coco.ops.receive.cancel(prepared.id)`.
+
+For a locked token, also read [P2PK](p2pk.md) before receiving. For state-specific actions, see
+[Receive Operations](https://cashubtc.github.io/coco/pages/receive-operations).
+
+**Done when:** a valid token finalizes into local proofs, an already spent or invalid token gives
+an actionable result, and an interrupted receive resumes by its operation ID.
+
+---
+
+## skills/coco-wallet/references/ecash-send.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/ecash-send.md
+
+# Send ecash
+
+```ts
+const prepared = await coco.ops.send.prepare({ mintUrl, amount: 100 });
+// Show prepared.amount, prepared.unit, prepared.fee, and prepared.inputAmount.
+// After user confirmation:
+const { operation, token } = await coco.ops.send.execute(prepared.id);
+const encodedToken = coco.wallet.encodeToken(token);
+```
+
+`token` is a Token object; encode it before displaying it as text, copying it, or generating a QR.
+The resulting operation is `pending`: the token is ready to share but the recipient has not yet
+been confirmed to have claimed it. Observe `send:finalized` for completion.
+
+Use `ops.send.cancel(id)` for a prepared send and `ops.send.reclaim(id)` for an unclaimed pending
+send. Reclaim can incur a fee or lose a race with the recipient; show its actual result. Keep
+the operation ID so navigating away does not strand reserved or pending value.
+
+For recipient locks, also read [P2PK](p2pk.md). For state-specific actions, see
+[Send Operations](https://cashubtc.github.io/coco/pages/send-operations).
+
+**Done when:** the user can review fees, cancel before execution, share an encoded token, and
+resume a pending send without confusing token creation with recipient claim.
+
+---
+
+## skills/coco-wallet/references/onchain.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/onchain.md
+
+# Onchain payments
+
+Apply [Shared mint and melt lifecycle](quote-operations.md), including the reusable-quote claim
+policy, to these flows.
+
+## Receive onchain: mint
+
+```ts
+const quote = await coco.quotes.mint.create({ mintUrl, method: 'onchain', unit: 'sat' });
+const addressToDisplay = quote.request;
+```
+
+Onchain mint quote creation takes a unit, not a deposit amount. Retain the quote identity and
+display its address. The mint reports recognized deposits through `amountPaid` and issuance
+through `amountIssued`. Refresh or observe the canonical quote, and track the resulting Mint
+Operations through `ops.mint.listByQuote(...)`.
+
+The address can receive more than one payment. Keep the quote observable after a claim finalizes;
+use the common partial-claim procedure when the app needs to choose claim amounts. A detected
+transaction or a local confirmation estimate alone is not spendable ecash: show funds as
+received after Coco finalizes the corresponding Mint Operation.
+
+## Pay an onchain address: melt
+
+```ts
+const quote = await coco.quotes.melt.create({
+  mintUrl,
+  method: 'onchain',
+  methodData: { address, amountSats: 21_000 },
+});
+// Show quote.fee_options and let the user choose an advertised fee_index.
+const selectedOption = quote.fee_options.find((option) => option.fee_index === selectedFeeIndex);
+if (!selectedOption) throw new Error('Choose an available onchain fee option');
+
+const prepared = await coco.ops.melt.prepare({ quote, feeIndex: selectedOption.fee_index });
+// Review the destination and fees, then await user confirmation.
+const result = await coco.ops.melt.execute(prepared.id);
+```
+
+Display each option's `fee_reserve` and `estimated_blocks`. `feeIndex` is the advertised
+`fee_index`, not its position in the array; it is required for onchain preparation. Treat block
+estimates as estimates. Handle both pending and immediate finalization, including intramint
+settlement, and use the existing operation for subsequent checks.
+
+**Done when:** repeated deposits remain observable, the selected advertised fee option reaches
+preparation, and an asynchronous withdrawal resumes without initiating a second payment.
+
+---
+
+## skills/coco-wallet/references/p2pk.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/p2pk.md
+
+# P2PK locked ecash
+
+Read with [Send ecash](ecash-send.md) when creating a locked token, or
+[Receive ecash](ecash-receive.md) when claiming one. Apply the P2PK send restriction below.
+
+## Keys and mint support
+
+The mint must advertise NUT-11 support. Lock, cosigner, and refund public keys must be valid
+compressed secp256k1 keys: 66 hexadecimal characters beginning with `02` or `03`.
+Coco-generated keys use this format.
+
+```ts
+const { publicKeyHex } = await coco.keyring.generateKeyPair();
+```
+
+Share the public key with the sender. Import an existing spending key through
+`coco.keyring.addKeyPair(secretKey)` when needed; keep secret keys out of UI logs and delivery
+payloads. Built-in adapters persist keypairs without encryption at rest, so protect the database
+according to the app's storage model. Imported keys need their own backup; restoring a seed does
+not reconstruct them. Preserve derivation high-water metadata with keypairs in database backups.
+
+## Send with a recipient lock
+
+```ts
+const prepared = await coco.ops.send.prepare({
+  mintUrl,
+  amount: 100,
+  target: { type: 'p2pk', pubkey: recipientPublicKey },
+});
+```
+
+Review and execute this prepared operation through the send flow. Structured `target.options`
+also supports multiple keys, required signatures, locktime, refund keys, and signature flags.
+Read the [KeyRing guide](https://cashubtc.github.io/coco/pages/keyring) before assembling those
+conditions. A refund path changes who can claim the token after its locktime; display that policy
+as part of payment review.
+
+Cancel a P2PK send with `ops.send.cancel(id)` while it is `prepared`. Once it is `pending`,
+`ops.send.reclaim(id)` is unsupported because Coco cannot reclaim the recipient-locked token.
+Do not offer a reclaim action for a pending P2PK send; retain its operation ID and token for
+delivery and settlement tracking. A configured refund path does not enable Coco's reclaim API.
+
+## Receive a locked token
+
+Have the required keypairs available in Coco before preparing and executing a normal receive.
+Coco handles the spending-condition signing through its receive flow. A missing key or unmet
+signature threshold is an actionable receive error; use the actual operation result rather than
+assuming that having one key satisfies every lock.
+
+Keep a key while tokens may still require it. Removing it with `keyring.removeKeyPair()` can make
+those tokens unspendable until the key is restored.
+
+For a payer-side P2PK payment request, use the [payment-request flow](payment-requests.md).
+It derives the send target from the parsed requirement and validates eligible mints; recreating
+the request as an ordinary unlocked send would discard the receiver's condition.
+
+**Done when:** the token enforces the reviewed recipient/refund policy, the recipient can claim
+with the required keys, and missing-key or unsupported-mint cases give clear outcomes.
+
+---
+
+## skills/coco-wallet/references/payment-requests.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/payment-requests.md
+
+# Cashu payment requests
+
+Use `coco.paymentRequests` for NUT-18 requests. These carry ecash payment requirements and a
+transport; they are distinct from BOLT11 invoices and BOLT12 offers.
+
+## Pay a request
+
+Parse the request and choose from `payableMints`, which applies trust, balance, unit, allowed-mint,
+and supported spending-condition checks. Show any `spendingCondition` diagnostic when there is
+no eligible mint. A request's `allowedMints` alone is not a list of payable choices.
+
+For an amountless request, the parsed `payableMints` list contains candidates before the payment
+amount is known. After the user chooses an amount, parse again with
+`coco.paymentRequests.parse(encodedRequest, { amount })` so `payableMints` lists only mints whose
+spendable balance covers it in the request's unit. The request stays amountless, so pass the same
+amount to `prepare()`. Preparation remains authoritative for fees and concurrent balance changes.
+Allow mint reselection when preparation reports insufficient funds.
+
+```ts
+const request = await coco.paymentRequests.parse(encodedRequest);
+if (!request.payableMints.includes(mintUrl)) throw new Error('Choose a payable mint');
+if (request.transport.type === 'nostr') {
+  throw new Error('Route Nostr delivery through a transport plugin');
+}
+const prepared = await coco.paymentRequests.prepare(request, {
+  mintUrl,
+  amount: request.amount === undefined ? { amount: 100, unit: request.unit } : undefined,
+});
+// Retain prepared.sendOperation.id; review requirements, transport destination, and fees.
+// After user confirmation:
+const result = await coco.paymentRequests.execute(prepared);
+```
+
+The example supplies 100 units for an amountless request; use the app's validated amount input.
+An embedded amount is exact and must not be overridden with a different amount or unit.
+
+For `result.type === 'inband'`, the app delivers `result.token`; encode it with
+`coco.wallet.encodeToken()` for a text or QR transport. For HTTP, Coco submits the token to the
+request's destination; check `result.response.ok`. Delivery acknowledgement is distinct from
+recipient claim: the underlying Send Operation remains the authority for settlement.
+
+If HTTP delivery fails after token creation, retain and reconcile `prepared.sendOperation.id`.
+Apply the [send lifecycle](ecash-send.md) to cancellation, pending value, and reclaim; sending a
+fresh payment after a transport error can pay twice. For Nostr, establish the plugin's delivery
+path before preparation; core parses that transport but does not execute its delivery itself.
+
+## Create a request and claim an incoming payload
+
+```ts
+const request = await coco.paymentRequests.incoming.create({
+  amount: 100,
+  unit: 'sat',
+  mints: [mintUrl],
+  description: 'Coffee',
+  singleUse: true,
+});
+const requestToDisplay = request.encodedRequest;
+// When the app's inband transport receives a payload:
+const result = await coco.paymentRequests.incoming.claimPayload(request.id, encodedPayload, {
+  transport: 'inband',
+  transportMessageId: messageId,
+});
+```
+
+Requests are active immediately. Retain `request.id` and a stable transport message ID for
+redelivery; Coco validates and deduplicates payloads through the incoming request flow. Inspect
+`result.attempt.state`: a resolved `claimPayload()` can return a `rejected` attempt with an
+`error`. Report payment received only for a `finalized` attempt. A reusable request can remain
+active after a successful claim; the request's state is distinct from each attempt's outcome.
+
+Use `incoming.get(id)` / `incoming.list()` to reload requests. These reads do not recover
+interrupted attempts or their child Receive Operations. If a claim throws after its Receive
+Operation reaches `prepared` or `executing`, Coco retains the attempt for recovery; redelivery
+can then throw `OperationInProgressError` instead of retrying the receive. Reconcile through
+`await coco.paymentRequests.incoming.recovery.run()`, then reload the request and inspect the
+existing attempt through deduplicated redelivery. This recovery runs at startup and can also
+be invoked without restarting; it reconciles attempts, child Receive Operations,
+and request completion. Recovery returning does not guarantee finalization: keep unresolved
+attempts pending rather than treating an exception as a definite rejection or creating a new
+payment.
+
+Use `incoming.cancel(id)` to stop accepting future payloads; cancellation is not reversal of
+previously received value.
+
+Nostr receiving also requires a transport plugin to create the descriptor and ingest payloads.
+Incoming request creation with `nut10` and receiver-side enforcement of that requirement are not
+supported by core. Payer-side P2PK requirements are supported: read [P2PK](p2pk.md) when the
+parsed request carries one.
+
+**Done when:** the chosen mint and amount satisfy the request, delivery and settlement are shown
+separately, rejected attempts are distinguished from finalized claims, and interrupted attempts
+can be reconciled without creating duplicate payments.
+
+See [Payment Requests](https://cashubtc.github.io/coco/starting/payment-requests) for transport
+integration details.
+
+---
+
+## skills/coco-wallet/references/quote-operations.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/quote-operations.md
+
+# Shared mint and melt lifecycle
+
+Read for BOLT11, BOLT12, or onchain flows, together with the selected method's reference. These
+rules cover every method; method files supply request shapes and method-specific decisions.
+
+## Capabilities and identity
+
+Check the selected mint's capability for the direction, method, and unit before offering a payment.
+Use `coco.mint.checkPaymentMethodCapability({ mintUrl, operation, method, unit })`, where `operation`
+is `'mint'` or `'melt'`; inspect `supported`, `reason`, and any amount limits. Use
+`listPaymentMethodCapabilities({ mintUrl, operation, unit })` when building a method selector.
+A mint supporting one direction or method need not support another.
+
+Create canonical quotes with `coco.quotes.mint.create()` or `coco.quotes.melt.create()`, then pass
+the quote to the matching operation's `prepare()`. Quote lookups and refresh take
+`{ mintUrl, quoteId }`. Keep the operation ID separately for its execution, history, and recovery.
+Use `quotes.mint.listPending()` / `quotes.melt.listPending()` to rediscover observed quotes after
+restart, with an optional `{ method }` filter. Then load their associated operations; a quote
+without a local claim must not disappear just because the operation list is empty.
+
+## Mint completion
+
+A Mint Operation claims value from a quote into local proofs. Default background services observe
+payments and advance mint operations. Render success from `mint-op:finalized` or a persisted
+`finalized` operation; handle `mint-op:failed` for a terminal operation failure. A quote payment
+observation alone does not establish that local proofs were saved.
+
+Use `ops.mint.checkPayment(id)` for an explicit payment check on a pending operation and
+`ops.mint.refresh(id)` to reconcile its current state. Follow the main skill's event subscription
+and interruption rules, including loading current state when opening a resume screen.
+
+Mint Quote expiry is a deadline for initiating payments, not proof that already paid value is
+unclaimable. Continue reconciling paid work through Coco.
+
+## Reusable quote claims
+
+BOLT12 and onchain mint quotes can receive multiple payments and support multiple Mint Operations.
+Use `amountPaid` and `amountIssued` for cumulative quote accounting; these quotes have no BOLT11
+`state` field. Their difference is remote accounting, not necessarily locally claimable value:
+Coco also accounts for finalized operations and active reservations.
+
+With the default `processors.mintOperationProcessor.autoClaimMintQuotes: true`, Coco creates
+claims for available quote value automatically. With the default `batchMintQuotes: true`, quotes
+paid together may be claimed by one Batch Mint Operation. After a payment, discover the associated
+operations with `ops.mint.listByQuote({ mintUrl, quoteId })` and
+`ops.mint.batch.listByQuote({ mintUrl, quoteId })`, and track `mint-op:*` and `batch-mint-op:*`
+events. Keep the quote
+available for later payments after an individual operation finalizes.
+
+If the app must choose each claim amount, set
+`processors.mintOperationProcessor.autoClaimMintQuotes: false` in the session config. This setting
+applies to all mint methods in that Coco Session, including BOLT11. Watchers still observe payments,
+but quote updates no longer automatically create claims or advance existing pending Mint Operations.
+After the user selects an amount in the quote's unit:
+
+```ts
+const quote = await coco.quotes.mint.refresh({ mintUrl, quoteId });
+const pendingMint = await coco.ops.mint.prepare({ quote, amount: claimAmount });
+const result = await coco.ops.mint.execute(pendingMint.id);
+```
+
+`claimAmount` is a positive `AmountLike` in the stored quote's unit. Coco evaluates claimability
+when executing; a stale UI calculation cannot authorize issuance. An operation can remain pending
+while insufficient unreserved value is available. Resume that operation rather than preparing a
+replacement for every quote update. With auto-claim disabled, call `ops.mint.checkPayment(id)` or
+`ops.mint.refresh(id)` after later payments or quote updates to reconcile and advance the original
+pending operation. Apply this explicit reconciliation to other pending Mint Operations in the
+session too. Choose one session-wide claim policy so automatic claims and app-controlled partial
+claims do not compete for the same value.
+
+## Melt review and settlement
+
+Melt preparation reserves proofs. Before execution, show the destination, `prepared.amount`,
+`prepared.unit`, `prepared.fee_reserve`, and `prepared.swap_fee`. Call `ops.melt.cancel(id)` when
+the user abandons a prepared payment.
+
+`ops.melt.execute(id)` may return `pending` or `finalized`. Subscribe before executing to
+`melt-op:finalized` and `melt-op:rolled-back`, filtered by that operation ID, and handle an immediate
+finalized return too. Default background services settle pending melts. Use `ops.melt.refresh(id)`
+for explicit checks; let Coco's state-aware refresh/reclaim APIs determine whether pending funds
+can be released. Display `effectiveFee` and `changeAmount` on finalized operations when present.
+
+**Done when:** unsupported capabilities have a visible outcome, quote identity and operation IDs
+are used correctly, and both immediate and delayed settlement resolve the original operation.
+
+---
+
+## skills/coco-wallet/references/restore.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/restore.md
+
+# Wallet Import and Restore
+
+Reconstruct the Wallet Seed from the user's Wallet Recovery Material using the original
+derivation. Open its dedicated database and Coco Session, then call
+`coco.wallet.restore(mintUrl)` for each user-selected mint that may hold funds. Restore adds and
+trusts that mint, so obtain the mint choice before invoking it.
+
+Omit options to restore all advertised keyset units, or pass `{ units: ['usd'] }` as the second
+argument for a selected unit. Restore adds missing proofs and preserves existing proof state,
+operation ownership, and the output counter's high-water mark. Keysets commit independently:
+if the call rejects after a keyset failure, earlier successful keysets remain committed. Reload
+balances and show partial progress rather than treating the whole Restore as rolled back.
+
+Newly discovered proofs reported as `PENDING` by the mint remain locally `pending` and contribute
+to none of spendable, reserved, or total balances. Repeat `wallet.restore()` to reconcile them:
+unowned pending proofs become ready on `UNSPENT` or spent on `SPENT`. Automatic watching of these
+restored pending proofs is not implemented in the current source. Explain that a restored balance
+can remain unavailable and provide an explicit recheck action. Preserve existing operation ownership
+by using Coco's APIs; a pending proof is not the same as an unclaimed outgoing Send token.
+
+Wallet Import establishes identity; Restore reconstructs proofs from deterministic secrets and
+mint state. Startup Operation Recovery instead reconciles local in-flight operations. Keep these
+as distinct UI actions. A seed backup alone does not identify every mint or reconstruct all local
+history and non-deterministic/imported secrets; preserve the mint list and describe backup limits.
+
+To transfer a different seed's funds into the already open Wallet, use [Sweep](sweep.md).
+
+See [BIP39 and Restore](https://cashubtc.github.io/coco/pages/bip39).
+
+**Done when:** the imported identity uses the original seed derivation, Restore runs against
+the selected mints and units, partial failures preserve displayed progress, and unavailable restored
+proofs have a recheck path distinct from Operation Recovery.
+
+---
+
+## skills/coco-wallet/references/sweep.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/sweep.md
+
+# Sweep another Wallet Seed
+
+Use Sweep to exchange a source Wallet Seed's available proofs into the current Wallet. Use
+[Wallet Import and Restore](restore.md) when reopening the source Wallet under its own identity.
+The destination Coco Session keeps its existing `seedGetter`; pass the source seed only to Sweep.
+Obtain approval for the selected mint: Sweep adds and trusts it automatically.
+
+```ts
+const report = await coco.wallet.sweep(mintUrl, sourceSeed, { units: ['sat'] });
+for (const result of report.keysets) {
+  if (result.status === 'transferred') {
+    // Show result.received and result.fee in result.unit; retain result.receiveOperationId.
+  } else if (result.status === 'unresolved') {
+    const operation = await coco.ops.receive.get(result.receiveOperationId);
+    // Resume this Receive operation before offering another Sweep of the same source.
+  }
+  // Render every other status and any result.pending observations as described below.
+}
+```
+
+Omit `units` to process all advertised keyset units, or use the user's unit selection. Sweep
+executes exchanges immediately; confirm the source, destination Wallet, mint, and unit scope
+before calling it. There is no public prepare/confirm stage for reviewing each exchange's exact fee.
+Amounts in the report are `Amount` values scoped to each keyset's unit; display them with
+`.toString()` and keep different units separate.
+
+## Interpret the complete report
+
+Once keyset processing starts, the promise resolves with a `SweepReport` even if every keyset
+fails or remains unresolved. Input validation and mint setup can still reject before a report
+exists. Inspect every result rather than treating promise resolution as successful transfer:
+
+| Status        | UI and follow-up                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `transferred` | Show net `received`, `fee`, and the ordinary Receive operation/history entry.                                       |
+| `noop`        | Discovery found no available or pending value.                                                                      |
+| `skipped`     | `reason: 'pending'` means no inputs are currently available; `reason: 'uneconomic'` includes `available` and `fee`. |
+| `failed`      | Show the keyset failure; retain `receiveOperationId` when available. Other keysets may have succeeded.              |
+| `unresolved`  | Keep the Receive ID and reconcile it through `ops.receive.get()`, `refresh()`, or recovery before retrying.         |
+
+`pending: { count, amount }` is present after successful discovery, including alongside a
+successful transfer or later failure. Pending proofs are skipped; spent proofs are excluded.
+A later Sweep can discover newly available value, but it can also rediscover inputs belonging
+to an unresolved Receive. Reconcile existing exchanges first; separate Sweep calls are not
+automatically deduplicated against them.
+
+Receive owns exchange settlement and Operation Recovery. Startup recovery can reconcile submitted
+exchanges; it does not resume Sweep discovery or unvisited keysets. Prepared Receive operations
+still need the normal execute/cancel decision. Earlier keyset transfers survive a later failure.
+Read [Receive ecash](ecash-receive.md) for the operation lifecycle.
+
+**Done when:** the UI reports every keyset outcome and skipped amount, preserves unit boundaries,
+and an interrupted exchange resumes its Receive operation before any source is swept again.
+
+---
+
+## skills/coco-wallet/references/wallet-basics.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-wallet/references/wallet-basics.md
+
+# Wallet basics
+
+Read before implementing wallet features. Examples assume an initialized `coco`, a chosen
+`mintUrl`, and validated inputs. The app supplies review and confirmation between API calls.
+
+## Mint trust
+
+Use `coco.mint.addMint(mintUrl)` to retain a Known Mint and inspect its information. After the
+user approves it, call `coco.mint.trustMint(mintUrl)`. An explicitly chosen and approved mint can
+be added with `{ trusted: true }`. Discover the selection with `getAllTrustedMints()`.
+
+Trust is an explicit user decision before wallet operations. A mint URL supplied by a token, QR
+code, or payment request is not approval to trust it.
+
+For revocation, call `coco.mint.untrustMint(mintUrl)` and refresh the selection. Revocation retains
+the Known Mint and Wallet records; it does not cancel or reverse existing operations. Reconcile
+existing work through its operation API and surface any trust requirement instead of silently
+restoring trust. For a mint requiring login, also read [Mint authentication](auth.md).
+
+## Background progress
+
+Coco starts its watchers and processors by default. Quote watchers observe and persist mint
+state; processors advance quote-backed operations from those observations. The proof-state
+watcher tracks the proofs of pending Sends, so a recipient's claim of an outgoing token completes
+that Send. A payment observation and a finalized wallet operation are separate milestones: render
+completion from the operation's persisted state.
+
+When changing defaults, controlling background work, or diagnosing stalled operations, read
+[Background services](background-services.md).
+
+## Amounts, balances, and history
+
+For APIs accepting `UnitAmountLike`, such as `ops.send.prepare()` and `quotes.mint.create()`,
+bare amounts default to sats when no explicit or contextual unit is supplied. Use unit-coupled
+inputs such as `{ amount: 5, unit: 'usd' }` on those APIs to select a custom unit.
+
+`ops.mint.prepare({ quote, amount })` instead accepts `AmountLike` and derives the unit from the
+canonical stored quote. With a USD quote, `{ quote: usdQuote, amount: 25 }` means 25 USD units.
+Pass the amount alone in that field; a unit-coupled object is not accepted. Label and validate
+the mint amount using the quote's unit.
+
+Validate positive integer amounts in the selected unit; retain Coco's `Amount` representation
+for arithmetic and use `.toString()` for display rather than coercing large values through
+JavaScript `number`.
+
+```ts
+const byMint = await coco.wallet.balances.byMint();
+const balance = byMint[mintUrl];
+const spendableText = balance?.spendable.toString() ?? '0';
+const history = await coco.history.getPaginatedHistory(0, 25);
+```
+
+Balance snapshots contain `spendable`, `reserved`, and `total`. Check spendable funds at the
+selected mint; another mint's funds do not cover that payment. Preparation remains authoritative
+if a displayed balance becomes stale. Refresh balance/history views from Coco events.
+
+For multiple units, read [Multi-Unit Support](https://cashubtc.github.io/coco/pages/multi-unit-support).
+Use `byMintAndUnit()` / `totalByUnit()` and show totals separately by unit. The default `byMint()`
+and `total()` views are sat-scoped.
+
+---
+
+## Coco Browser Wallet
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-browser-wallet/SKILL.md
+
+---
+name: coco-browser-wallet
+description: Integrate Coco wallets into browser apps. Use for IndexedDB persistence, client-only session lifecycle, tab coordination, or Coco React providers and hooks.
+license: MIT
+metadata:
+  version: "1.0.0"
+  upstream: "https://github.com/cashubtc/coco/tree/81e3067756d4bc38d635c4ace18b2d8e4ac91e2f/skills/coco-browser-wallet"
+---
+
+# Coco wallets in the browser
+
+This is a development guide. Use only synthetic or isolated test wallets for validation. Never read, print, or transmit real seeds or bearer tokens, initiate a real payment, or open a production wallet while following examples.
+
+## Load the shared workflow
+
+Before implementing, confirm that `coco-wallet` is available through the agent's installed skill
+catalog or its [sibling entry point](../coco-wallet/SKILL.md). If it is missing, tell the operator
+that `coco-wallet` is required and stop before implementing wallet behavior. Ask the operator to
+provide the complete skill, including its references, from the same Coco revision as this skill.
+Do not fetch or install the dependency automatically.
+
+When available, load `coco-wallet` for Wallet identity, public APIs, mint trust, amounts, wallet
+flows, Operation Recovery, and common verification. If already loaded, continue that workflow
+with the browser requirements below.
+
+## Browser packages and bootstrap
+
+Use `@cashu/coco-indexeddb` as the persistent adapter. Add `@cashu/coco-react` for React apps and
+check its React peer range before installing. Keep the framework's existing client entry point.
+
+Initialize from a client-only bootstrap after the wallet is unlocked. Keep IndexedDB, seed access,
+and the Coco Session out of server rendering and server request handlers.
+
+```ts
+import { initializeCoco } from '@cashu/coco-core';
+import { IndexedDbRepositories } from '@cashu/coco-indexeddb';
+
+const repo = new IndexedDbRepositories({ name: walletDatabaseName });
+const coco = await initializeCoco({ repo, seedGetter });
+```
+
+The database name selects this Wallet's IndexedDB database. Browser WebSocket support is detected
+by Coco automatically.
+
+The application owns the database lifecycle. `coco.dispose()` stops session resources without
+closing IndexedDB, including when called by the React provider. Retain `repo` alongside the
+session, then call `repo.db.close()` after session disposal when the application no longer needs
+that connection.
+
+**Done when:** browser entry points use the selected adapter, and server rendering can run without
+accessing browser storage or creating a Coco Session.
+
+## Browser ownership and seed access
+
+Use the shared workflow's session owner across navigation and framework remounts. Choose one
+owning browser tab or implement explicit coordination; Coco events alone do not synchronize
+another tab's UI.
+
+Keep seed and bearer-token values out of URLs and server props. `localStorageSeedGetter()` from
+`@cashu/coco-react` stores the seed unencrypted in localStorage, where JavaScript running on the
+same origin can read or replace it. Choose this helper or another seed-storage approach based on
+the app's security requirements. The helper requires Web Locks in a secure browser context and
+does not create a mnemonic backup; provide a recovery flow appropriate to the app.
+
+For React lifecycle and hook wiring, read [React integration](references/react.md).
+
+**Done when:** remounts and wallet switching follow the shared disposal rules, and the selected tab
+policy controls which context can operate the Wallet.
+
+## Browser verification
+
+Alongside the shared wallet checks, exercise browser-specific behavior:
+
+- Reload reopens the intended IndexedDB database; denied or unavailable storage surfaces an error.
+- Initialization and teardown work under the framework's development remount behavior.
+- A second tab follows the chosen ownership policy and refreshes any displayed wallet state.
+- For apps with server rendering, the server build and render do not access browser-only APIs.
+
+**Done when:** the browser checks and shared wallet checks pass for the requested flows, with any
+untested browser or live-mint behavior identified in the handoff.
+
+---
+
+## skills/coco-browser-wallet/references/react.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/coco-browser-wallet/references/react.md
+
+# React integration
+
+Use `@cashu/coco-react` with compatible core and React peer versions. Place the provider in a
+client-only wallet subtree after unlock. Keep the repository and seed getter stable for that
+Wallet's lifetime.
+
+## Choose the session owner
+
+Let the provider own initialization and disposal when the React subtree owns the session:
+
+```tsx
+import { CocoInitializationError, type CocoConfig } from '@cashu/coco-core';
+import { CocoCashuProvider } from '@cashu/coco-react';
+import type { ReactNode } from 'react';
+
+export function WalletRoot({ config, children }: { config: CocoConfig; children: ReactNode }) {
+  return (
+    <CocoCashuProvider
+      config={config}
+      fallback={<p>Opening wallet…</p>}
+      errorFallback={(error) => (
+        <p>
+          {error instanceof CocoInitializationError && error.cleanupState === 'unconfirmed'
+            ? 'Wallet cleanup is incomplete. End the previous runtime before reopening this wallet.'
+            : 'Could not open this wallet. Resolve the reported error before retrying.'}
+        </p>
+      )}
+    >
+      {children}
+    </CocoCashuProvider>
+  );
+}
+```
+
+Pass `{ repo: new IndexedDbRepositories({ name: walletDatabaseName }), seedGetter }` from the
+stable client bootstrap as `config`. The provider calls `initializeCoco()`. Its config is
+initial-only: intentionally remount with a new React `key` when changing Wallets, coordinating
+teardown through the session owner.
+
+The error fallback does not retry initialization. Apply the shared skill's cleanup-state rules
+before offering a remount/retry action, and surface the error through the app's diagnostic UI
+without exposing wallet secrets. Provider unmount starts asynchronous disposal but exposes no
+awaitable teardown handle. When switching Wallets or closing IndexedDB requires confirmed teardown,
+use the app-owned session path below so the owner can await `dispose()` before closing the database.
+
+If the app already owns an initialized Coco Session, pass `manager={coco}` instead of `config`.
+The app retains responsibility for calling `dispose()` in that mode. Choose one ownership path
+for a session.
+
+## Choose a hook
+
+`CocoCashuProvider` supplies the manager, mint, and balance providers used below. For custom
+composition, load the [Providers guide](https://cashubtc.github.io/coco/pages/react-providers).
+
+| Need                                                       | Hook                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Access the core APIs on the existing session               | `useManager()`                                                                          |
+| List Known Mints and manage trust                          | `useMints()`                                                                            |
+| List Trusted Mints and manage trust                        | `useTrustedMints()`                                                                     |
+| Query balances with optional mint, unit, and trust filters | `useBalances(scope?)`                                                                   |
+| Query balances for Trusted Mints                           | `useTrustedBalance()`                                                                   |
+| Read the balance provider's existing snapshot              | `useBalanceContext()`                                                                   |
+| Browse history by page or load more                        | `usePaginatedHistory(pageSize?)`                                                        |
+| Bind an ecash send or receive                              | `useSendOperation(initialOperationOrId?)`, `useReceiveOperation(initialOperationOrId?)` |
+| Bind a quote-backed mint or melt                           | `useMintOperation(initialOperationOrId?)`, `useMeltOperation(initialOperationOrId?)`    |
+
+`useBalanceContext()` consumes the provider's snapshot; `useBalances(scope?)` owns a separate
+query/subscription and returns a `refresh()` action. Use the scoped hook when the view needs its
+own filters. Consult [Hooks](https://cashubtc.github.io/coco/pages/react-hooks) and the installed
+declarations for individual return values and action signatures.
+
+## Bind UI to operations
+
+Use `useSendOperation`, `useReceiveOperation`, `useMintOperation`, and `useMeltOperation` for their
+respective flows. Each hook owns one local operation binding:
+
+- `prepare(input)` creates and binds an operation. Once bound, call `execute()`, `cancel()`,
+  `refresh()`, or the other supported follow-up actions without an operation ID.
+- Render durable state from `currentOperation`. `executeResult` contains execute-specific data,
+  including a send's Token object. Obtain `const coco = useManager()` at the top level of the
+  component and encode the returned token with `coco.wallet.encodeToken(token)`.
+- `isLoading`, `status`, and `error` describe the local async action, not settlement. Disable
+  conflicting buttons while loading and catch rejected action promises in event handlers.
+- For a resume screen, pass the persisted operation or ID as the initial hook argument. That
+  argument is initial-only; remount with a new key to switch operations.
+  For a resumed send, check `currentOperation?.state === 'pending'` and that
+  `currentOperation.token` exists before encoding it with `coco.wallet.encodeToken()` for delivery.
+  `executeResult` is local hook state and is not restored after reload. The persisted token is the
+  canonical copy for P2PK sends.
+- `reset()` clears the local binding. Cancel an eligible prepared operation through its action
+  before resetting when the user intends to abandon it; resetting alone leaves durable work.
+
+The operation hooks observe operation events; app-level polling is unnecessary for ordinary
+state updates.
+
+## Use core APIs for flows without dedicated hooks
+
+Call `const coco = useManager()` at the top level of the component, then use that session from
+event handlers or effects. These flows have no dedicated React hooks; apply their shared guidance:
+
+- `coco.quotes` for quote creation, import, lookup, listing, and refresh. Read
+  [Shared mint and melt lifecycle](../../coco-wallet/references/quote-operations.md), then pass a
+  quote to `useMintOperation().prepare()` or `useMeltOperation().prepare()` through the hook
+  instance already created at the component's top level.
+- `coco.auth` for [Mint authentication](../../coco-wallet/references/auth.md).
+- `coco.wallet.restore()` and `coco.wallet.sweep()` for
+  [Restore](../../coco-wallet/references/restore.md) and [Sweep](../../coco-wallet/references/sweep.md).
+- `coco.paymentRequests` for [Payment requests](../../coco-wallet/references/payment-requests.md).
+- `coco.keyring` for spending-key management described in [P2PK](../../coco-wallet/references/p2pk.md).
+  Locked sends and receives still use the ordinary operation hooks.
+
+Own loading/error state and relevant event subscriptions for these direct API calls. Reading
+`useManager()` alone does not subscribe the component to their results. Reuse the shared skill's
+reconciliation and cleanup rules.
+
+## Render balances by unit
+
+`useBalances(scope?)` accepts `mintUrls`, `units`, and `trustedOnly`. Its `balances` include
+`byMintAndUnit[mintUrl][unit]` for mint-specific rows and `totalByUnit[unit]` for totals per unit.
+For example, within a component:
+
+```tsx
+import { useBalances } from '@cashu/coco-react';
+
+export function UnitBalances({ mintUrl }: { mintUrl: string }) {
+  const { balances } = useBalances({
+    mintUrls: [mintUrl],
+    units: ['sat', 'usd'],
+    trustedOnly: true,
+  });
+  return (
+    <ul>
+      {Object.entries(balances.totalByUnit).map(([unit, balance]) => (
+        <li key={unit}>
+          {balance.spendable.toString()} {unit}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Omit `units` to load all units into the unit-indexed views. The convenience `byMint` and `total`
+views default to sats; with one explicit unit they use that unit. With multiple explicit units,
+`byMint` is empty and `total` is a zero sat placeholder: render the unit-indexed views instead.
+Each snapshot exposes `spendable`, `reserved`, and `total` as `Amount` values. Display amounts with
+`.toString()` and keep units separate rather than summing them together.
+
+`useTrustedBalance()` applies `{ trustedOnly: true }` and returns the same structured shape;
+use `useBalances({ trustedOnly: true, units: [...] })` when explicit unit filters are needed.
 
 ---
 

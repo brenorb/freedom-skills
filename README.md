@@ -65,6 +65,8 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
+| [`coco-wallet`](skills/coco-wallet/) | Build Cashu wallets with Coco, from ecash transfers to operation recovery. |
+| [`coco-browser-wallet`](skills/coco-browser-wallet/) | Integrate Cashu wallets into browser apps with Coco. |
 
 ### Privacy, safety, and resilience
 
