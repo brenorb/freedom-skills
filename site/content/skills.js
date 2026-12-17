@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -117,6 +117,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@moneydevkit/agent-wallet",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-agent-wallet"
+    },
+    {
+      "slug": "blink-wallet",
+      "name": "Blink Wallet",
+      "category": "money",
+      "summary": "Check balances and invoice status in a Blink custodial wallet.",
+      "tagline": "Check Blink balances and prepare Lightning workflows with limited permissions.",
+      "example_prompt": "Show the balances of my Blink staging wallets.",
+      "tool": "Blink CLI",
+      "upstream": "https://github.com/blinkbitcoin/blink-skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/blink-wallet"
     },
     {
       "slug": "mdk-l402-api",
