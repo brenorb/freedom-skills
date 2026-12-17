@@ -319,6 +319,44 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "npx (Node.js); a wallet created with agent-wallet init",
     "music": null
   },
+  "cashu-wallet": {
+    "slug": "cashu-wallet",
+    "install": "npx skills add brenorb/freedom-skills -s cashu-wallet",
+    "what_for": "Inspect an existing Cashu wallet, request Lightning invoices, and guide ecash transfers without exposing bearer tokens.",
+    "prompts": [
+      "Which mints are configured in my dedicated Cashu wallet?",
+      "Show my Cashu balance by mint.",
+      "Help me create a Lightning invoice for 1,000 sats on my selected mint.",
+      "Help me check a Cashu invoice that timed out without paying twice."
+    ],
+    "demo": {
+      "prompt": "Help me create a Lightning invoice for 1,000 sats on my selected mint.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: cashu-wallet."
+        },
+        {
+          "kind": "check",
+          "text": "Verify the dedicated wallet, the selected mint, and the amount in sats."
+        },
+        {
+          "kind": "confirm",
+          "text": "Create this 1,000-sat invoice on the selected mint?",
+          "action": "Create invoice"
+        }
+      ],
+      "result": "After approval, create an invoice without paying or forwarding it."
+    },
+    "caveats": [
+      "A mint is a custodian; adding a mint changes trust.",
+      "Upstream can initialize or migrate wallet state even when asked to inspect it.",
+      "The upstream receive command can trust an unknown mint automatically.",
+      "Keep seeds and bearer tokens out of the agent session."
+    ],
+    "needs": "An operator-installed Cashu Wallet CLI and an approved dedicated wallet home.",
+    "music": null
+  },
   "mdk-l402-api": {
     "slug": "mdk-l402-api",
     "install": "npx skills add brenorb/freedom-skills -s mdk-l402-api",
