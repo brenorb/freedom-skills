@@ -319,6 +319,42 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "npx (Node.js); a wallet created with agent-wallet init",
     "music": null
   },
+  "pls": {
+    "slug": "pls",
+    "install": "npx skills add brenorb/freedom-skills -s pls",
+    "what_for": "Rehearse or coordinate a two-client Bitcoin agreement with a mutually chosen referee.",
+    "prompts": [
+      "Show me how a PLS escrow works using a disposable offline demo.",
+      "Draft escrow terms for a service with a deadline and a mutually chosen referee.",
+      "What should I verify before funding a PLS agreement myself?"
+    ],
+    "demo": {
+      "prompt": "Show me how a PLS escrow works using a disposable offline demo.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: pls."
+        },
+        {
+          "kind": "check",
+          "text": "Use a fresh private directory and the operator-installed CLI."
+        },
+        {
+          "kind": "confirm",
+          "text": "Run a local rehearsal with disposable keys and no funds?",
+          "action": "Rehearse"
+        }
+      ],
+      "result": "Verify the synthetic contract offline and summarize the possible settlements."
+    },
+    "caveats": [
+      "For initial evaluation, prefer offline regtest with disposable keys and no funds.",
+      "The upstream skill includes a network installer and live operations; review the installer separately and approve live actions explicitly.",
+      "Contracts with the same participants and quorum can share a collateral address."
+    ],
+    "needs": "PLS CLI v0.2.0. Prefer an operator-installed CLI and a fresh private temporary directory for offline practice.",
+    "music": null
+  },
   "mdk-l402-api": {
     "slug": "mdk-l402-api",
     "install": "npx skills add brenorb/freedom-skills -s mdk-l402-api",

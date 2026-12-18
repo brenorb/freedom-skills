@@ -22,6 +22,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 
 - [btcdeb](skills/btcdeb/SKILL.md): Write, compile, execute, and debug Bitcoin Script with btcdeb, btcc, and experimental Taproot tools.
 - [Agent wallet](skills/mdk-agent-wallet/SKILL.md): Self-custodial agent wallets for Lightning payments, balances, payment history, and L402 access.
+- [Private Law Society](skills/pls/SKILL.md): Practice and coordinate Private Law Society Bitcoin escrow with the PLS CLI.
 - [Paid APIs \(L402\)](skills/mdk-l402-api/SKILL.md): Paid Next.js or Express APIs using HTTP 402 and Money Dev Kit Lightning payment flows.
 - [Money Dev Kit MCP](skills/mdk-mcp/SKILL.md): Connections between coding agents and Money Dev Kit MCP servers.
 - [Next.js checkout](skills/mdk-nextjs-checkout/SKILL.md): Money Dev Kit Lightning checkout in Next.js App Router applications.
