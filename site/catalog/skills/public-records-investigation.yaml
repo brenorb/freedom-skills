@@ -1,0 +1,33 @@
+category: research
+order: 16
+name: Public-records investigation
+version_source: independent
+tagline: Trace corporate ownership and public contracts with verifiable sources.
+summary: Build a dated evidence trail from open registries and public contract records.
+readme: Trace corporate ownership and public contracts with a source-backed evidence ledger.
+upstream: https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/research/osint-investigation
+example_prompt: "Build an evidence timeline from these fictional company filings and contract notices."
+what_for: Trace corporate and procurement records without equating name matches with proof.
+needs: Public or user-supplied records; no CLI or API keys.
+prompts:
+- "Build an evidence timeline from these fictional company filings and contract notices."
+- "Show which public records establish control of this organization at the award date."
+- "Check whether these two company records describe the same legal entity."
+caveats:
+- Public registry coverage varies by jurisdiction.
+- A name match or offshore listing does not prove identity or misconduct.
+- Do not send confidential leads or personal information to external services.
+demo:
+  prompt: "Build an evidence timeline from these fictional company filings and contract notices."
+  steps:
+  - kind: match
+    text: Match the question to public-records investigation.
+  - kind: check
+    text: Compare identifiers, jurisdiction, and effective dates across the supplied records.
+  - kind: caveat
+    text: Keep a similar name with a different company number separate.
+  - kind: confirm
+    text: Save the corroborated facts and open questions to an evidence report?
+    action: Save
+  result: A dated timeline with links and unresolved leads kept separate.
+music: null
