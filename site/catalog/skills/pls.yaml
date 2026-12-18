@@ -1,0 +1,33 @@
+category: money
+order: 17
+name: Private Law Society
+tagline: Rehearse Bitcoin escrow offline and draft clear terms with a chosen referee.
+summary: Use the PLS CLI for a synthetic offline escrow rehearsal and prepare terms for human review.
+readme: Rehearse Private Law Society Bitcoin escrow offline or draft terms for human review.
+tool: PLS CLI
+upstream: https://github.com/MiguelMedeiros/pls-agent
+version_source:
+  tool: "0.2.0"
+example_prompt: "Show me how a PLS escrow works using a disposable offline demo."
+what_for: Practice a two-client, one-referee Bitcoin agreement and understand its possible outcomes without using funds.
+needs: Operator-installed PLS CLI v0.2.0 and a fresh private temporary directory for the optional demo.
+prompts:
+  - "Show me how a PLS escrow works using a disposable offline demo."
+  - "Draft escrow terms for a service with a deadline and a mutually chosen referee."
+  - "What should I verify before funding a PLS agreement myself?"
+caveats:
+  - Practice uses regtest and disposable keys, never the user's wallet.
+  - Installation, live messaging, signing and funding are not agent actions.
+  - Contracts with the same participants and quorum can share a collateral address.
+demo:
+  prompt: "Show me how a PLS escrow works using a disposable offline demo."
+  steps:
+    - kind: match
+      text: "Recognized the skill: pls."
+    - kind: check
+      text: Use a fresh private directory and the operator-installed CLI.
+    - kind: confirm
+      text: Run a local rehearsal with disposable keys and no funds?
+      action: Rehearse
+  result: Verify the synthetic contract offline and summarize the possible settlements.
+music: null
