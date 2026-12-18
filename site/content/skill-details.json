@@ -2288,5 +2288,45 @@
     ],
     "needs": "Node.js or Rust; network access to read the references; Postgres for a local pubky-testnet",
     "music": null
+  },
+  "fsearch": {
+    "slug": "fsearch",
+    "install": "npx skills add brenorb/freedom-skills -s fsearch",
+    "what_for": "",
+    "prompts": [
+      "Find README files in this Mac workspace.",
+      "Find the definition of buildIndex in this checkout."
+    ],
+    "demo": {
+      "prompt": "Find README files in this Mac workspace.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Use the user-selected workspace and its existing approved index."
+        },
+        {
+          "kind": "run",
+          "text": "Search from the workspace directory.",
+          "cmd": "fsearch --json 'README in:. limit:20'"
+        },
+        {
+          "kind": "check",
+          "text": "Discard results outside the workspace."
+        },
+        {
+          "kind": "confirm",
+          "text": "Confirm the scope before opening any results.",
+          "action": "Review"
+        }
+      ],
+      "result": "Workspace-relative matches without changing the daemon configuration."
+    },
+    "caveats": [
+      "Query scope does not limit the daemon's index.",
+      "Requires an already-running index accepted by the operator.",
+      "Use scoped search when the index is unavailable or incomplete."
+    ],
+    "needs": "macOS and an existing, approved fsearch v0.2.2 daemon.",
+    "music": null
   }
 }

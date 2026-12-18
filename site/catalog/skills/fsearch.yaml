@@ -1,0 +1,31 @@
+category: developer
+order: 900
+name: fsearch
+tagline: Find files and code in a chosen Mac workspace using an existing index.
+readme: Search filenames, text and symbols locally within a selected Mac workspace.
+version_source:
+  tool: "0.2.2"
+example_prompt: "Find README files in this Mac workspace."
+prompts:
+  - "Find README files in this Mac workspace."
+  - "Find the definition of buildIndex in this checkout."
+caveats:
+  - "Query scope does not limit the daemon's index."
+  - "Requires an already-running index accepted by the operator."
+  - "Use scoped search when the index is unavailable or incomplete."
+needs: "macOS and an existing, approved fsearch v0.2.2 daemon."
+demo:
+  prompt: "Find README files in this Mac workspace."
+  steps:
+    - kind: match
+      text: "Use the user-selected workspace and its existing approved index."
+    - kind: run
+      text: "Search from the workspace directory."
+      cmd: "fsearch --json 'README in:. limit:20'"
+    - kind: check
+      text: "Discard results outside the workspace."
+    - kind: confirm
+      text: "Confirm the scope before opening any results."
+      action: "Review"
+  result: "Workspace-relative matches without changing the daemon configuration."
+music: null

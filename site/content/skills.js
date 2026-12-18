@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 15
+      "count": 16
     }
   ],
   "skills": [
@@ -535,6 +535,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@synonymdev/pubky (JS/WASM) or the pubky Rust crate",
       "upstream": "https://github.com/pubky/agent-skills",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/pubky"
+    },
+    {
+      "slug": "fsearch",
+      "name": "fsearch",
+      "category": "developer",
+      "summary": "Find filenames, literal text, and symbols within a user-selected macOS workspace using an existing fsearch index. Use for fast local lookup on a Mac that already has a trusted fsearch daemon, not for whole-device discovery or provisioning.",
+      "tagline": "Find files and code in a chosen Mac workspace using an existing index.",
+      "example_prompt": "Find README files in this Mac workspace.",
+      "tool": "",
+      "upstream": "https://github.com/noahdunnagan/fsearch",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/fsearch"
     }
   ],
   "connectors": [
