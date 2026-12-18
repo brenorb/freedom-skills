@@ -1,0 +1,33 @@
+category: privacy
+order: 35
+name: OSS Forensics
+version_source: independent
+tagline: Trace suspicious repository changes without running the code.
+summary: Compare authorized source, release records, and attestations for supply-chain review.
+readme: Documents repository and release provenance with a minimal, redacted evidence trail.
+tool: Git
+upstream: https://github.com/NousResearch/hermes-agent/tree/9564a336dc15e5465cf80c7b2cde0e684e4391e0/optional-skills/security/oss-forensics
+example_prompt: "Compare the publishing workflow with the last approved release and show what changed."
+what_for: Build a source-backed timeline for suspicious open-source repository or release changes.
+needs: An authorized checkout or repository compare and release records
+prompts:
+- "Compare the publishing workflow with the last approved release and show what changed."
+- "Check whether this release matches the approved source revision and record the evidence gaps."
+caveats:
+- Never executes repository code or attempts to recover hidden or deleted commits.
+- Keeps private evidence local and separates observations from hypotheses.
+demo:
+  prompt: "Compare the publishing workflow with the last approved release and show what changed."
+  steps:
+  - kind: match
+    text: Recognize a defensive release provenance review.
+  - kind: run
+    cmd: git diff --no-ext-diff --no-textconv --name-status BASE HEAD --
+    text: Compare the two verified source revisions without executing their code.
+  - kind: check
+    text: Match the change with the review, release, and attestation records.
+  - kind: confirm
+    text: Review the redacted timeline and evidence gaps.
+    action: Review
+  result: A redacted timeline that separates confirmed changes from unverified explanations.
+music: null
