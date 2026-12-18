@@ -36,7 +36,7 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -337,6 +337,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Python stdlib",
       "upstream": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel"
+    },
+    {
+      "slug": "public-records-investigation",
+      "name": "Public-records investigation",
+      "category": "research",
+      "summary": "Build a dated evidence trail from open registries and public contract records.",
+      "tagline": "Trace corporate ownership and public contracts with verifiable sources.",
+      "example_prompt": "Build an evidence timeline from these fictional company filings and contract notices.",
+      "tool": "",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/research/osint-investigation",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/public-records-investigation"
     },
     {
       "slug": "fast-transcript",
