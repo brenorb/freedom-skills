@@ -320,7 +320,7 @@
   "pls": {
     "slug": "pls",
     "install": "npx skills add brenorb/freedom-skills -s pls",
-    "what_for": "Practice a two-client, one-referee Bitcoin agreement and understand its possible outcomes without using funds.",
+    "what_for": "Rehearse or coordinate a two-client Bitcoin agreement with a mutually chosen referee.",
     "prompts": [
       "Show me how a PLS escrow works using a disposable offline demo.",
       "Draft escrow terms for a service with a deadline and a mutually chosen referee.",
@@ -346,11 +346,11 @@
       "result": "Verify the synthetic contract offline and summarize the possible settlements."
     },
     "caveats": [
-      "Practice uses regtest and disposable keys, never the user's wallet.",
-      "Installation, live messaging, signing and funding are not agent actions.",
+      "For initial evaluation, prefer offline regtest with disposable keys and no funds.",
+      "The upstream skill includes a network installer and live operations; review the installer separately and approve live actions explicitly.",
       "Contracts with the same participants and quorum can share a collateral address."
     ],
-    "needs": "Operator-installed PLS CLI v0.2.0 and a fresh private temporary directory for the optional demo.",
+    "needs": "PLS CLI v0.2.0. Prefer an operator-installed CLI and a fresh private temporary directory for offline practice.",
     "music": null
   },
   "mdk-l402-api": {
