@@ -36,7 +36,7 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -359,6 +359,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "qmd",
+      "name": "QMD",
+      "category": "research",
+      "summary": "Search a user-approved local Markdown collection with QMD and cite the original notes or transcripts.",
+      "tagline": "Find evidence in a chosen local Markdown collection.",
+      "example_prompt": "Find the meeting decision in my approved local notes collection.",
+      "tool": "",
+      "upstream": "https://github.com/tobi/qmd",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/qmd"
     },
     {
       "slug": "loopky",

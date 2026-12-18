@@ -1419,6 +1419,46 @@
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "qmd": {
+    "slug": "qmd",
+    "install": "npx skills add brenorb/freedom-skills -s qmd",
+    "what_for": "",
+    "prompts": [
+      "Find the meeting decision in my approved local notes collection.",
+      "Find notes mentioning this project and cite the lines."
+    ],
+    "demo": {
+      "prompt": "Find the meeting decision in my approved local notes collection.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Use QMD to search only the approved collection."
+        },
+        {
+          "kind": "run",
+          "text": "Search for the meeting decision.",
+          "cmd": "qmd search \"meeting decision\" -c approved-notes -n 5"
+        },
+        {
+          "kind": "check",
+          "text": "Open the matching source and cite the relevant lines."
+        },
+        {
+          "kind": "confirm",
+          "action": "Index",
+          "text": "Confirm before creating or refreshing an index."
+        }
+      ],
+      "result": "A short answer grounded in the selected local notes."
+    },
+    "caveats": [
+      "Search only the approved collection.",
+      "The index is a sensitive copy of source text.",
+      "Keyword search needs no model download; semantic setup needs approval."
+    ],
+    "needs": "QMD CLI and an existing approved Markdown collection.",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
