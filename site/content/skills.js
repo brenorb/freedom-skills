@@ -12,7 +12,7 @@ window.FREEDOM_SKILLS = {
       "id": "communication",
       "name": "Communication and coordination",
       "blurb": "Talk privately, coordinate without platforms.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "money",
@@ -95,6 +95,17 @@ window.FREEDOM_SKILLS = {
       "tool": "signal-cli",
       "upstream": "https://github.com/AsamK/signal-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/signal-cli"
+    },
+    {
+      "slug": "ghostly",
+      "name": "Ghostly",
+      "category": "communication",
+      "summary": "Use the official Ghostly CLI for chats, files, and status cards from a dedicated agent profile.",
+      "tagline": "Connect a dedicated agent profile to Ghostly's peer-to-peer messenger.",
+      "example_prompt": "Check whether my dedicated Ghostly agent is online, without sending a message.",
+      "tool": "Ghostly CLI",
+      "upstream": "https://github.com/MiguelMedeiros/ghostly",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/ghostly"
     },
     {
       "slug": "btcdeb",
