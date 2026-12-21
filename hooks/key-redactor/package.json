@@ -1,6 +1,6 @@
 {
   "name": "freedom-skills-key-redactor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.mjs",
     "test:codex": "node --test test/codex.integration.mjs",
     "test:claude": "node --test test/claude.integration.mjs",
+    "test:claude-plugin": "node --test test/claude-code.integration.mjs",
     "test:omp": "node --test test/omp.integration.mjs"
   }
 }

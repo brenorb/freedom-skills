@@ -36,10 +36,35 @@ function embeddedJson(text) {
   return parsed;
 }
 
+function changedStrings(before, after, changes) {
+  if (typeof before === "string") {
+    if (before !== after) changes.set(before, after);
+  } else if (Array.isArray(before)) {
+    before.forEach((member, index) => changedStrings(member, after[index], changes));
+  } else if (isRecord(before)) {
+    const next = Object.entries(after);
+    Object.entries(before).forEach(([key, member], index) => {
+      changedStrings(key, next[index][0], changes);
+      changedStrings(member, next[index][1], changes);
+    });
+  }
+}
+
+// Keep line breaks and indentation, so file excerpts still match the file.
+// The result must parse to exactly the transformed value, or it is not used.
+function renderInPlace(raw, before, after, next) {
+  const changes = new Map();
+  changedStrings(before, after, changes);
+  const output = raw.replace(/"(?:[^"\\]|\\[\s\S])*"/g, literal => {
+    const change = changes.get(JSON.parse(literal));
+    return change === undefined ? literal : JSON.stringify(change);
+  });
+  return JSON.stringify(parseJson(output)) === next ? output : undefined;
+}
+
 function renderJson(raw, before, after) {
   const previous = JSON.stringify(before);
   const next = JSON.stringify(after);
-  if (previous !== next) return next;
   // Duplicate keys can hide a value from the parsed view. In valid JSON every
   // colon outside a string is an object member delimiter.
   const memberCount = text => {
@@ -49,7 +74,8 @@ function renderJson(raw, before, after) {
     }
     return count;
   };
-  return memberCount(raw) === memberCount(previous) ? raw : next;
+  if (memberCount(raw) !== memberCount(previous)) return next;
+  return previous === next ? raw : renderInPlace(raw, before, after, next) ?? next;
 }
 
 function* jsonBlocks(text) {
@@ -134,7 +160,8 @@ export class PrivacySession {
   #maxEntries;
   #maxMapBytes;
 
-  constructor({ mode, mask32 = false, elementsNetworks, maxEntries = 8192, maxMapBytes = 16 * 1024 * 1024 } = {}) {
+  constructor({ mode, mask32 = false, elementsNetworks, maxEntries = 8192, maxMapBytes = 16 * 1024 * 1024,
+    snapshot } = {}) {
     if (!["filter", "trusted", "watch-only", "redact"].includes(mode) || typeof mask32 !== "boolean"
       || !Number.isSafeInteger(maxEntries) || maxEntries < 1
       || !Number.isSafeInteger(maxMapBytes) || maxMapBytes < 1) {
@@ -146,6 +173,36 @@ export class PrivacySession {
     this.#maxEntries = maxEntries;
     this.#maxMapBytes = maxMapBytes;
     this.#key = mode === "trusted" ? null : randomBytes(32);
+    if (snapshot !== undefined) this.#load(snapshot);
+  }
+
+  // Hosts that start one process per event carry a conversation between them
+  // with a snapshot. It holds the marker key and recoverable originals, and
+  // keyed fingerprints for hidden values. Store it as private local data.
+  snapshot() {
+    if (this.#mode !== "watch-only" && this.#mode !== "redact") throw new PrivacyError("Mode cannot be stored");
+    return { version: 1, key: this.#key.toString("hex"), bytes: this.#bytes, tokens: [...this.#tokens] };
+  }
+
+  #load({ version, key, bytes, tokens }) {
+    if ((this.#mode !== "watch-only" && this.#mode !== "redact") || version !== 1 || !/^[a-f0-9]{64}$/.test(key)
+      || !Number.isSafeInteger(bytes) || bytes < 0 || !Array.isArray(tokens)) {
+      throw new PrivacyError("Invalid privacy snapshot");
+    }
+    this.#key = Buffer.from(key, "hex");
+    this.#bytes = bytes;
+    for (const [token, entry] of tokens) {
+      if (!WHOLE_MARKER.test(token) || !["public", "hidden", "unspecified"].includes(entry.policy)) {
+        throw new PrivacyError("Invalid privacy snapshot");
+      }
+      this.#tokens.set(token, this.#mode === "redact" ? { ...entry, policy: "hidden", original: undefined } : entry);
+    }
+  }
+
+  // "public" values can be restored, "hidden" ones are recognized secrets and
+  // "unspecified" ones are ambiguous. Unknown markers have no policy.
+  policy(marker) {
+    return this.#tokens.get(marker)?.policy;
   }
 
   get mode() {
@@ -183,8 +240,8 @@ export class PrivacySession {
       // labelled as a transaction ID. A committed hidden token stays hidden.
       let next = policy;
       if (this.#mode === "filter") next = "public";
-      else if (this.#mode === "redact" || previous?.policy === "hidden"
-        || this.#tokens.get(token)?.policy === "unspecified") next = "hidden";
+      else if (this.#mode === "redact" || previous?.policy === "hidden") next = "hidden";
+      else if (this.#tokens.get(token)?.policy === "unspecified" && policy !== "hidden") next = "unspecified";
       else if (policy === "unspecified" && previous) next = previous.policy;
       if (!previous || next !== previous.policy) {
         const length = original.length;
@@ -280,7 +337,8 @@ export class PrivacySession {
 
   // Call only on the execution copy of tool arguments or on an explicitly
   // requested local reveal. Keep the model's ordinary reply on the redacted side.
-  restore(value, { syntax = "structured" } = {}) {
+  // With guard disabled, only existing markers are considered.
+  restore(value, { syntax = "structured", guard = true } = {}) {
     if (this.#mode === "trusted") return value;
     if (!["structured", "shell", "opaque"].includes(syntax)) throw new PrivacyError("Invalid restoration syntax");
 
@@ -327,7 +385,7 @@ export class PrivacySession {
     };
 
     // Also protect literal credentials generated directly in tool arguments.
-    const guarded = this.#mode === "watch-only" || this.#mode === "redact";
+    const guarded = guard && (this.#mode === "watch-only" || this.#mode === "redact");
     return transform(guarded ? this.redact(value) : value, 0);
   }
 }

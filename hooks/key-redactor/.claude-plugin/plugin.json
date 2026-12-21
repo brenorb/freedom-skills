@@ -1,0 +1,36 @@
+{
+  "name": "key-redactor",
+  "displayName": "Key Redactor",
+  "version": "0.2.0",
+  "description": "Hide seed phrases, private keys, addresses and other wallet data from Claude while local tools keep working with public values.",
+  "author": {
+    "name": "Freedom Skills"
+  },
+  "homepage": "https://freedomskills.dev/entry.html?hook=key-redactor",
+  "repository": "https://github.com/brenorb/freedom-skills",
+  "keywords": [
+    "bitcoin",
+    "nostr",
+    "lightning",
+    "privacy",
+    "redaction"
+  ],
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "watch-only lets local tools receive public values such as addresses. redact keeps every detected value masked.",
+      "default": "watch-only",
+      "options": [
+        "watch-only",
+        "redact"
+      ]
+    },
+    "restore_tools": {
+      "type": "string",
+      "title": "Extra tools that may receive public values",
+      "description": "Comma-separated exact tool names, for example mcp__wallet__get_balance. Built-in local file and shell tools are always included.",
+      "default": ""
+    }
+  }
+}

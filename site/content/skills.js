@@ -591,9 +591,10 @@ window.FREEDOM_SKILLS = {
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md",
       "description": "Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
-      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Claude Code installs it as a plugin, which also works in the desktop app.",
       "caveats": [
         "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
+        "The Claude Code plugin blocks prompts that contain secrets, because Claude Code hooks cannot rewrite them. It stops the turn when a failed command prints a secret.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
         "Watch-only and redact also mask unlabelled 32-byte hex. Filter mode needs --mask32 for those values. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition."
       ],
