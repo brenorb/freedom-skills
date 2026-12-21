@@ -1,5 +1,8 @@
 #!/usr/bin/env node
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { utf8 } from "./lib/encoding.mjs";
 import { MAX_REQUEST, readBytes, startGateway } from "./lib/gateway.mjs";
@@ -9,7 +12,28 @@ async function writeLine(value) {
   if (!process.stdout.write(JSON.stringify(value) + "\n")) await once(process.stdout, "drain");
 }
 
-async function stdio(session) {
+async function loadState(path) {
+  try {
+    return JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+
+function stateWriter(path) {
+  let saved;
+  return async session => {
+    const next = JSON.stringify(session.snapshot());
+    if (next === saved) return;
+    const temporary = path + "." + randomBytes(6).toString("hex") + ".tmp";
+    await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+    await writeFile(temporary, next, { mode: 0o600, flag: "wx" });
+    await rename(temporary, path);
+    saved = next;
+  };
+}
+
+async function stdio(session, save = async () => {}) {
   let pending = Buffer.alloc(0);
   for await (const chunk of process.stdin) {
     let start = 0;
@@ -25,10 +49,11 @@ async function stdio(session) {
         if (!request || typeof request !== "object" || !Object.hasOwn(request, "value")) throw new PrivacyError("Invalid input");
         let value;
         if (request.op === "redact") value = session.redact(request.value);
-        else if (request.op === "restore-tool") value = session.restore(request.value, { syntax: request.syntax });
+        else if (request.op === "restore-tool") value = session.restore(request.value, { syntax: request.syntax, guard: request.guard });
         else if (request.op === "reveal-local") value = session.restore(request.value);
         else throw new PrivacyError("Invalid operation");
         if (Buffer.byteLength(JSON.stringify(value)) > MAX_REQUEST) throw new PrivacyError("Output too large");
+        await save(session);
         await writeLine({ ok: true, value });
       } catch {
         await writeLine({ ok: false, error: "Local crypto privacy operation rejected" });
@@ -47,10 +72,11 @@ async function main() {
       help: { type: "boolean" }, mode: { type: "string" }, "mask32": { type: "boolean", default: false },
       port: { type: "string" }, upstream: { type: "string" }, "restore-tools": { type: "string" },
       "wire-api": { type: "string" }, "elements-network": { type: "string", multiple: true },
+      state: { type: "string" },
     },
   });
   if (values.help) {
-    process.stdout.write("Usage\n  node key-redactor.mjs stdio --mode watch-only|redact|filter|trusted [--mask32]\n"
+    process.stdout.write("Usage\n  node key-redactor.mjs stdio --mode watch-only|redact|filter|trusted [--mask32] [--state FILE]\n"
       + "  node key-redactor.mjs gateway --mode watch-only|redact|filter|trusted --upstream URL [--wire-api responses|anthropic-messages] [--port PORT] [--mask32] [--restore-tools LIST]\n"
       + "  node key-redactor.mjs report --mode redact < input.log > sanitized.log\n"
       + "Choose watch-only for public lookup data, redact for permanent placeholders, filter for full restoration, or trusted for passthrough.\n"
@@ -61,15 +87,19 @@ async function main() {
   if (extra.length) throw new PrivacyError("Unexpected arguments");
   const { mode, mask32 } = values;
   const elementsNetworks = values["elements-network"]?.map(value => JSON.parse(value));
+  if (values.state !== undefined && (command !== "stdio" || !["watch-only", "redact"].includes(mode))) {
+    throw new PrivacyError("State requires stdio in watch-only or redact mode");
+  }
   if (["stdio", "report"].includes(command) && values.port === undefined && values.upstream === undefined
     && values["restore-tools"] === undefined && values["wire-api"] === undefined) {
-    const session = new PrivacySession({ mode, mask32, elementsNetworks });
+    const session = new PrivacySession({ mode, mask32, elementsNetworks,
+      snapshot: values.state === undefined ? undefined : await loadState(values.state) });
     if (command === "report") {
       if (mode !== "redact") throw new PrivacyError("Report requires redact mode");
       const report = session.redact(utf8.decode(await readBytes(process.stdin, MAX_REQUEST)));
       if (Buffer.byteLength(report) > MAX_REQUEST) throw new PrivacyError("Report too large");
       process.stdout.write(report);
-    } else await stdio(session);
+    } else await stdio(session, values.state === undefined ? undefined : stateWriter(values.state));
     return;
   }
   if (command !== "gateway" || !values.upstream) throw new PrivacyError("Expected gateway configuration");

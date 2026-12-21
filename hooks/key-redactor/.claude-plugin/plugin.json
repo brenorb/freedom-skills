@@ -19,18 +19,29 @@
     "mode": {
       "type": "string",
       "title": "Mode",
-      "description": "watch-only lets local tools receive public values such as addresses. redact keeps every detected value masked.",
-      "default": "watch-only",
+      "description": "What local tools receive. watch-only: public values such as addresses. redact: placeholders only. filter: every original, including secrets. trusted: filtering is off.",
       "options": [
         "watch-only",
-        "redact"
-      ]
+        "redact",
+        "filter",
+        "trusted"
+      ],
+      "default": "watch-only"
+    },
+    "mask32": {
+      "type": "boolean",
+      "title": "Mask unlabelled 32-byte hex in filter mode",
+      "description": "Also hide bare SHA-256 hashes and possible raw keys from Claude. watch-only and redact always do this.",
+      "default": false
     },
     "restore_tools": {
       "type": "string",
-      "title": "Extra tools that may receive public values",
+      "title": "Extra tools that may receive originals",
       "description": "Comma-separated exact tool names, for example mcp__wallet__get_balance. Built-in local file and shell tools are always included.",
       "default": ""
     }
+  },
+  "engines": {
+    "claude-code": ">=2.1.353"
   }
 }

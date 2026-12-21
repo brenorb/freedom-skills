@@ -176,9 +176,9 @@ export class PrivacySession {
     if (snapshot !== undefined) this.#load(snapshot);
   }
 
-  // Hosts that start one process per event carry a conversation between them
-  // with a snapshot. It holds the marker key and recoverable originals, and
-  // keyed fingerprints for hidden values. Store it as private local data.
+  // A host can resume a conversation in a new process from a snapshot. It
+  // holds the marker key, recoverable originals and keyed fingerprints of
+  // hidden values. Filter mode is excluded, since it would store secrets.
   snapshot() {
     if (this.#mode !== "watch-only" && this.#mode !== "redact") throw new PrivacyError("Mode cannot be stored");
     return { version: 1, key: this.#key.toString("hex"), bytes: this.#bytes, tokens: [...this.#tokens] };
@@ -197,16 +197,6 @@ export class PrivacySession {
       }
       this.#tokens.set(token, this.#mode === "redact" ? { ...entry, policy: "hidden", original: undefined } : entry);
     }
-  }
-
-  // "public" values can be restored, "hidden" ones are recognized secrets and
-  // "unspecified" ones are ambiguous. Unknown markers have no policy.
-  policy(marker) {
-    return this.#tokens.get(marker)?.policy;
-  }
-
-  get mode() {
-    return this.#mode;
   }
 
   // Redact one complete text/JSON value. The learn pass resolves contextual
@@ -240,8 +230,8 @@ export class PrivacySession {
       // labelled as a transaction ID. A committed hidden token stays hidden.
       let next = policy;
       if (this.#mode === "filter") next = "public";
-      else if (this.#mode === "redact" || previous?.policy === "hidden") next = "hidden";
-      else if (this.#tokens.get(token)?.policy === "unspecified" && policy !== "hidden") next = "unspecified";
+      else if (this.#mode === "redact" || previous?.policy === "hidden"
+        || this.#tokens.get(token)?.policy === "unspecified") next = "hidden";
       else if (policy === "unspecified" && previous) next = previous.policy;
       if (!previous || next !== previous.policy) {
         const length = original.length;

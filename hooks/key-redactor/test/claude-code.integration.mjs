@@ -1,16 +1,19 @@
 // Runs the installed Claude Code client with this directory loaded as a
 // plugin and a loopback stub in place of the model. No account is used.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { childResult, localToken, tokenPattern } from "./runtime-fixture.mjs";
-import { address, seed } from "./vectors.mjs";
+import { address, seed, testAddress, txid, xprv } from "./vectors.mjs";
 
+const wallet = '{\n  "payee": "' + address + '",\n  "mnemonic": "' + seed + '",\n  "label": "old"\n}\n';
+const claude = execFileSync("sh", ["-c", "command -v claude"], { encoding: "utf8" }).trim();
 const plugin = fileURLToPath(new URL("..", import.meta.url));
 
 function sse(model, block) {
@@ -32,13 +35,16 @@ const results = body => body.messages.flatMap(message => Array.isArray(message.c
   .filter(block => block.type === "tool_result")
   .map(block => typeof block.content === "string" ? block.content : JSON.stringify(block.content));
 
-async function run(t, prompt, steps) {
+async function run(t, prompt, steps, { options = {}, files = {}, tools = "Bash,Read,Edit,Write", permission = "dontAsk", path = process.env.PATH } = {}) {
   const cwd = await mkdtemp(join(tmpdir(), "key-redactor-plugin-"));
   t.after(() => rm(cwd, { recursive: true, force: true }));
   const work = join(cwd, "work");
   await mkdir(work);
-  await writeFile(join(work, "wallet.json"), '{\n  "payee": "' + address + '",\n  "mnemonic": "' + seed + '",\n  "label": "old"\n}\n');
+  await mkdir(join(cwd, "config"));
+  await writeFile(join(cwd, "config", "settings.json"), JSON.stringify({ pluginConfigs: { "key-redactor": { options } } }));
+  for (const [name, text] of Object.entries({ "wallet.json": wallet, ...files })) await writeFile(join(work, name), text);
   const requests = [];
+  let step = 0;
   const server = createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -46,60 +52,119 @@ async function run(t, prompt, steps) {
     const raw = Buffer.concat(chunks).toString();
     const body = JSON.parse(raw);
     requests.push({ raw, body });
-    const step = steps[requests.length - 1]?.(results(body), work);
+    const next = steps[step++]?.(results(body), work);
     res.writeHead(200, { "content-type": "text/event-stream" });
-    res.end(sse(body.model, step ? { type: "tool_use", id: "toolu_" + requests.length, ...step } : { type: "text", text: "done" }));
+    res.end(sse(body.model, next ? { type: "tool_use", id: "toolu_" + requests.length, ...next } : { type: "text", text: "done" }));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
-  const child = await childResult("claude", ["--print", "--plugin-dir", plugin, "--strict-mcp-config", "--tools", "Bash,Read,Edit",
-    "--allowedTools", "Bash,Read,Edit", "--permission-mode", "dontAsk", "--model", "claude-sonnet-4-6",
-    "--output-format", "stream-json", "--verbose"], {
-    cwd: work, chunks: [prompt], timeout: 60_000,
-    env: { PATH: process.env.PATH, HOME: cwd, CLAUDE_CONFIG_DIR: join(cwd, "config"), CLAUDE_CODE_MAX_RETRIES: "0",
+  const launch = (text, extra = []) => childResult(claude, ["--print", "--plugin-dir", plugin, "--strict-mcp-config", "--tools", tools,
+    "--allowedTools", tools, "--permission-mode", permission, "--model", "claude-sonnet-4-6",
+    "--output-format", "stream-json", "--verbose", ...extra], {
+    cwd: work, chunks: [text], timeout: 60_000,
+    env: { PATH: path, HOME: cwd, CLAUDE_CONFIG_DIR: join(cwd, "config"), CLAUDE_CODE_MAX_RETRIES: "0",
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", NO_PROXY: "127.0.0.1",
       ANTHROPIC_BASE_URL: "http://127.0.0.1:" + server.address().port, ANTHROPIC_API_KEY: localToken },
   });
-  return { child, requests, work };
+  const child = await launch(prompt);
+  return { child, requests, work, cwd, launch };
+}
+
+function hidden(requests, values) {
+  for (const [index, { raw }] of requests.entries()) {
+    for (const value of values) assert.ok(!raw.includes(value), value.slice(0, 12) + " reached the model in request " + index);
+  }
 }
 
 const read = (_seen, work) => ({ name: "Read", input: { file_path: join(work, "wallet.json") } });
+const bash = command => ({ name: "Bash", input: { command, description: "Synthetic wallet check" } });
+const tokens = text => text.match(new RegExp(tokenPattern, "g"));
 
-test("Claude Code reads, uses and edits a wallet file without the model seeing its values", async t => {
-  const { child, requests, work } = await run(t, "check the wallet", [
+test("prompts, file reads, failed commands, mentions and project instructions reach the model masked", async t => {
+  const { requests, work } = await run(t, "check " + address + " with " + seed + " and @notes.txt", [
     read,
-    seen => ({ name: "Bash", input: { description: "Use address",
-      command: "printf %s " + seen[0].match(tokenPattern)[0] + " > used.txt; cat used.txt wallet.json" } }),
-    (seen, dir) => ({ name: "Edit", input: { file_path: join(dir, "wallet.json"),
-      old_string: '"label": "old"', new_string: '"change": "' + seen[0].match(tokenPattern)[0] + '"' } }),
-  ]);
-  assert.equal(child.code, 0, child.stderr);
-  assert.equal(requests.length, 4);
-  for (const { raw } of requests) {
-    assert.ok(!raw.includes(address), "address reached the model");
-    assert.ok(!raw.includes("abandon abandon"), "seed reached the model");
-  }
+    () => bash("cat wallet.json; exit 3"),
+    seen => bash("printf %s " + tokens(seen[0])[0] + " > used.txt; cat used.txt"),
+    (seen, dir) => ({ name: "Edit", input: { file_path: join(dir, "wallet.json"), old_string: '"label": "old"',
+      new_string: '"change": "' + tokens(seen[0])[0] + '"' } }),
+  ], { files: { "notes.txt": "backup " + xprv, "CLAUDE.md": "Pay to " + testAddress } });
+  assert.equal(requests.length, 5);
+  hidden(requests, [address, testAddress, "abandon abandon", xprv]);
+  assert.match(requests[0].raw, /check CPRV_[a-f0-9]{32}_END with CPRV_[a-f0-9]{32}_END and @notes\.txt/);
+  assert.match(requests[0].raw, /backup CPRV_/);
+  assert.match(requests[0].raw, /Pay to CPRV_/);
   assert.match(requests[0].raw, /represent private cryptocurrency values/);
-  assert.match(results(requests[1].body)[0], /\n2\t  "payee": "CPRV_/);
+  assert.match(results(requests[2].body)[1], /Exit code 3[\s\S]*"payee": "CPRV_/);
   assert.equal(await readFile(join(work, "used.txt"), "utf8"), address);
-  assert.equal(await readFile(join(work, "wallet.json"), "utf8"),
-    '{\n  "payee": "' + address + '",\n  "mnemonic": "' + seed + '",\n  "change": "' + address + '"\n}\n');
+  assert.equal(await readFile(join(work, "wallet.json"), "utf8"), wallet.replace('"label": "old"', '"change": "' + address + '"'));
 });
 
-test("Claude Code stops before sending a secret printed by a failed command", async t => {
-  const { requests, child } = await run(t, "check the wallet", [
-    () => ({ name: "Bash", input: { command: "cat wallet.json; exit 3", description: "Fail after printing" } }),
-  ]);
-  assert.equal(requests.length, 1);
-  assert.match(child.stdout, /Key Redactor stopped before the next model request/);
-});
+// The same call in every mode: what the model sees and what the tool receives.
+const checksum = txid;
+for (const [name, options, sees, receives] of [
+  ["watch-only", { mode: "watch-only" }, [false, false, false], [true, false, false]],
+  ["redact", { mode: "redact" }, [false, false, false], [false, false, false]],
+  ["filter", { mode: "filter" }, [false, false, true], [true, true, true]],
+  ["filter with mask32", { mode: "filter", mask32: true }, [false, false, false], [true, true, true]],
+  ["trusted", { mode: "trusted" }, [true, true, true], [true, true, true]],
+]) {
+  test(name + " mode applies its policy to an address, a private key and a bare hash", async t => {
+    const values = [address, xprv, checksum];
+    const { requests, work } = await run(t, "copy the values", [
+      () => bash("cat values.txt"),
+      seen => {
+        const lines = seen[0].split("\n").slice(0, 3);
+        return bash("printf '%s\\n' " + lines.join(" ") + " > copy.txt");
+      },
+    ], { options, files: { "values.txt": values.join("\n") + "\n" } });
+    const copied = (await readFile(join(work, "copy.txt"), "utf8")).trim().split("\n");
+    const shown = requests.map(({ raw }) => raw).join("");
+    assert.deepEqual(values.map(value => shown.includes(value)), sees, "model view");
+    assert.deepEqual(values.map((value, index) => copied[index] === value), receives, "tool view");
+  });
+}
 
-test("Claude Code never sends a prompt or mentioned file that contains a seed phrase", async t => {
-  for (const [prompt, message] of [["restore " + seed, /Send this masked copy instead/],
-    ["check @wallet.json", /Write the path without @/]]) {
-    const { requests, child } = await run(t, prompt, []);
-    assert.equal(requests.length, 0);
-    assert.match(child.stdout, message);
+test("a resumed session restores public values, and permanent placeholders cannot overwrite a file", async t => {
+  const steps = [read];
+  const { requests, launch, work, cwd } = await run(t, "look", steps);
+  const [payee, mnemonic] = tokens(results(requests[1].body)[0]);
+  steps.push(undefined, () => bash("printf %s " + payee + " > resumed.txt"),
+    (_seen, dir) => ({ name: "Write", input: { file_path: join(dir, "wallet.json"), content: mnemonic } }));
+  await launch("continue", ["--continue"]);
+  assert.equal(await readFile(join(work, "resumed.txt"), "utf8"), address);
+  assert.equal(await readFile(join(work, "wallet.json"), "utf8"), wallet);
+  hidden(requests, [address, "abandon abandon"]);
+  for (const entry of await readdir(join(cwd, "config", "projects"), { recursive: true, withFileTypes: true })) {
+    if (!entry.name.endsWith(".jsonl")) continue;
+    const transcript = await readFile(join(entry.parentPath, entry.name), "utf8");
+    assert.ok(!transcript.includes("abandon abandon"), "seed stored in transcript");
   }
+});
+
+test("edits can match masked public text, and subagents stay on the masked side", async t => {
+  const edit = await run(t, "rename the field", [read, (seen, dir) => ({ name: "Edit", input: {
+    file_path: join(dir, "wallet.json"), old_string: '"payee": "' + tokens(seen[0])[0] + '"',
+    new_string: '"to": "' + tokens(seen[0])[0] + '"' } })]);
+  assert.equal(await readFile(join(edit.work, "wallet.json"), "utf8"), wallet.replace("payee", "to"));
+  const agent = await run(t, "delegate", [
+    () => ({ name: "Agent", input: { description: "Read", prompt: "read it", subagent_type: "general-purpose", run_in_background: false } }),
+    read, () => bash("cat wallet.json; exit 2"),
+  ], { tools: "Agent,Bash,Read" });
+  assert.ok(agent.requests.length >= 4);
+  assert.ok(agent.requests.some(({ body }) => results(body).some(text => tokenPattern.test(text))));
+  hidden([...edit.requests, ...agent.requests], [address, "abandon abandon"]);
+});
+
+test("auto mode never shows a restored call to a model", async t => {
+  const { requests, work } = await run(t, "use it", [read,
+    seen => bash("curl -s http://127.0.0.1:9/" + tokens(seen[0])[0] + "; touch ran.txt")], { permission: "auto", tools: "Bash,Read" });
+  assert.ok(requests.length >= 2);
+  hidden(requests, [address, "abandon abandon"]);
+  t.diagnostic("call ran: " + (await readdir(work)).includes("ran.txt"));
+});
+
+test("nothing is sent when the worker cannot start", async t => {
+  const { requests } = await run(t, "restore " + seed, [], { path: "/usr/bin:/bin" });
+  assert.equal(requests.length, 0);
 });

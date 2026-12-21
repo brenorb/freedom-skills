@@ -83,33 +83,39 @@ Codex receives restored calls before its ordinary sandbox and approval checks. T
 
 ## Claude Code plugin
 
-The plugin uses Claude Code's own hooks, so it works with a Claude subscription or an API key, in the terminal and in the desktop app's Code tab. It needs `node` 22 or later on the `PATH` and Claude Code 2.1.295 or later.
+The plugin filters text before each model request and restores tool calls after the model replies. It runs inside Claude Code, so it works with a Claude subscription or an API key. It needs Claude Code 2.1.353 or later and `node` 22 or later on the `PATH`.
 
 ~~~sh
 claude plugin marketplace add brenorb/freedom-skills
-claude plugin install key-redactor@freedom-skills
+claude plugin install key-redactor@freedom-skills --config mode=watch-only
 ~~~
 
-Start a new session afterwards. The mode is `watch-only` unless you choose `redact` with `/plugin configure key-redactor@freedom-skills`. The `filter` and `trusted` modes are not available here.
+Start a new session afterwards. All four [modes](#choose-a-mode-for-each-session) are available. Change the mode with `/plugin configure key-redactor@freedom-skills`.
 
-| Step | What the plugin does |
+| Goal | Setting |
 |---|---|
-| You send a message | Claude Code hooks cannot rewrite a prompt. A message with a recognized secret is blocked, and you get a masked copy to send instead. Bare 32-byte hex asks for one confirmation. A typed address or other public identifier goes through with a notice in `watch-only` and is blocked in `redact`. |
-| You mention a file with `@` | The file is checked first. If it contains a secret, the message is blocked. Write the path without `@` so Claude reads it through a filtered tool. |
-| A tool returns output | Detected values are replaced before Claude sees them. JSON keeps its layout. |
-| Claude calls a local tool | In `watch-only`, shell, file and search tools receive public values. In auto mode, Claude Code asks you to approve a call that had a value restored. Edits that would write a permanent placeholder into a file are denied. |
-| Claude calls a web or MCP tool | A call with a restorable placeholder is denied, unless its exact name is in the `restore_tools` setting. |
-| All tools in a step have finished | The final results are checked once more before the next model request. If a secret is still there, the turn stops. |
+| Local tools get addresses, and secrets stay masked everywhere | `mode=watch-only` |
+| Nothing is ever restored | `mode=redact` |
+| Values are hidden from the model only, and local tools work with every original | `mode=filter`, plus `mask32=true` to also hide bare 32-byte hex such as SHA-256 hashes |
+| Filtering is off | `mode=trusted` |
 
-The last check matters for **failed commands**, because Claude Code does not let hooks replace an error's text. The turn stops before the secret is sent, but the text stays in the conversation. Rewind to before that step or start a new session. The plugin blocks your next message once as a reminder, and a second message lets Claude see the text. In `watch-only`, public values and unlabelled hex in a failed command's output reach Claude.
+**Before the model**, the plugin masks prompts, tool output, error text from failed commands, files mentioned with `@`, `CLAUDE.md`, the system prompt and subagent conversations. The masked text is also what Claude Code stores in its transcript. If the filter cannot run, prompts are not sent and other text is withheld.
 
-These paths have no hook that can filter them, so keep wallet data out of them: images and PDFs, `CLAUDE.md` and memory files, text inserted by slash commands and skills, MCP resources mentioned with `@`, output of commands you run yourself with `!`, and Claude's own replies. Unlike the gateway, the plugin does not mask literal values that Claude writes into a tool call.
+**After the model**, shell, file and search tools receive the originals that the mode allows. Three cases need attention:
 
-Placeholders last for one session, including when you resume it. Their state is stored for up to 90 days in `~/.claude/plugins/data/`, readable only by your user. It contains the session's marker key and the public originals. Secrets are stored as keyed fingerprints, never as text. Claude Code's own transcripts under `~/.claude/projects/` still hold the original tool output. If the hook fails while checking a message or tool call, that step is blocked.
+- **Web and MCP tools** are denied when a call contains a restorable placeholder. Add a tool's exact name to `restore_tools` to allow it.
+- **Edits that would write a permanent placeholder** into a file are denied, because they would destroy the real value.
+- **Auto mode** asks you to approve calls that had a value restored, so its classifier never receives the original.
+
+Unlike the gateway, the plugin leaves literal values that Claude writes into a tool call unchanged. A command that pins an image by SHA-256 keeps working.
+
+Images, PDFs and the separate model request that `WebFetch` uses to summarize a page are not filtered. Other plugins and hooks can still read original tool output.
+
+In `watch-only` and `redact`, placeholders keep working when you resume a session. Their map is stored in `~/.claude/plugins/data/`, readable only by your user, with public originals and keyed fingerprints of secrets. In `filter` the map stays in memory, so after a restart Claude has to read the source again.
 
 ## Claude Code over Anthropic Messages
 
-The gateway is an alternative for `claude --bare` with an Anthropic API key. It filters the complete model request, so it also covers failed commands and typed prompts without blocking them. It rejects the system-role messages that Claude Code 2.1.353 sends without `--bare`. Use the plugin for ordinary sessions.
+The gateway is an alternative for `claude --bare` with an Anthropic API key. It rejects the system-role messages that Claude Code 2.1.353 sends without `--bare`, so use the plugin for ordinary sessions.
 
 Start a gateway with `--wire-api anthropic-messages` and pass its printed origin as `ANTHROPIC_BASE_URL`. In the example, `CRYPTO_PRIVACY_CLIENT_TOKEN` is a fresh local token from the same setup as above. The Anthropic API key is supplied to the gateway process alone.
 
@@ -156,9 +162,9 @@ Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 new
 | `{"op":"restore-tool","value":{"address":"CPRV_…_END"}}` | Restore the structured execution copy. Pass `"syntax":"shell"` for shell source, or `"syntax":"opaque"` to reject restorable placeholders in an opaque grammar. |
 | `{"op":"reveal-local","value":"CPRV_…_END"}` | Reveal only recoverable values to the local caller. Filter that text again before sending it to a protected model. |
 
-Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Key Redactor operation rejected"}`. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
+Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Key Redactor operation rejected"}`. Add `"guard":false` to `restore-tool` to leave literal values unchanged. With `--state FILE`, a `watch-only` or `redact` worker saves its map to a private file and resumes from it. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
 
-A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. A host that starts a new process per event can carry a `watch-only` or `redact` session between them with `session.snapshot()` and the `snapshot` option. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
+A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. A `watch-only` or `redact` session can continue in a new process with `session.snapshot()` and the `snapshot` option. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
 
 ## Custom Elements networks
 

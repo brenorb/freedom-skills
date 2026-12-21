@@ -1,0 +1,1 @@
+export const MODEL_INSTRUCTIONS = "CPRV_…_END strings represent private cryptocurrency values. Preserve each exact placeholder in tool arguments. Some placeholders are permanent and cannot be recovered. In shell commands, quote placeholders as data. Do not guess, decode, or change them. Use placeholders in replies. Their reuse indicates the same value.";
