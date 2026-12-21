@@ -1,0 +1,32 @@
+category: learning
+order: 20
+name: Socratic Tutor
+tagline: Learn a topic through one question at a time and track what you can do unaided.
+summary: Jane Street's tutoring skill starts with a diagnostic, maps what you know, and checks mastery through practice, spaced review, and a final assessment.
+readme: Socratic tutoring with diagnostic placement, a skill map, spaced review, and final assessment.
+upstream: https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor/SKILL.md
+version_source: independent
+example_prompt: Teach me how to verify a digital signature. Ask one question at a time.
+what_for: Learn independently with a tutor that asks you to reason before giving explanations, tracks demonstrated skills, and revisits earlier material.
+needs: An agent that supports Agent Skills; no CLI or account setup required by the skill.
+prompts:
+- Teach me how to verify a digital signature. Ask one question at a time.
+- Tutor me on how to check the provenance of an image. Start with what I know.
+- Quiz me on Czech cases and revisit my mistakes later in the session.
+caveats:
+- An explicit request for tutoring is required; one-off questions are answered normally.
+- Progress is the agent's assessment of demonstrated answers, not an external credential.
+- To resume a course in a different chat, request a save state and bring it to the new session.
+demo:
+  prompt: Teach me how to verify a digital signature. Ask one question at a time.
+  steps:
+  - kind: match
+    text: Recognizes an explicit tutoring request and starts a short diagnostic.
+  - kind: check
+    text: Maps the skills you already demonstrate and proposes where to start.
+  - kind: check
+    text: Asks one question at a time and revisits older topics.
+  - kind: check
+    text: Runs a final mixed assessment once all subskills reach the target.
+  result: A skill map shows what you can do independently and what still needs practice.
+music: null

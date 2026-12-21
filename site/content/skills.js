@@ -42,7 +42,7 @@ window.FREEDOM_SKILLS = {
       "id": "learning",
       "name": "Self-learning and homeschooling",
       "blurb": "Learn and teach outside institutions.",
-      "count": 1
+      "count": 2
     },
     {
       "id": "developer",
@@ -370,6 +370,17 @@ window.FREEDOM_SKILLS = {
       "tool": "loopky CLI or the Loopky connector",
       "upstream": "https://github.com/jvsena42/loopky",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/loopky"
+    },
+    {
+      "slug": "socratic-tutor",
+      "name": "Socratic Tutor",
+      "category": "learning",
+      "summary": "Jane Street's tutoring skill starts with a diagnostic, maps what you know, and checks mastery through practice, spaced review, and a final assessment.",
+      "tagline": "Learn a topic through one question at a time and track what you can do unaided.",
+      "example_prompt": "Teach me how to verify a digital signature. Ask one question at a time.",
+      "tool": "",
+      "upstream": "https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/socratic-tutor"
     },
     {
       "slug": "mo-ux-vibedesign-btc",
