@@ -57,6 +57,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 ## Self-learning and homeschooling
 
 - [Loopky](skills/loopky/SKILL.md): Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key.
+- [Socratic Tutor](skills/socratic-tutor/SKILL.md): Socratic tutoring with diagnostic placement, a skill map, spaced review, and final assessment.
 
 ## Product and developer workflows
 

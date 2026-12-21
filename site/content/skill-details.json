@@ -1481,6 +1481,45 @@
     "needs": "loopky CLI (Linux x86_64 or Apple Silicon macOS) or the hosted Loopky connector; the Loopky app or Pubky Ring to approve sign-in",
     "music": null
   },
+  "socratic-tutor": {
+    "slug": "socratic-tutor",
+    "install": "npx skills add brenorb/freedom-skills -s socratic-tutor",
+    "what_for": "Learn independently with a tutor that asks you to reason before giving explanations, tracks demonstrated skills, and revisits earlier material.",
+    "prompts": [
+      "Teach me how to verify a digital signature. Ask one question at a time.",
+      "Tutor me on how to check the provenance of an image. Start with what I know.",
+      "Quiz me on Czech cases and revisit my mistakes later in the session."
+    ],
+    "demo": {
+      "prompt": "Teach me how to verify a digital signature. Ask one question at a time.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognizes an explicit tutoring request and starts a short diagnostic."
+        },
+        {
+          "kind": "check",
+          "text": "Maps the skills you already demonstrate and proposes where to start."
+        },
+        {
+          "kind": "check",
+          "text": "Asks one question at a time and revisits older topics."
+        },
+        {
+          "kind": "check",
+          "text": "Runs a final mixed assessment once all subskills reach the target."
+        }
+      ],
+      "result": "A skill map shows what you can do independently and what still needs practice."
+    },
+    "caveats": [
+      "An explicit request for tutoring is required; one-off questions are answered normally.",
+      "Progress is the agent's assessment of demonstrated answers, not an external credential.",
+      "To resume a course in a different chat, request a save state and bring it to the new session."
+    ],
+    "needs": "An agent that supports Agent Skills; no CLI or account setup required by the skill.",
+    "music": null
+  },
   "mo-ux-vibedesign-btc": {
     "slug": "mo-ux-vibedesign-btc",
     "install": "npx skills add brenorb/freedom-skills -s mo-ux-vibedesign-btc",

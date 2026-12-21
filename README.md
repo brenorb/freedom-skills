@@ -103,6 +103,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | Skill | What it enables |
 |---|---|
 | [`loopky`](skills/loopky/) | Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key. |
+| [`socratic-tutor`](skills/socratic-tutor/) | Socratic tutoring with diagnostic placement, a skill map, spaced review, and final assessment. |
 
 ### Product and developer workflows
 
