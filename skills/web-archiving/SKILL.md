@@ -1,8 +1,8 @@
 ---
 name: web-archiving
-description: Web archiving and retrieval via Wayback Machine and Archive.today. Use to preserve content, reach dead pages, or save evidence.
+description: Web archiving and retrieval via Wayback Machine, Archive.today, Perma.cc and ArchiveBox. Use to save a page or post before it changes, open a dead or deleted link, see older versions, or keep web evidence.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -137,8 +137,9 @@ def save_to_wayback(url: str, s3_keys: Optional[tuple[str, str]] = None) -> Opti
         if response.status_code == 200:
             # SPN delivers the canonical archive URL via the final URL
             # after redirect-following (or the `Link` header on async
-            # captures). `response.url` is the reliable common case.
-            return response.url
+            # captures). A 200 that is still on /save/ is not a snapshot.
+            if '/web/' in response.url:
+                return response.url
         return None
     except Exception:
         return None
@@ -404,6 +405,7 @@ class ArchiveBoxManager:
 
     def _ensure_initialized(self):
         """Initialize ArchiveBox if needed."""
+        self.archive_dir.mkdir(parents=True, exist_ok=True)
         if not (self.archive_dir / 'index.sqlite3').exists():
             subprocess.run(
                 ['archivebox', 'init'],
@@ -437,16 +439,16 @@ class ArchiveBoxManager:
             )
         return result.returncode == 0
 
-    def search(self, query: str) -> List[dict]:
-        """Search archived content."""
+    def search(self, query: str) -> str:
+        """Search archived content and return ArchiveBox's own output."""
         result = subprocess.run(
             ['archivebox', 'list', '--filter-type=search', query],
             cwd=self.archive_dir,
             capture_output=True,
-            text=True
+            text=True,
+            check=True
         )
-        # Parse output...
-        return []
+        return result.stdout
 ```
 
 ## Legal evidence preservation
