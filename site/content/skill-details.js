@@ -1421,6 +1421,53 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "interview-transcription": {
+    "slug": "interview-transcription",
+    "install": "npx skills add brenorb/freedom-skills -s interview-transcription",
+    "what_for": "Work from recording to publishable quote while keeping the timestamp, consent and attribution terms attached.",
+    "prompts": [
+      "Transcribe this interview on my computer and label who is speaking.",
+      "Find the strongest quotes in this transcript and keep their timestamps.",
+      "Transcribe all the recordings in this folder.",
+      "Extract the audio from this video interview.",
+      "Make a quote-checking list for my editor."
+    ],
+    "demo": {
+      "prompt": "Transcribe this interview on my computer and label who is speaking.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: interview-transcription"
+        },
+        {
+          "kind": "check",
+          "text": "Transcribes the recording locally with WhisperX"
+        },
+        {
+          "kind": "check",
+          "text": "Adds a timestamp and speaker label to each passage"
+        },
+        {
+          "kind": "caveat",
+          "text": "Automatic transcripts can change names, numbers and negations."
+        },
+        {
+          "kind": "confirm",
+          "text": "Have you listened to this quote in the recording?",
+          "action": "Verify"
+        }
+      ],
+      "result": "A timestamped transcript and a list of quotes checked by a person."
+    },
+    "caveats": [
+      "Transcripts contain mistakes. Listen to the recording before publishing a quote.",
+      "Speaker labels need a Hugging Face account, and models are downloaded on first use.",
+      "Otter, Descript, Rev and Trint process recordings in the cloud. Get approval before using them.",
+      "Record consent and attribution terms with each transcript."
+    ],
+    "needs": "WhisperX and FFmpeg; a Hugging Face token for speaker labels; enough memory for the chosen model",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
