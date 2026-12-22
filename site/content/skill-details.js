@@ -1421,6 +1421,52 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "fact-check-workflow": {
+    "slug": "fact-check-workflow",
+    "install": "npx skills add brenorb/freedom-skills -s fact-check-workflow",
+    "what_for": "Review a draft before publication, or fact-check a public statement, with a record of how each decision was made.",
+    "prompts": [
+      "Fact-check this article before I publish it.",
+      "Pull every checkable claim out of this speech and rank them by importance.",
+      "Is this unemployment statistic accurate? Show me the primary source.",
+      "Draft a request for comment about this claim.",
+      "Write a correction for the wrong date in this story."
+    ],
+    "demo": {
+      "prompt": "Fact-check this article before I publish it.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: fact-check-workflow"
+        },
+        {
+          "kind": "check",
+          "text": "Lists the factual claims and starts with the most important"
+        },
+        {
+          "kind": "check",
+          "text": "Compares each claim with primary sources"
+        },
+        {
+          "kind": "caveat",
+          "text": "Claims without enough evidence stay marked unverifiable."
+        },
+        {
+          "kind": "confirm",
+          "text": "Send the draft request for comment?",
+          "action": "Send"
+        }
+      ],
+      "result": "A claim-by-claim record with ratings, sources and open questions."
+    },
+    "caveats": [
+      "Opinions and predictions are not rated as facts.",
+      "Archiving evidence with a web service sends it the URL.",
+      "A person should review the evidence and approve each rating before publication."
+    ],
+    "needs": "No CLI required; web access to look up evidence",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
