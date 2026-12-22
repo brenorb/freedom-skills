@@ -75,6 +75,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [napplet-icon](skills/napplet-icon/SKILL.md): Design or generate a napplet icon and identity artwork.
 - [napplet-test](skills/napplet-test/SKILL.md): Run conformance, UI, and safety checks before shipping a napplet.
 - [Pubky](skills/pubky/SKILL.md): Build web and server apps on Pubky with keypair sign-in, pubky:// storage on the user's homeserver, app-specs objects, and the Nexus read API.
+- [ContextVM](skills/contextvm/SKILL.md): MCP servers and clients over Nostr relays, with encryption, access control and Lightning payments.
 
 ## Hooks
 

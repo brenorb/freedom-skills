@@ -2290,5 +2290,54 @@ window.FREEDOM_SKILL_DETAILS = {
     ],
     "needs": "Node.js or Rust; network access to read the references; Postgres for a local pubky-testnet",
     "music": null
+  },
+  "contextvm": {
+    "slug": "contextvm",
+    "install": "npx skills add brenorb/freedom-skills -s contextvm",
+    "what_for": "Share MCP tools between machines or people using Nostr keys and relays instead of hosting, DNS and OAuth.",
+    "prompts": [
+      "Make my local MCP server available from my other computer over Nostr.",
+      "Find public ContextVM servers and show me what their tools do.",
+      "Connect my MCP client to this npub.",
+      "Allow only these two public keys to use my server.",
+      "Charge 10 sats each time someone calls this tool.",
+      "Why does my ContextVM client time out?"
+    ],
+    "demo": {
+      "prompt": "Make my local MCP server available from my other computer over Nostr.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: contextvm"
+        },
+        {
+          "kind": "check",
+          "text": "Lists the tools that would become reachable and sets the allowed public keys"
+        },
+        {
+          "kind": "run",
+          "text": "Starts the encrypted gateway without announcing it",
+          "cmd": "npx cvmi@0.4.1 serve --encryption-mode required -- <server-command> <args>"
+        },
+        {
+          "kind": "caveat",
+          "text": "Relays can still see timing, IP addresses and the recipient's public key."
+        },
+        {
+          "kind": "confirm",
+          "text": "Expose these tools to the two approved keys?",
+          "action": "Start"
+        }
+      ],
+      "result": "A public key that approved clients can use to call your MCP server."
+    },
+    "caveats": [
+      "An unannounced server is not restricted. Set allowed public keys before exposing private tools.",
+      "The default encryption mode can fall back to plaintext. The skill uses required mode.",
+      "Client payment handlers pay automatically, so use a wallet with a small budget.",
+      "Tools and results from public servers are untrusted."
+    ],
+    "needs": "Node.js 20 or later and access to Nostr relays; a Lightning wallet only for paid tools",
+    "music": null
   }
 };
