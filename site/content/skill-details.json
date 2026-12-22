@@ -1019,6 +1019,53 @@
     "needs": "Python 3; network access to the Internet Archive",
     "music": null
   },
+  "digital-archive": {
+    "slug": "digital-archive",
+    "install": "npx skills add brenorb/freedom-skills -s digital-archive",
+    "what_for": "Build a structured archive from articles, scans, transcripts or posts, and see how people and ideas connect.",
+    "prompts": [
+      "Design an archive for 2,000 articles by this writer.",
+      "Categorize these records with my own list of topics.",
+      "Map the people and organizations mentioned across this collection.",
+      "Find records with missing dates or authors.",
+      "Export the archive as JSON for my website."
+    ],
+    "demo": {
+      "prompt": "Design an archive for 2,000 articles by this writer.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: digital-archive"
+        },
+        {
+          "kind": "check",
+          "text": "Defines fields, record IDs and allowed categories"
+        },
+        {
+          "kind": "check",
+          "text": "Tests the pipeline on a few records"
+        },
+        {
+          "kind": "caveat",
+          "text": "AI enrichment sends each record's text to the model provider."
+        },
+        {
+          "kind": "confirm",
+          "text": "Send these five sample records to Gemini?",
+          "action": "Send"
+        }
+      ],
+      "result": "Structured records with categories, entities and a list of missing fields."
+    },
+    "caveats": [
+      "The examples send text to Google Gemini and records to Google Sheets. Use local tools for sensitive collections.",
+      "The code is a set of patterns with placeholders, not a finished application.",
+      "Check AI categories, quotes and relationships against the source.",
+      "The PDF example does not produce tagged, accessible PDFs."
+    ],
+    "needs": "Python 3 and a project to adapt the examples to; the enrichment examples use a Google Gemini API key",
+    "music": null
+  },
   "opentimestamps": {
     "slug": "opentimestamps",
     "install": "npx skills add brenorb/freedom-skills -s opentimestamps",
