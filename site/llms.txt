@@ -61,6 +61,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 ## Product and developer workflows
 
 - [Bitcoin UX review](skills/mo-ux-vibedesign-btc/SKILL.md): Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks.
+- [Accessibility engineering](skills/accessibility-engineering/SKILL.md): WCAG 2.2 AA audits with axe-core, Pa11y and manual keyboard and screen reader checks.
 - [Inference optimisation](skills/inference-optimisation/SKILL.md): Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks.
 - [Nix](skills/nix/SKILL.md): Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval.
 - [napplet-make](skills/napplet-make/SKILL.md): **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills.

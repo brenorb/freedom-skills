@@ -1531,6 +1531,55 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Screenshots or descriptions of your app's screens; Playwright to render mockups",
     "music": null
   },
+  "accessibility-engineering": {
+    "slug": "accessibility-engineering",
+    "install": "npx skills add brenorb/freedom-skills -s accessibility-engineering",
+    "what_for": "Check a page or component for accessibility problems, fix the causes, and record what still needs a person to test.",
+    "prompts": [
+      "Audit my signup page for accessibility and fix the serious problems.",
+      "Can someone use this checkout with only a keyboard?",
+      "Check the contrast and labels on this form.",
+      "Sort these axe-core results and remove the false positives.",
+      "What should I test with a screen reader before launch?"
+    ],
+    "demo": {
+      "prompt": "Audit my signup page for accessibility and fix the serious problems.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: accessibility-engineering"
+        },
+        {
+          "kind": "run",
+          "text": "Checks the page with axe-core",
+          "cmd": "npx --yes @axe-core/cli@4.13.0 http://localhost:3000 --exit"
+        },
+        {
+          "kind": "run",
+          "text": "Checks it again with Pa11y",
+          "cmd": "npx --yes pa11y@9.1.1 http://localhost:3000"
+        },
+        {
+          "kind": "caveat",
+          "text": "A clean automated result does not show that the page works with a screen reader."
+        },
+        {
+          "kind": "confirm",
+          "text": "Fix the unlabeled buttons and low-contrast text?",
+          "action": "Fix"
+        }
+      ],
+      "result": "Confirmed problems by severity, fixes, and a list of manual checks left to do."
+    },
+    "caveats": [
+      "Automated tools miss many problems. Keyboard and screen reader checks are still needed.",
+      "The first run downloads axe-core and Pa11y with npx.",
+      "Audit only sites you are allowed to test.",
+      "A passing audit is not a legal certification."
+    ],
+    "needs": "Node.js with npx, Chrome, and Bash for the combined report script",
+    "music": null
+  },
   "inference-optimisation": {
     "slug": "inference-optimisation",
     "install": "npx skills add brenorb/freedom-skills -s inference-optimisation",
