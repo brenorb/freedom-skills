@@ -8849,9 +8849,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sou
 
 ---
 name: source-verification
-description: Verify sources, claims, images, video, documents, interviews, and synthetic media with SIFT and a durable evidence trail. Use before relying on uncertain material.
+description: Verify sources, claims, images, video, audio, documents, interviews, and synthetic media with SIFT and a durable evidence trail. Use before relying on uncertain material, such as a viral photo, leaked document, WhatsApp audio, suspected deepfake, AI-detector score, or anonymous account.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -9394,8 +9394,10 @@ def archive_url(url: str, perma_cc_api_key: str | None = None) -> dict:
             timeout=60,
             allow_redirects=True,
         )
-        if response.status_code == 200:
+        if response.status_code == 200 and '/web/' in response.url:
             results['wayback'] = response.url
+        elif response.status_code == 200:
+            results['wayback_error'] = 'no snapshot URL returned'
         else:
             results['wayback_error'] = f'HTTP {response.status_code}'
     except requests.RequestException as e:

@@ -77,8 +77,10 @@ def archive_url(url: str, perma_cc_api_key: str | None = None) -> dict:
             timeout=60,
             allow_redirects=True,
         )
-        if response.status_code == 200:
+        if response.status_code == 200 and '/web/' in response.url:
             results['wayback'] = response.url
+        elif response.status_code == 200:
+            results['wayback_error'] = 'no snapshot URL returned'
         else:
             results['wayback_error'] = f'HTTP {response.status_code}'
     except requests.RequestException as e:

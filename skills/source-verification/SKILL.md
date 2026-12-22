@@ -1,8 +1,8 @@
 ---
 name: source-verification
-description: Verify sources, claims, images, video, documents, interviews, and synthetic media with SIFT and a durable evidence trail. Use before relying on uncertain material.
+description: Verify sources, claims, images, video, audio, documents, interviews, and synthetic media with SIFT and a durable evidence trail. Use before relying on uncertain material, such as a viral photo, leaked document, WhatsApp audio, suspected deepfake, AI-detector score, or anonymous account.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
