@@ -1,8 +1,8 @@
 ---
 name: photo-metadata
-description: Embeds photo IPTC/EXIF/XMP metadata, caption, credit, alt text, license, AI-source label, GPS stripping, and C2PA credentials.
+description: "Embeds and removes photo metadata: caption, credit, alt text, license, AI-source label, GPS and C2PA credentials (IPTC/EXIF/XMP). Use before publishing or sharing a photo, when checking whether an image file could expose a source, photographer or location, or when tagging a folder of images."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
