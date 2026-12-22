@@ -1,8 +1,8 @@
 ---
 name: interview-transcription
-description: Transcription, recording management, and quote extraction. Use when processing audio/video or generating timestamped transcripts.
+description: Transcription, recording management, and quote extraction for interviews. Use when turning a recording into text, identifying who said what, protecting a confidential recording, or pulling and checking quotes from a transcript.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -65,34 +65,43 @@ def transcribe_interview(
     min_speakers: int = 2,
     max_speakers: int = 2,
     language: str = 'en',
+    model: str = 'large-v3',
 ) -> dict:
     """
     Transcribe an interview using WhisperX (Whisper + pyannote diarization).
     Returns a transcript with word-level timestamps and speaker labels.
 
-    Diarization needs a Hugging Face token with access to the pyannote
-    speaker-diarization-3.1 model. Accept the model EULA at
-    huggingface.co/pyannote/speaker-diarization-3.1 once, then pass the token.
+    Diarization needs a Hugging Face token with access to the model WhisperX
+    uses by default. Accept its terms at
+    huggingface.co/pyannote/speaker-diarization-community-1 once, then pass the token.
+    Older WhisperX releases use another model; check `whisperx --help`.
+
+    large-v3 downloads about 3 GB on first use. Use model='small' for a quick test.
     """
-    Path(output_dir).mkdir(exist_ok=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     cmd = [
         'whisperx', audio_path,
-        '--model', 'large-v3',
+        '--model', model,
         '--output_format', 'json',
         '--output_dir', output_dir,
         '--language', language,
         '--compute_type', 'int8',     # CPU-friendly; use 'float16' on GPU
-        '--min_speakers', str(min_speakers),
-        '--max_speakers', str(max_speakers),
     ]
 
     if diarize:
-        cmd.append('--diarize')
+        cmd += ['--diarize', '--min_speakers', str(min_speakers),
+                '--max_speakers', str(max_speakers)]
         if hf_token:
             cmd += ['--hf_token', hf_token]
 
-    subprocess.run(cmd, check=True, capture_output=True)
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode:
+        # Report WhisperX's own message, not the command, which holds the token
+        message = result.stderr.strip()[-500:]
+        if hf_token:
+            message = message.replace(hf_token, '[token]')
+        raise RuntimeError(f'WhisperX failed on {Path(audio_path).name}: {message}')
 
     json_path = Path(output_dir) / f"{Path(audio_path).stem}.json"
     with open(json_path, encoding='utf-8') as f:
@@ -175,13 +184,22 @@ class QuoteBank:
 
     def extract_quote(self, transcript: str, start_time: str,
                       end_time: str, speaker: str, context: str) -> Quote:
-        """Extract and store a quote with metadata."""
-        # Pull text between timestamps
-        pattern = rf'\[{re.escape(start_time)}\](.+?)(?=\[\d|$)'
-        match = re.search(pattern, transcript, re.DOTALL)
+        """Extract and store a quote with metadata.
 
-        if match:
-            text = match.group(1).strip()
+        Reads the output of format_for_editing, from the passage at start_time
+        up to, but not including, the one at end_time.
+        """
+        passages = re.findall(
+            r'^\[(\d{2,}:\d{2}:\d{2})\] (.*?)(?=^\[\d{2,}:\d{2}:\d{2}\] |\Z)',
+            transcript, re.DOTALL | re.MULTILINE)
+        label = re.compile(rf'(?:SPEAKER_\d+|UNKNOWN|{re.escape(speaker)}): ')
+        # HH:MM:SS sorts as text
+        words = [label.sub('', text, count=1).strip() if label.match(text) else text.strip()
+                 for start, text in passages
+                 if start == start_time or start_time < start < end_time]
+
+        if words and any(start == start_time for start, _ in passages):
+            text = ' '.join(words)
             quote = Quote(
                 text=text,
                 timestamp=start_time,
@@ -307,17 +325,22 @@ from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import json
 
-def batch_transcribe(recordings_dir: str, output_dir: str, max_workers: int = 1) -> dict:
-    """Process all recordings in a directory. Each worker loads its own model."""
-    recordings = list(Path(recordings_dir).glob('*.wav')) + \
-                 list(Path(recordings_dir).glob('*.mp3')) + \
-                 list(Path(recordings_dir).glob('*.m4a'))
+def batch_transcribe(recordings_dir: str, output_dir: str, max_workers: int = 1,
+                     **options) -> dict:
+    """Process all recordings in a directory. Each worker loads its own model.
+
+    `options` go to transcribe_interview, such as language='pt' or diarize=False.
+    """
+    recordings = sorted(path for path in Path(recordings_dir).iterdir()
+                        if path.suffix.lower() in {'.wav', '.mp3', '.m4a'})
 
     results = {}
 
     with ProcessPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(transcribe_interview, str(rec), output_dir): rec
+            # One folder each, so a.wav and a.mp3 do not overwrite each other
+            executor.submit(transcribe_interview, str(rec),
+                            str(Path(output_dir) / rec.name), **options): rec
             for rec in recordings
         }
 
@@ -352,7 +375,7 @@ def extract_audio_from_video(video_path: str, output_path: str = None) -> str:
         'ffmpeg', '-i', video_path,
         '-vn',  # No video
         '-acodec', 'pcm_s16le',  # WAV format
-        '-ar', '44100',  # Sample rate
+        '-ar', '16000',  # Sample rate Whisper uses
         '-ac', '1',  # Mono
         output_path
     ], check=True)
