@@ -34,7 +34,7 @@
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -357,6 +357,17 @@
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "interview-transcription",
+      "name": "Interview transcription",
+      "category": "research",
+      "summary": "Transcribe interviews locally with WhisperX, label speakers, collect timestamped quotes, and check them against the recording.",
+      "tagline": "Turn recordings into speaker-labeled transcripts and quotes you can check.",
+      "example_prompt": "Transcribe this interview on my computer and label who is speaking.",
+      "tool": "WhisperX",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/interview-transcription",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/interview-transcription"
     },
     {
       "slug": "loopky",
