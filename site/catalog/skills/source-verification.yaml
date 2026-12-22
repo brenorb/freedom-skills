@@ -1,0 +1,39 @@
+category: research
+order: 40
+name: Source verification
+tagline: Check a source, photo, video or document before you rely on it.
+summary: Verify sources, claims, images, video, documents and synthetic media with the SIFT method and a recorded
+  evidence trail.
+readme: Verification of sources, images, video, documents and synthetic media with a recorded evidence trail.
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/source-verification
+version_source: independent
+example_prompt: Was this photo really taken at yesterday's protest?
+what_for: Establish who made something, when and where, and what the evidence does not show, before you publish
+  or share it.
+needs: Web access for lookups; ExifTool and FFmpeg help with local image and video checks
+prompts:
+- Was this photo really taken at yesterday's protest?
+- Check whether this account belongs to the person it claims to be.
+- Is this leaked PDF authentic? Keep it off third-party sites.
+- Work out where this video was filmed.
+- Write a verification record for this screenshot.
+caveats:
+- Reverse-image and forensic sites receive what you upload. Approve each one for sensitive material.
+- Detection tools for AI media give clues, not proof.
+- Tool availability changes; the bundled lists are dated snapshots.
+demo:
+  prompt: Was this photo really taken at yesterday's protest?
+  steps:
+  - kind: match
+    text: 'Recognized the skill: source-verification'
+  - kind: check
+    text: States the exact claim and records the file's hash and origin
+  - kind: check
+    text: Looks for the original source, date and location
+  - kind: caveat
+    text: A reverse-image search uploads the photo to another company.
+  - kind: confirm
+    text: Send this photo to a reverse-image search service?
+    action: Search
+  result: A result such as verified or unresolved, with evidence for and against it.
+music: null

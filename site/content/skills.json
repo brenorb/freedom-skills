@@ -34,7 +34,7 @@
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -357,6 +357,17 @@
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "source-verification",
+      "name": "Source verification",
+      "category": "research",
+      "summary": "Verify sources, claims, images, video, documents and synthetic media with the SIFT method and a recorded evidence trail.",
+      "tagline": "Check a source, photo, video or document before you rely on it.",
+      "example_prompt": "Was this photo really taken at yesterday's protest?",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/source-verification",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/source-verification"
     },
     {
       "slug": "loopky",

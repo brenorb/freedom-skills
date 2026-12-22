@@ -1421,6 +1421,52 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "source-verification": {
+    "slug": "source-verification",
+    "install": "npx skills add brenorb/freedom-skills -s source-verification",
+    "what_for": "Establish who made something, when and where, and what the evidence does not show, before you publish or share it.",
+    "prompts": [
+      "Was this photo really taken at yesterday's protest?",
+      "Check whether this account belongs to the person it claims to be.",
+      "Is this leaked PDF authentic? Keep it off third-party sites.",
+      "Work out where this video was filmed.",
+      "Write a verification record for this screenshot."
+    ],
+    "demo": {
+      "prompt": "Was this photo really taken at yesterday's protest?",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: source-verification"
+        },
+        {
+          "kind": "check",
+          "text": "States the exact claim and records the file's hash and origin"
+        },
+        {
+          "kind": "check",
+          "text": "Looks for the original source, date and location"
+        },
+        {
+          "kind": "caveat",
+          "text": "A reverse-image search uploads the photo to another company."
+        },
+        {
+          "kind": "confirm",
+          "text": "Send this photo to a reverse-image search service?",
+          "action": "Search"
+        }
+      ],
+      "result": "A result such as verified or unresolved, with evidence for and against it."
+    },
+    "caveats": [
+      "Reverse-image and forensic sites receive what you upload. Approve each one for sensitive material.",
+      "Detection tools for AI media give clues, not proof.",
+      "Tool availability changes; the bundled lists are dated snapshots."
+    ],
+    "needs": "Web access for lookups; ExifTool and FFmpeg help with local image and video checks",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
