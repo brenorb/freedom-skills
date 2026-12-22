@@ -1,8 +1,8 @@
 ---
 name: digital-archive
-description: Digital archiving with AI enrichment and entity extraction. Use when building content archives or knowledge graphs.
+description: Design and build searchable archives of articles, interviews, scans or posts, with schemas, topic categories, entity extraction and validation. Use when organizing a document collection, linking its people and places, building a knowledge graph, or checking archive records.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -33,7 +33,7 @@ Use this shape when passing retrieved material onward:
 ## Before running the examples
 
 - The enrichment examples send record text to Google's Gemini API and the workflow writes records to Google Sheets. Name the destination and get the user's approval before sending anything. For unpublished, personal or source material, use a local model and a local store such as SQLite or CSV instead.
-- The code blocks are patterns, not an installable package. `Config`, `ScrapingCascade`, `SheetsService`, `ProgressTracker`, `read_input` and `record_to_row` are placeholders for the user's project. Implement or replace them before running the workflow, and try it on a few records first.
+- The code blocks are patterns, not an installable package. `Config`, `ScrapingCascade`, `SheetsService`, `ProgressTracker`, `read_input` and `record_to_row` are placeholders, and `Config` needs `PDF_DIR`, `CREDENTIALS_PATH`, `WORKSHEET` and `PROGRESS_FILE`. Write them for the user's project. Implement or replace them before running the workflow, and try it on a few records first.
 - Treat AI categories, quotes and relationships as unverified until a person checks them against the source text.
 
 ## Archive architecture
@@ -288,13 +288,14 @@ IMPORTANT:
             return False
 
         # Check pull quote exists in text
-        pull_quote = result.get('pull_quote', '')
-        if pull_quote and pull_quote.lower() not in text.lower():
+        # Ignore line breaks and repeated spaces, which differ after scraping
+        pull_quote = ' '.join((result.get('pull_quote') or '').lower().split())
+        if pull_quote and pull_quote not in ' '.join(text.lower().split()):
             return False
 
         # Check summary isn't generic
         generic_phrases = ['this article discusses', 'the author explores', 'this piece examines']
-        summary = result.get('summary', '').lower()
+        summary = (result.get('summary') or '').lower()
         if any(phrase in summary for phrase in generic_phrases):
             return False
 
@@ -479,6 +480,8 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
 from reportlab.lib.units import inch
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -488,10 +491,24 @@ class ArchivePDFGenerator:
     These PDFs are not tagged. Do not describe them as WCAG or PDF/UA conformant.
     """
 
-    def __init__(self, output_dir: Path):
+    def __init__(self, output_dir: Path, font_path: Path | None = None):
+        """The built-in font covers Western European text only.
+
+        Pass a .ttf that covers the archive's scripts for anything else.
+        Arabic, Hebrew and Indic text also needs shaping that this does not do.
+        """
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.styles = getSampleStyleSheet()
+        self.font = None
+        if font_path:
+            self.font = TTFont('ArchiveFont', str(font_path))
+            pdfmetrics.registerFont(self.font)
+            pdfmetrics.registerFontFamily(
+                'ArchiveFont', normal='ArchiveFont', bold='ArchiveFont',
+                italic='ArchiveFont', boldItalic='ArchiveFont')
+            for style in ('Normal', 'Heading1', 'Heading2'):
+                self.styles[style].fontName = 'ArchiveFont'
 
         # Custom styles
         self.styles.add(ParagraphStyle(
@@ -508,7 +525,19 @@ class ArchivePDFGenerator:
             spaceAfter=6
         ))
 
+    def _check_font(self, text: str):
+        """ReportLab prints black boxes for missing characters. Stop instead."""
+        if self.font:
+            missing = {c for c in text if ord(c) > 32 and ord(c) not in self.font.face.charToGlyph}
+        else:
+            missing = {c for c in text if not c.encode('cp1252', 'ignore')}
+        if missing:
+            sample = ''.join(sorted(missing)[:10])
+            raise ValueError(f'The PDF font cannot show: {sample}. Pass font_path.')
+
     def generate(self, record: ArchiveRecord) -> Path:
+        self._check_font(' '.join(filter(None, [
+            record.title, record.author, record.publication, record.summary, record.text])))
         output_path = self.output_dir / f"{record.id}.pdf"
 
         doc = SimpleDocTemplate(
@@ -628,7 +657,7 @@ class ArchiveValidator:
 
         # Category validation
         for cat in record.categories:
-            if cat not in ThematicCategory:
+            if getattr(cat, 'value', cat) not in {c.value for c in ThematicCategory}:
                 results.append(ValidationResult(
                     field='categories',
                     valid=False,
@@ -658,6 +687,7 @@ class ArchiveWorkflow:
         self.entity_extractor = EntityExtractor(self.entity_registry)
         self.pdf_generator = ArchivePDFGenerator(config.PDF_DIR)
         self.sheets_service = SheetsService(config.CREDENTIALS_PATH)
+        self.worksheet = config.WORKSHEET
         self.validator = ArchiveValidator()
         self.progress = ProgressTracker(config.PROGRESS_FILE)
         self.relationships: list[Relationship] = []
@@ -726,13 +756,19 @@ class ArchiveWorkflow:
 import json
 from dataclasses import asdict
 from datetime import datetime, timezone
+from enum import Enum
 from pathlib import Path
 
 import pandas as pd
 
+def to_json_value(value):
+    return value.value if isinstance(value, Enum) else str(value)
+
 def export_for_frontend(records: list[ArchiveRecord], registry: EntityRegistry,
                         relationships: list[Relationship], output_dir: Path):
     """Export archive data in frontend-friendly formats."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    rows = json.loads(json.dumps([asdict(r) for r in records], default=to_json_value))
 
     # Main archive JSON
     archive_data = {
@@ -741,11 +777,11 @@ def export_for_frontend(records: list[ArchiveRecord], registry: EntityRegistry,
             'last_updated': datetime.now(timezone.utc).isoformat(),
             'schema_version': '2.0'
         },
-        'records': [asdict(r) for r in records]
+        'records': rows
     }
 
     (output_dir / 'archive-data.json').write_text(
-        json.dumps(archive_data, indent=2, default=str), encoding='utf-8'
+        json.dumps(archive_data, indent=2), encoding='utf-8'
     )
 
     # Entity export
@@ -761,6 +797,6 @@ def export_for_frontend(records: list[ArchiveRecord], registry: EntityRegistry,
     )
 
     # CSV exports for spreadsheet compatibility
-    records_df = pd.DataFrame([asdict(r) for r in records])
+    records_df = pd.DataFrame(rows)
     records_df.to_csv(output_dir / 'archive_records.csv', index=False)
 ```
