@@ -36,7 +36,7 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -359,6 +359,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "foia-requests",
+      "name": "FOIA requests",
+      "category": "research",
+      "summary": "Draft federal FOIA and state public records requests, ask for fee waivers, track deadlines, review redactions and appeal denials.",
+      "tagline": "Draft US public records requests, track deadlines and appeal denials.",
+      "example_prompt": "Draft a FOIA request for this agency's facial recognition contracts since 2022.",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/foia-requests",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/foia-requests"
     },
     {
       "slug": "loopky",
