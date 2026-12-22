@@ -1421,6 +1421,52 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "interview-prep": {
+    "slug": "interview-prep",
+    "install": "npx skills add brenorb/freedom-skills -s interview-prep",
+    "what_for": "Prepare for an interview, including sensitive or confrontational ones, and agree on the terms before you start.",
+    "prompts": [
+      "Prepare me to interview a whistleblower about safety violations.",
+      "Write questions for a city official who will probably avoid the topic.",
+      "Can I record a call between Florida and New York?",
+      "Explain the difference between off the record and on background.",
+      "Help me plan a trauma-aware interview with a flood survivor."
+    ],
+    "demo": {
+      "prompt": "Prepare me to interview a whistleblower about safety violations.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: interview-prep"
+        },
+        {
+          "kind": "check",
+          "text": "Lists what is known, disputed and still needed"
+        },
+        {
+          "kind": "check",
+          "text": "Orders open questions before confrontational ones"
+        },
+        {
+          "kind": "caveat",
+          "text": "Recording rules depend on where everyone is."
+        },
+        {
+          "kind": "confirm",
+          "text": "Save the question plan and consent script?",
+          "action": "Save"
+        }
+      ],
+      "result": "A question plan with a consent script and agreed attribution terms."
+    },
+    "caveats": [
+      "Recording-law guidance covers the US and can change. Check the RCFP guide or a lawyer.",
+      "Agree on off-the-record terms before the person shares information.",
+      "Background research can leave traces, such as profile views, that expose your interest."
+    ],
+    "needs": "No CLI required; web access for background research",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",

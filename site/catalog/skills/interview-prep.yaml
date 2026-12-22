@@ -1,0 +1,39 @@
+category: research
+order: 100
+name: Interview prep
+tagline: Prepare questions, consent and attribution before you interview someone.
+summary: Research a source, plan questions for different interview types, agree on attribution, and check recording-consent
+  rules.
+readme: Interview research, question plans, attribution terms and recording consent.
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/interview-prep
+version_source: independent
+example_prompt: Prepare me to interview a whistleblower about safety violations.
+what_for: Prepare for an interview, including sensitive or confrontational ones, and agree on the terms before you
+  start.
+needs: No CLI required; web access for background research
+prompts:
+- Prepare me to interview a whistleblower about safety violations.
+- Write questions for a city official who will probably avoid the topic.
+- Can I record a call between Florida and New York?
+- Explain the difference between off the record and on background.
+- Help me plan a trauma-aware interview with a flood survivor.
+caveats:
+- Recording-law guidance covers the US and can change. Check the RCFP guide or a lawyer.
+- Agree on off-the-record terms before the person shares information.
+- Background research can leave traces, such as profile views, that expose your interest.
+demo:
+  prompt: Prepare me to interview a whistleblower about safety violations.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: interview-prep'
+  - kind: check
+    text: Lists what is known, disputed and still needed
+  - kind: check
+    text: Orders open questions before confrontational ones
+  - kind: caveat
+    text: Recording rules depend on where everyone is.
+  - kind: confirm
+    text: Save the question plan and consent script?
+    action: Save
+  result: A question plan with a consent script and agreed attribution terms.
+music: null
