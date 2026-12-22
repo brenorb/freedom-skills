@@ -1,8 +1,8 @@
 ---
 name: data-journalism
-description: Acquire, clean, analyze, verify, visualize, and explain data for journalism. Use for reproducible data reporting, statistical analysis, maps, or public methodology.
+description: "Acquire, clean, analyze, verify, visualize, and explain data for journalism. Use when a story or headline relies on numbers: CSV analysis, rates and rankings, percent change, inflation adjustment, maps, charts, or a methodology note."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 

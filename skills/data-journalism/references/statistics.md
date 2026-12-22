@@ -24,7 +24,7 @@ stats = describe_for_journalism(salaries, 'salary')
 print(f"""
 ANALYSIS
 ---------------
-We analyzed {stats['count']:,} salary records.
+We analyzed {stats['count']:,.0f} salary records.
 
 The median salary is ${stats['50%']:,.0f}, meaning half of workers
 earn more and half earn less.
@@ -42,6 +42,11 @@ The top 1% make at least ${stats['99%']:,.0f}.
 ### Comparisons and context
 
 ```python
+import cpi
+import numpy as np
+import pandas as pd
+import wbdata
+
 # Calculate change metrics for a column
 def calculate_change(df: pd.DataFrame, col: str, periods: int = 1) -> pd.DataFrame:
     """Add change metrics to a DataFrame using built-in pandas methods.
@@ -100,10 +105,12 @@ def adjust_for_inflation(
         return cpi.inflate(amount, from_year, to=to_year)
     else:
         # Use World Bank data for other countries
-        cpi_data = wbdata.get_dataframe(
+        cpi_series = wbdata.get_dataframe(
             {'FP.CPI.TOTL': 'cpi'},
             country=country
-        )['cpi'].to_dict()
+        )['cpi']
+        # World Bank years arrive as text
+        cpi_data = {int(year): value for year, value in cpi_series.items()}
 
         from_cpi = pd.Series(from_year).map(cpi_data) if isinstance(from_year, pd.Series) else cpi_data[from_year]
         to_cpi = cpi_data[to_year]

@@ -8849,9 +8849,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/dat
 
 ---
 name: data-journalism
-description: Acquire, clean, analyze, verify, visualize, and explain data for journalism. Use for reproducible data reporting, statistical analysis, maps, or public methodology.
+description: "Acquire, clean, analyze, verify, visualize, and explain data for journalism. Use when a story or headline relies on numbers: CSV analysis, rates and rankings, percent change, inflation adjustment, maps, charts, or a methodology note."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -8999,10 +8999,10 @@ def standardize_name(name: Any) -> str | None:
     if pd.isna(name):
         return None
     name = str(name).strip().upper()
-    # Handle "LAST, FIRST" format
+    # Handle "LAST, FIRST" and "LAST, FIRST, JR."
     if ',' in name:
-        parts = name.split(',')
-        name = f"{parts[1].strip()} {parts[0].strip()}"
+        last, first, *suffix = [part.strip() for part in name.split(',')]
+        name = ' '.join(filter(None, [first, last, *suffix]))
     return name
 
 def parse_date(date_str: Any) -> pd.Timestamp | None:
@@ -9306,8 +9306,8 @@ import pandas as pd
 # DataFrame must have columns matching the *_col parameters below
 # (defaults: id, address, city, state, zipcode). If your CSV uses
 # different names like 'street' or 'zip', pass them via address_col=,
-# zipcode_col=, etc. internally these are renamed to the keys the
-# Census API expects ('address', 'zip', etc.) before the request.
+# zipcode_col=, etc. Only these columns are sent, under the names
+# censusgeocode expects ('street', 'zip', etc.).
 # (state and zipcode are optional but improve match rates)
 
 def census_geocode(
@@ -9323,21 +9323,17 @@ def census_geocode(
     Geocode a DataFrame using the U.S. Census batch geocoder.
     Automatically handles datasets larger than 10,000 rows by chunking.
 
-    Returns DataFrame with the documented batch-endpoint fields:
-        id, address, match, matchtype, parsed, tigerlineid, side, lat, lon
-
-    The batch endpoint does not return state/county/tract FIPS codes.
-    For census-geography output, use the per-address helper below
-    (`cg.onelineaddress(addr, returntype='geographies')`) on the matched
-    rows, or call `cg.address(...)` per row.
+    Returns DataFrame with these fields, all text except match, lat and lon:
+        id, address, match, matchtype, parsed, tigerlineid, side, lat, lon,
+        statefp, countyfp, tract, block
     """
-    col_map = {id_col: 'id', address_col: 'address', city_col: 'city'}
+    col_map = {id_col: 'id', address_col: 'street', city_col: 'city'}
     if state_col and state_col in df.columns:
         col_map[state_col] = 'state'
     if zipcode_col and zipcode_col in df.columns:
         col_map[zipcode_col] = 'zip'
 
-    renamed_df = df.rename(columns=col_map)
+    renamed_df = df[list(col_map)].rename(columns=col_map)
     records = renamed_df.to_dict('records')
 
     if len(records) <= chunk_size:
@@ -9352,7 +9348,8 @@ def census_geocode(
         except Exception as e:
             print(f"Error on chunk starting at {i}: {e}")
             for record in chunk:
-                all_results.append({**record, 'match': False, 'lat': None, 'lon': None})
+                all_results.append({'id': str(record['id']), 'address': record['street'],
+                                    'match': None, 'lat': None, 'lon': None})  # not checked
 
     return pd.DataFrame(all_results)
 
@@ -9367,25 +9364,9 @@ geocoded = (pd
                     state_col='state',
                     zipcode_col='zip'))
 
-# Follow-up per-address lookup for census geographies (state/county/tract FIPS).
-# The batch endpoint above does not return these, only lat/lon and match status.
-def add_geographies(geocoded: pd.DataFrame) -> pd.DataFrame:
-    """For each matched row, fetch census-geography FIPS via per-address API."""
-    fips_rows = []
-    for row in geocoded[geocoded['match']].itertuples():
-        try:
-            geo = cg.onelineaddress(row.address, returntype='geographies')
-            block = geo[0]['geographies']['Census Blocks'][0]
-            fips_rows.append({
-                'id': row.id,
-                'state_fips': block['STATE'],
-                'county_fips': block['COUNTY'],
-                'tract': block['TRACT'],
-                'block': block['BLOCK'],
-            })
-        except (IndexError, KeyError):
-            continue
-    return geocoded.merge(pd.DataFrame(fips_rows), on='id', how='left')
+# Join key for ACS and decennial data: an 11-digit tract GEOID.
+# Keep it as text so leading zeros survive.
+geocoded['tract_geoid'] = geocoded['statefp'] + geocoded['countyfp'] + geocoded['tract']
 ```
 
 #### Google Maps Geocoder
@@ -9466,14 +9447,15 @@ gdf_projected = gdf.to_crs(gdf.estimate_utm_crs())  # Local UTM zone, in meters;
 
 # Basic spatial operations
 
-#Find the area of a shape
+#Find the area of a shape, in square meters
 gdf['area'] = gdf_projected.geometry.area
 
+# Keep other geometries out of gdf: a second geometry column breaks dissolve and to_file
 #Find the center of a shape
-gdf['centroid'] = gdf_projected.geometry.centroid.to_crs(gdf.crs)
+centroids = gdf_projected.geometry.centroid.to_crs(gdf.crs)
 
 #Draw a 1km boundary around a point
-gdf['buffer_1km'] = gdf_projected.geometry.buffer(1000).to_crs(gdf.crs) # 1000 meters in the projected CRS
+buffers_1km = gdf_projected.geometry.buffer(1000).to_crs(gdf.crs) # 1000 meters in the projected CRS
 
 # Spatial join: find points within polygons
 points = gpd.read_file('points.geojson')
@@ -9481,7 +9463,7 @@ polygons = gpd.read_file('boundaries.geojson')
 joined = gpd.sjoin(points, polygons, predicate='within')
 
 # Dissolve: merge geometries by attribute
-dissolved = gdf.dissolve(by='state', aggfunc='sum')
+dissolved = gdf[['state', 'population', 'geometry']].dissolve(by='state', aggfunc='sum')
 
 # Export to various formats
 gdf.to_parquet('output.parquet')          # GeoParquet (recommended)
@@ -9600,47 +9582,37 @@ df = pd.DataFrame({
     'unemployment_rate': [4.9, 3.2, 7.1, 4.2, 5.8]
 })
 
-# Create a choropleth map
-chart = dw.ChoroplethMap(
+# The library has chart classes but none for maps, so use its API client.
+client = dw.Datawrapper(access_token=api_key)
+chart = client.create_chart(
     title='Unemployment Rate by State',
-    intro='Percentage of labor force unemployed, 2024',
+    chart_type='d3-maps-choropleth',
     data=df,
-
-    # Map configuration
-    basemap='us-states',           # Built-in US states boundaries
-    basemap_key='state',           # Column in your data with location codes
-    value_column='unemployment_rate',
-
-    # Styling
-    color_palette='YlOrRd',        # Color scheme
-    legend_title='Unemployment %',
-
-    # Attribution
-    source_name='Bureau of Labor Statistics',
-    source_url='https://www.bls.gov/',
-    byline='Your Name'
+    metadata={
+        'axes': {'keys': 'state', 'values': 'unemployment_rate'},
+        'visualize': {
+            'basemap': 'us-states',
+            'map-key-attr': 'id',      # Two-letter state code in this basemap
+        },
+        'describe': {
+            'intro': 'Percentage of labor force unemployed, 2024',
+            'source-name': 'Bureau of Labor Statistics',
+            'source-url': 'https://www.bls.gov/',
+            'byline': 'Your Name',
+        },
+    },
 )
 
-# Create and publish
-chart.create(access_token=api_key)
-chart.publish()
-
-# Get embed code for your article
-iframe = chart.get_iframe_code(responsive=True)
-print(f"Chart URL: https://datawrapper.dwcdn.net/{chart.chart_id}")
+# Publishing makes the map public
+client.publish_chart(chart['id'])
+print(client.get_iframe_code(chart['id'], responsive=True))
 
 # Update with new data (for live-updating maps)
-new_df = pd.DataFrame({...})  # Updated data
-existing_chart = dw.get_chart('YOUR_CHART_ID')
-existing_chart.data = new_df
-existing_chart.update()
-existing_chart.publish()
+client.add_data(chart['id'], new_df)
+client.publish_chart(chart['id'])
 ```
 
-**Available Datawrapper basemaps include:**
-- `us-states`, `us-counties`, `us-congressional-districts`
-- `world`, `europe`, `africa`, `asia`
-- Country-specific maps (e.g., `germany-states`, `uk-constituencies`)
+Find basemap ids and their key attributes at <https://api.datawrapper.de/v3/basemaps>. Check the colors and legend in the Datawrapper editor before publishing.
 
 ---
 
@@ -9690,7 +9662,7 @@ stats = describe_for_journalism(salaries, 'salary')
 print(f"""
 ANALYSIS
 ---------------
-We analyzed {stats['count']:,} salary records.
+We analyzed {stats['count']:,.0f} salary records.
 
 The median salary is ${stats['50%']:,.0f}, meaning half of workers
 earn more and half earn less.
@@ -9708,6 +9680,11 @@ The top 1% make at least ${stats['99%']:,.0f}.
 ### Comparisons and context
 
 ```python
+import cpi
+import numpy as np
+import pandas as pd
+import wbdata
+
 # Calculate change metrics for a column
 def calculate_change(df: pd.DataFrame, col: str, periods: int = 1) -> pd.DataFrame:
     """Add change metrics to a DataFrame using built-in pandas methods.
@@ -9766,10 +9743,12 @@ def adjust_for_inflation(
         return cpi.inflate(amount, from_year, to=to_year)
     else:
         # Use World Bank data for other countries
-        cpi_data = wbdata.get_dataframe(
+        cpi_series = wbdata.get_dataframe(
             {'FP.CPI.TOTL': 'cpi'},
             country=country
-        )['cpi'].to_dict()
+        )['cpi']
+        # World Bank years arrive as text
+        cpi_data = {int(year): value for year, value in cpi_series.items()}
 
         from_cpi = pd.Series(from_year).map(cpi_data) if isinstance(from_year, pd.Series) else cpi_data[from_year]
         to_cpi = cpi_data[to_year]

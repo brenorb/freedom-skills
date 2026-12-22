@@ -19,10 +19,10 @@ def standardize_name(name: Any) -> str | None:
     if pd.isna(name):
         return None
     name = str(name).strip().upper()
-    # Handle "LAST, FIRST" format
+    # Handle "LAST, FIRST" and "LAST, FIRST, JR."
     if ',' in name:
-        parts = name.split(',')
-        name = f"{parts[1].strip()} {parts[0].strip()}"
+        last, first, *suffix = [part.strip() for part in name.split(',')]
+        name = ' '.join(filter(None, [first, last, *suffix]))
     return name
 
 def parse_date(date_str: Any) -> pd.Timestamp | None:
