@@ -36,7 +36,7 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -359,6 +359,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "brazil-records-requests",
+      "name": "Brazil records requests",
+      "category": "research",
+      "summary": "Draft and file requests under Brazil's Access to Information Law (LAI), track deadlines, diagnose denials, and write appeals up to CGU and CMRI.",
+      "tagline": "File public records requests in Brazil and appeal when an agency says no.",
+      "example_prompt": "Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/brazil-records-requests",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/brazil-records-requests"
     },
     {
       "slug": "loopky",

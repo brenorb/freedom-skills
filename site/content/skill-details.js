@@ -1421,6 +1421,52 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "brazil-records-requests": {
+    "slug": "brazil-records-requests",
+    "install": "npx skills add brenorb/freedom-skills -s brazil-records-requests",
+    "what_for": "Get records from Brazilian public bodies and turn a denial into a narrower request or a reasoned appeal.",
+    "prompts": [
+      "Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.",
+      "My request was denied as too generic. Should I appeal or refile?",
+      "Write the first appeal for this denial based on personal data.",
+      "Which agency holds this contract, and is it already published?",
+      "Track the deadlines for these five requests."
+    ],
+    "demo": {
+      "prompt": "Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: brazil-records-requests"
+        },
+        {
+          "kind": "check",
+          "text": "Checks whether the data is already public"
+        },
+        {
+          "kind": "check",
+          "text": "Drafts the request in Portuguese with a specific period and format"
+        },
+        {
+          "kind": "caveat",
+          "text": "The request carries your name and identity document, and the agency will see both."
+        },
+        {
+          "kind": "confirm",
+          "text": "Is this draft ready for you to submit on Fala.BR?",
+          "action": "Approve"
+        }
+      ],
+      "result": "A request in Portuguese, ready to file, with its response deadline."
+    },
+    "caveats": [
+      "The law requires you to identify yourself. The skill does not provide a way to file anonymously.",
+      "CGU and CMRI appeals cover the federal executive only. States, cities and courts have their own rules.",
+      "Check article numbers and deadlines against the current law before filing. This is not legal advice."
+    ],
+    "needs": "No CLI required; a Fala.BR account for federal filings and a valid identity document",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
