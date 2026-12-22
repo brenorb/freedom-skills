@@ -1,8 +1,8 @@
 ---
 name: interview-prep
-description: Interview preparation and recording-consent law. Use for research, question frameworks, one-party or all-party consent rules.
+description: "Interview preparation and recording-consent law. Use before talking to a source: background research, question plans, on/off-the-record terms, and whether a call or conversation may be recorded, including across US states."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
