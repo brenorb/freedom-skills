@@ -1,0 +1,33 @@
+name: Photo metadata tests
+
+# Writes real metadata with ExifTool to generated images and reads it back.
+on:
+  pull_request:
+    paths:
+      - "skills/photo-metadata/**"
+      - "tests/photo_metadata/**"
+      - ".github/workflows/test-photo-metadata.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/photo-metadata/**"
+      - "tests/photo_metadata/**"
+      - ".github/workflows/test-photo-metadata.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install ExifTool
+        run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
+      - name: Embed, strip and read back metadata
+        run: |
+          exiftool -ver
+          uv run --with pillow python -m unittest discover -s tests/photo_metadata -v

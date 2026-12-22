@@ -1,0 +1,42 @@
+category: research
+order: 130
+name: Photo metadata
+tagline: Add captions, credit and alt text to photos, and strip GPS before you publish.
+summary: Write captions, credit, alt text, licenses and AI-source labels into image files with ExifTool, remove
+  GPS from the published copy, and read Content Credentials.
+readme: Photo captions, credit, alt text, licensing, AI-source labels and GPS removal with ExifTool.
+tool: ExifTool
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/photo-metadata
+version_source: independent
+example_prompt: Strip the location from these protest photos before I publish them, but keep the captions and credit.
+what_for: Prepare photos for publication so credit and context travel with the file while the location does not.
+needs: ExifTool; Python 3 for batch tagging; c2patool only for signing Content Credentials
+prompts:
+- Strip the location from these protest photos before I publish them, but keep the captions and credit.
+- Add my byline, a CC BY license and alt text to every photo in this folder.
+- Does this image still contain GPS coordinates?
+- Label these illustrations as AI-generated in their metadata.
+- Check the Content Credentials on this agency photo.
+caveats:
+- Removing GPS does not anonymize a photo. Serial numbers, capture time, faces and landmarks can remain.
+- Any metadata edit invalidates an existing C2PA credential, so work on a copy.
+- Most social platforms strip metadata on upload. Check the published file.
+- Captions should state only what is visible in the frame.
+demo:
+  prompt: Strip the location from these protest photos before I publish them, but keep the captions and credit.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: photo-metadata'
+  - kind: run
+    text: Writes a copy without GPS
+    cmd: exiftool -gps:all= "-xmp:GPS*=" -o photo-public.jpg photo.jpg
+  - kind: run
+    text: Confirms no coordinates are left
+    cmd: exiftool -a -G1 -gps:all "-xmp:GPS*" photo-public.jpg
+  - kind: caveat
+    text: Serial numbers, capture time and recognizable faces can still identify people.
+  - kind: confirm
+    text: Apply the same steps to the rest of the folder?
+    action: Strip
+  result: Publishable copies with captions and credit, no GPS, and untouched originals.
+music: null
