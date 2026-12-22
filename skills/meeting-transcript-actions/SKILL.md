@@ -1,8 +1,8 @@
 ---
 name: meeting-transcript-actions
-description: Use to turn a meeting transcript into verified notes, decisions, commitments, and distinct owner actions.
+description: Turn a meeting or call transcript into verified notes, decisions, commitments, and distinct owner actions. Use when asked for action items, tasks, decisions or a summary from a transcript, or to check an automated meeting summary.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
