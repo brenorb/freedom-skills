@@ -36,7 +36,7 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -359,6 +359,17 @@ window.FREEDOM_SKILLS = {
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "data-journalism",
+      "name": "Data journalism",
+      "category": "research",
+      "summary": "Acquire, clean, analyze and map data for reporting, with provenance, validation checks and a public methodology.",
+      "tagline": "Turn raw data into findings that other people can reproduce.",
+      "example_prompt": "Clean this spending CSV and tell me what I can safely report from it.",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/data-journalism",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/data-journalism"
     },
     {
       "slug": "loopky",
