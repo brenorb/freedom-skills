@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 15
+      "count": 16
     }
   ],
   "skills": [
@@ -381,6 +381,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Bitcoin Design community practice",
       "upstream": "https://bitcoin.design",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mo-ux-vibedesign-btc"
+    },
+    {
+      "slug": "accessibility-engineering",
+      "name": "Accessibility engineering",
+      "category": "developer",
+      "summary": "Audit websites against WCAG 2.2 AA with axe-core and Pa11y, test keyboard and screen reader use, and fix confirmed problems.",
+      "tagline": "Find and fix what stops people from using your site.",
+      "example_prompt": "Audit my signup page for accessibility and fix the serious problems.",
+      "tool": "axe-core and Pa11y",
+      "upstream": "https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/accessibility-engineering",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/accessibility-engineering"
     },
     {
       "slug": "inference-optimisation",

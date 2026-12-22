@@ -1,0 +1,43 @@
+category: developer
+order: 12
+name: Accessibility engineering
+tagline: Find and fix what stops people from using your site.
+summary: Audit websites against WCAG 2.2 AA with axe-core and Pa11y, test keyboard and screen reader use, and fix
+  confirmed problems.
+readme: WCAG 2.2 AA audits with axe-core, Pa11y and manual keyboard and screen reader checks.
+tool: axe-core and Pa11y
+upstream: https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/accessibility-engineering
+version_source: independent
+example_prompt: Audit my signup page for accessibility and fix the serious problems.
+what_for: Check a page or component for accessibility problems, fix the causes, and record what still needs a person
+  to test.
+needs: Node.js with npx, Chrome, and Bash for the combined report script
+prompts:
+- Audit my signup page for accessibility and fix the serious problems.
+- Can someone use this checkout with only a keyboard?
+- Check the contrast and labels on this form.
+- Sort these axe-core results and remove the false positives.
+- What should I test with a screen reader before launch?
+caveats:
+- Automated tools miss many problems. Keyboard and screen reader checks are still needed.
+- The first run downloads axe-core and Pa11y with npx.
+- Audit only sites you are allowed to test.
+- A passing audit is not a legal certification.
+demo:
+  prompt: Audit my signup page for accessibility and fix the serious problems.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: accessibility-engineering'
+  - kind: run
+    text: Checks the page with axe-core
+    cmd: npx --yes @axe-core/cli@4.13.0 http://localhost:3000 --exit
+  - kind: run
+    text: Checks it again with Pa11y
+    cmd: npx --yes pa11y@9.1.1 http://localhost:3000
+  - kind: caveat
+    text: A clean automated result does not show that the page works with a screen reader.
+  - kind: confirm
+    text: Fix the unlabeled buttons and low-contrast text?
+    action: Fix
+  result: Confirmed problems by severity, fixes, and a list of manual checks left to do.
+music: null
