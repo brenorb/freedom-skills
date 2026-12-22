@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  cvm-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cvm-server
+    environment:
+      - SERVER_PRIVATE_KEY=${SERVER_PRIVATE_KEY}
+      - RELAYS=wss://relay.contextvm.org,wss://nos.lol
+      - LOG_LEVEL=info
+      - ENCRYPTION_MODE=required
+      - IS_PUBLIC_SERVER=false
+    restart: unless-stopped

@@ -46,7 +46,7 @@
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 15
+      "count": 16
     }
   ],
   "skills": [
@@ -533,6 +533,17 @@
       "tool": "@synonymdev/pubky (JS/WASM) or the pubky Rust crate",
       "upstream": "https://github.com/pubky/agent-skills",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/pubky"
+    },
+    {
+      "slug": "contextvm",
+      "name": "ContextVM",
+      "category": "developer",
+      "summary": "Discover and call MCP servers over Nostr relays, expose your own, connect existing clients, charge with Lightning, and debug connections.",
+      "tagline": "Offer and use MCP servers over Nostr, with no domain or open port.",
+      "example_prompt": "Make my local MCP server available from my other computer over Nostr.",
+      "tool": "cvmi",
+      "upstream": "https://github.com/ContextVM/cvmi/tree/0eb29786263f5aedaeb744456ceda6b8c90b621a/skills",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/contextvm"
     }
   ],
   "connectors": [
