@@ -1021,6 +1021,54 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3; network access to the Internet Archive",
     "music": null
   },
+  "web-archiving": {
+    "slug": "web-archiving",
+    "install": "npx skills add brenorb/freedom-skills -s web-archiving",
+    "what_for": "Preserve sources before they change, recover deleted pages, and keep a private local copy when needed.",
+    "prompts": [
+      "This article was deleted. Can you find an archived copy?",
+      "Archive every source in this story before I publish it.",
+      "Save this page to my own archive without telling anyone else.",
+      "Capture this page as evidence with a hash and timestamp.",
+      "Show me how this page changed over the last five years."
+    ],
+    "demo": {
+      "prompt": "This article was deleted. Can you find an archived copy?",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: web-archiving"
+        },
+        {
+          "kind": "check",
+          "text": "Looks for an existing copy in the Wayback Machine, Archive.today and Memento"
+        },
+        {
+          "kind": "run",
+          "text": "Saves a private copy in ArchiveBox",
+          "cmd": "docker compose run archivebox add \"https://example.com/article\""
+        },
+        {
+          "kind": "caveat",
+          "text": "Public archives make the page and your request to save it visible to the service."
+        },
+        {
+          "kind": "confirm",
+          "text": "Also submit this URL to the Wayback Machine?",
+          "action": "Archive"
+        }
+      ],
+      "result": "Archive links or a local copy, with the capture time and any failures."
+    },
+    "caveats": [
+      "Submitting a URL usually makes a public copy. Never submit private links or links with access tokens.",
+      "Archive.today may require a CAPTCHA. The skill advises against it for legal use and citations.",
+      "A hash and log do not guarantee that a court will accept a capture.",
+      "Services limit requests and may refuse some pages."
+    ],
+    "needs": "Python 3 with requests; Docker for ArchiveBox; a Perma.cc API key only for Perma links",
+    "music": null
+  },
   "opentimestamps": {
     "slug": "opentimestamps",
     "install": "npx skills add brenorb/freedom-skills -s opentimestamps",

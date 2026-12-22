@@ -42,6 +42,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [FilePizza](skills/p2p-transfer-filepizza/SKILL.md): Sharing local files through temporary peer-to-peer links with FilePizza.
 - [Croc](skills/croc/SKILL.md): Encrypted live file and folder transfers between two computers using a one-time code.
 - [Wayback archive](skills/wayback-archive/SKILL.md): Archiving webpages, checking snapshots, creating stable citation links, and batch archiving URLs.
+- [Web archiving](skills/web-archiving/SKILL.md): Multi-archive page saving, dead-page recovery, local ArchiveBox captures and evidence records.
 - [OpenTimestamps](skills/opentimestamps/SKILL.md): Timestamping files with OpenTimestamps, creating and upgrading `.ots` proofs, and verifying that a file was attested in Bitcoin.
 - [Blossom](skills/blossom-cli/SKILL.md): Uploading, downloading, verifying, mirroring, and recovering files across Blossom servers.
 - [nsyte](skills/nsyte/SKILL.md): Deploying, inspecting, updating, and removing static websites (nsites) on Nostr relays and Blossom servers.

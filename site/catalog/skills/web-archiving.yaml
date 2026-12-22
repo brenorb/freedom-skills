@@ -1,0 +1,40 @@
+category: sharing
+order: 32
+name: Web archiving
+tagline: Save pages in more than one archive and find lost ones.
+summary: Find and save pages with the Wayback Machine, Archive.today, Perma.cc and ArchiveBox, and record hashes
+  for evidence.
+readme: Multi-archive page saving, dead-page recovery, local ArchiveBox captures and evidence records.
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/research-toolkit/skills/web-archiving
+version_source: independent
+example_prompt: This article was deleted. Can you find an archived copy?
+what_for: Preserve sources before they change, recover deleted pages, and keep a private local copy when needed.
+needs: Python 3 with requests; Docker for ArchiveBox; a Perma.cc API key only for Perma links
+prompts:
+- This article was deleted. Can you find an archived copy?
+- Archive every source in this story before I publish it.
+- Save this page to my own archive without telling anyone else.
+- Capture this page as evidence with a hash and timestamp.
+- Show me how this page changed over the last five years.
+caveats:
+- Submitting a URL usually makes a public copy. Never submit private links or links with access tokens.
+- Archive.today may require a CAPTCHA. The skill advises against it for legal use and citations.
+- A hash and log do not guarantee that a court will accept a capture.
+- Services limit requests and may refuse some pages.
+demo:
+  prompt: This article was deleted. Can you find an archived copy?
+  steps:
+  - kind: match
+    text: 'Recognized the skill: web-archiving'
+  - kind: check
+    text: Looks for an existing copy in the Wayback Machine, Archive.today and Memento
+  - kind: run
+    text: Saves a private copy in ArchiveBox
+    cmd: docker compose run archivebox add "https://example.com/article"
+  - kind: caveat
+    text: Public archives make the page and your request to save it visible to the service.
+  - kind: confirm
+    text: Also submit this URL to the Wayback Machine?
+    action: Archive
+  result: Archive links or a local copy, with the capture time and any failures.
+music: null

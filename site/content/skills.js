@@ -30,7 +30,7 @@ window.FREEDOM_SKILLS = {
       "id": "sharing",
       "name": "Sharing, publishing, and preservation",
       "blurb": "Publish without a host, share without a cloud, keep proof it existed.",
-      "count": 9
+      "count": 10
     },
     {
       "id": "research",
@@ -271,6 +271,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Internet Archive Wayback Machine",
       "upstream": "https://web.archive.org",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/wayback-archive"
+    },
+    {
+      "slug": "web-archiving",
+      "name": "Web archiving",
+      "category": "sharing",
+      "summary": "Find and save pages with the Wayback Machine, Archive.today, Perma.cc and ArchiveBox, and record hashes for evidence.",
+      "tagline": "Save pages in more than one archive and find lost ones.",
+      "example_prompt": "This article was deleted. Can you find an archived copy?",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/research-toolkit/skills/web-archiving",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/web-archiving"
     },
     {
       "slug": "opentimestamps",
