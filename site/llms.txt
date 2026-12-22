@@ -53,6 +53,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Domain intel](skills/domain-intel/SKILL.md): Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks.
 - [Fast transcript](skills/fast-transcript/SKILL.md): Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs.
 - [Say It](skills/sayit/SKILL.md): Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs.
+- [Interview prep](skills/interview-prep/SKILL.md): Interview research, question plans, attribution terms and recording consent.
 
 ## Self-learning and homeschooling
 
