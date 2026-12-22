@@ -9159,9 +9159,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/acc
 
 ---
 name: accessibility-engineering
-description: Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found. Use when auditing a page or component for accessibility, running axe-core or pa11y, triaging a11y violations, or checking screen reader and contrast issues before shipping.
+description: Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found. Use when auditing a page or component for accessibility, running axe-core or pa11y, triaging a11y violations, checking keyboard, screen reader and contrast issues, or deciding whether a site can claim WCAG compliance.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/addyosmani/agent-skills"
 ---
 
