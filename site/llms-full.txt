@@ -8849,9 +8849,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/fac
 
 ---
 name: fact-check-workflow
-description: Structured fact-checking workflow. Use when verifying claims for publication, rating claims, or setting pre-publication checks.
+description: Structured fact-checking and corrections workflow. Use when checking an article, speech or claim before publication, rating claims, requesting comment, or writing a correction, clarification or retraction.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
