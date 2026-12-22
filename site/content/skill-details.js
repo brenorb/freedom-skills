@@ -1421,6 +1421,55 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "photo-metadata": {
+    "slug": "photo-metadata",
+    "install": "npx skills add brenorb/freedom-skills -s photo-metadata",
+    "what_for": "Prepare photos for publication so credit and context travel with the file while the location does not.",
+    "prompts": [
+      "Strip the location from these protest photos before I publish them, but keep the captions and credit.",
+      "Add my byline, a CC BY license and alt text to every photo in this folder.",
+      "Does this image still contain GPS coordinates?",
+      "Label these illustrations as AI-generated in their metadata.",
+      "Check the Content Credentials on this agency photo."
+    ],
+    "demo": {
+      "prompt": "Strip the location from these protest photos before I publish them, but keep the captions and credit.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: photo-metadata"
+        },
+        {
+          "kind": "run",
+          "text": "Writes a copy without GPS",
+          "cmd": "exiftool -gps:all= \"-xmp:GPS*=\" -o photo-public.jpg photo.jpg"
+        },
+        {
+          "kind": "run",
+          "text": "Confirms no coordinates are left",
+          "cmd": "exiftool -a -G1 -gps:all \"-xmp:GPS*\" photo-public.jpg"
+        },
+        {
+          "kind": "caveat",
+          "text": "Serial numbers, capture time and recognizable faces can still identify people."
+        },
+        {
+          "kind": "confirm",
+          "text": "Apply the same steps to the rest of the folder?",
+          "action": "Strip"
+        }
+      ],
+      "result": "Publishable copies with captions and credit, no GPS, and untouched originals."
+    },
+    "caveats": [
+      "Removing GPS does not anonymize a photo. Serial numbers, capture time, faces and landmarks can remain.",
+      "Any metadata edit invalidates an existing C2PA credential, so work on a copy.",
+      "Most social platforms strip metadata on upload. Check the published file.",
+      "Captions should state only what is visible in the frame."
+    ],
+    "needs": "ExifTool; Python 3 for batch tagging; c2patool only for signing Content Credentials",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
