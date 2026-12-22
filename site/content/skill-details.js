@@ -1421,6 +1421,57 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "data-journalism": {
+    "slug": "data-journalism",
+    "install": "npx skills add brenorb/freedom-skills -s data-journalism",
+    "what_for": "Check a dataset, test a finding and explain how you reached it so others can audit the work.",
+    "prompts": [
+      "Clean this spending CSV and tell me what I can safely report from it.",
+      "Compare crime rates in these cities instead of raw counts.",
+      "Adjust these budgets for inflation since 2010.",
+      "Map the clinics within one kilometer of each school.",
+      "Write a methodology note for this analysis."
+    ],
+    "demo": {
+      "prompt": "Clean this spending CSV and tell me what I can safely report from it.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: data-journalism"
+        },
+        {
+          "kind": "check",
+          "text": "Keeps the raw file unchanged and records where it came from"
+        },
+        {
+          "kind": "check",
+          "text": "Checks duplicates, missing values, units and date ranges"
+        },
+        {
+          "kind": "check",
+          "text": "Reproduces the key number with a second calculation"
+        },
+        {
+          "kind": "caveat",
+          "text": "A correlation in the data does not show what caused it."
+        },
+        {
+          "kind": "confirm",
+          "text": "Save the cleaned data and methodology note?",
+          "action": "Save"
+        }
+      ],
+      "result": "A reproducible finding with its source, calculation and limits."
+    },
+    "caveats": [
+      "Census, Google Maps and Datawrapper examples send data to outside services.",
+      "Publishing a Datawrapper chart makes it public.",
+      "The date example reads ambiguous dates month first. Change it for day-first sources.",
+      "Rerun AI-written calculations before you publish a number."
+    ],
+    "needs": "Python 3 with pandas; extra packages for maps, charts, geocoding or inflation adjustment",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
