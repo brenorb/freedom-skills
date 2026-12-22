@@ -1419,6 +1419,52 @@
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "foia-requests": {
+    "slug": "foia-requests",
+    "install": "npx skills add brenorb/freedom-skills -s foia-requests",
+    "what_for": "Get records from US agencies with a request that is specific, tracked and ready to appeal.",
+    "prompts": [
+      "Draft a FOIA request for this agency's facial recognition contracts since 2022.",
+      "The agency missed its deadline. Write a status inquiry.",
+      "Appeal this denial under Exemption 5.",
+      "Ask for a fee waiver as an independent journalist.",
+      "Which public records law applies to a county sheriff in Texas?"
+    ],
+    "demo": {
+      "prompt": "Draft a FOIA request for this agency's facial recognition contracts since 2022.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: foia-requests"
+        },
+        {
+          "kind": "check",
+          "text": "Identifies the agency and the law that applies"
+        },
+        {
+          "kind": "check",
+          "text": "Drafts a request with offices, dates, record types and a fee waiver"
+        },
+        {
+          "kind": "caveat",
+          "text": "The agency receives your name and contact details, and the request may become public."
+        },
+        {
+          "kind": "confirm",
+          "text": "Is this request ready for you to file?",
+          "action": "Approve"
+        }
+      ],
+      "result": "A request ready to file, plus its response deadline and appeal options."
+    },
+    "caveats": [
+      "US law only. State rules and deadlines change, so check the current statute. This is not legal advice.",
+      "Requests carry your name and contact details, and can themselves become public records.",
+      "Remove the template sections and claims that do not apply to you before filing."
+    ],
+    "needs": "No CLI required; Python 3 and the holidays package for the optional deadline tracker",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
