@@ -28,7 +28,7 @@
       "id": "sharing",
       "name": "Sharing, publishing, and preservation",
       "blurb": "Publish without a host, share without a cloud, keep proof it existed.",
-      "count": 9
+      "count": 10
     },
     {
       "id": "research",
@@ -269,6 +269,17 @@
       "tool": "Internet Archive Wayback Machine",
       "upstream": "https://web.archive.org",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/wayback-archive"
+    },
+    {
+      "slug": "digital-archive",
+      "name": "Digital archive",
+      "category": "sharing",
+      "summary": "Design an archive schema, enrich records with AI categories, map people and organizations, validate records, and export them.",
+      "tagline": "Organize a collection of articles, scans or posts into a searchable archive.",
+      "example_prompt": "Design an archive for 2,000 articles by this writer.",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/research-toolkit/skills/digital-archive",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/digital-archive"
     },
     {
       "slug": "opentimestamps",
