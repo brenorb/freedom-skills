@@ -1,0 +1,38 @@
+category: research
+order: 60
+name: Brazil records requests
+tagline: File public records requests in Brazil and appeal when an agency says no.
+summary: Draft and file requests under Brazil's Access to Information Law (LAI), track deadlines, diagnose denials,
+  and write appeals up to CGU and CMRI.
+readme: Brazilian public records requests under the LAI, with Portuguese templates and all four appeal levels.
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/brazil-records-requests
+version_source: independent
+example_prompt: Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.
+what_for: Get records from Brazilian public bodies and turn a denial into a narrower request or a reasoned appeal.
+needs: No CLI required; a Fala.BR account for federal filings and a valid identity document
+prompts:
+- Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.
+- My request was denied as too generic. Should I appeal or refile?
+- Write the first appeal for this denial based on personal data.
+- Which agency holds this contract, and is it already published?
+- Track the deadlines for these five requests.
+caveats:
+- The law requires you to identify yourself. The skill does not provide a way to file anonymously.
+- CGU and CMRI appeals cover the federal executive only. States, cities and courts have their own rules.
+- Check article numbers and deadlines against the current law before filing. This is not legal advice.
+demo:
+  prompt: Draft a LAI request to IBAMA for environmental fines issued from 2020 to 2024.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: brazil-records-requests'
+  - kind: check
+    text: Checks whether the data is already public
+  - kind: check
+    text: Drafts the request in Portuguese with a specific period and format
+  - kind: caveat
+    text: The request carries your name and identity document, and the agency will see both.
+  - kind: confirm
+    text: Is this draft ready for you to submit on Fala.BR?
+    action: Approve
+  result: A request in Portuguese, ready to file, with its response deadline.
+music: null
