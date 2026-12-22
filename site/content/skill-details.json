@@ -1419,6 +1419,53 @@
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "page-monitoring": {
+    "slug": "page-monitoring",
+    "install": "npx skills add brenorb/freedom-skills -s page-monitoring",
+    "what_for": "Watch a policy page, press office or public notice and keep a copy when it changes.",
+    "prompts": [
+      "Tell me when this ministry changes its asylum policy page.",
+      "Watch only the price table on this page.",
+      "Make an RSS feed for this news page that doesn't have one.",
+      "Archive this page every time it changes.",
+      "Alert me if our website goes down."
+    ],
+    "demo": {
+      "prompt": "Tell me when this ministry changes its asylum policy page.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: page-monitoring"
+        },
+        {
+          "kind": "check",
+          "text": "Selects the part of the page that matters"
+        },
+        {
+          "kind": "check",
+          "text": "Saves a first copy locally to compare with later checks"
+        },
+        {
+          "kind": "caveat",
+          "text": "Each check reveals your IP address and interest to the site."
+        },
+        {
+          "kind": "confirm",
+          "text": "Schedule a check every hour on this computer?",
+          "action": "Schedule"
+        }
+      ],
+      "result": "A local record of each change and an alert when the page is different."
+    },
+    "caveats": [
+      "The site sees your IP address and how often you check. Hosted monitors also see which pages you watch.",
+      "Pages behind JavaScript may need a browser-based monitor.",
+      "Keep webhook URLs, API keys and SMTP passwords out of URLs, code and logs.",
+      "Check the site's terms and use a reasonable interval."
+    ],
+    "needs": "Python 3 with requests and beautifulsoup4 for the local monitor; feedgen for RSS; accounts only for hosted services",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",
