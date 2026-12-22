@@ -1421,6 +1421,52 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "macOS 15 or later on Apple silicon, the Say It app and CLI, and a downloaded speech model",
     "music": null
   },
+  "meeting-transcript-actions": {
+    "slug": "meeting-transcript-actions",
+    "install": "npx skills add brenorb/freedom-skills -s meeting-transcript-actions",
+    "what_for": "Find out what was decided and who agreed to do what, without trusting an automated summary.",
+    "prompts": [
+      "What did we decide in this meeting, and who agreed to do what?",
+      "Compare the automated summary with the transcript and flag anything that wasn't said.",
+      "List the open questions from yesterday's call.",
+      "Update the existing meeting note without creating a duplicate.",
+      "Draft tasks from this transcript, but don't create them yet."
+    ],
+    "demo": {
+      "prompt": "What did we decide in this meeting, and who agreed to do what?",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: meeting-transcript-actions"
+        },
+        {
+          "kind": "check",
+          "text": "Looks for an existing note about the same meeting"
+        },
+        {
+          "kind": "check",
+          "text": "Checks each decision and owner against the transcript"
+        },
+        {
+          "kind": "caveat",
+          "text": "Suggestions and maybes stay out of the task list."
+        },
+        {
+          "kind": "confirm",
+          "text": "Add these three tasks to the tracker?",
+          "action": "Add"
+        }
+      ],
+      "result": "Decisions and tasks with their owner, speaker and timestamp."
+    },
+    "caveats": [
+      "Without written authorization, the skill proposes changes instead of making them.",
+      "Tasks get no invented owners or due dates.",
+      "Off-record and source details stay out of shared trackers."
+    ],
+    "needs": "A transcript with speaker labels and timestamps; access to a notes or task tool only if records should change",
+    "music": null
+  },
   "loopky": {
     "slug": "loopky",
     "install": "npx skills add brenorb/freedom-skills -s loopky",

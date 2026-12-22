@@ -34,7 +34,7 @@
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
@@ -357,6 +357,17 @@
       "tool": "sayit",
       "upstream": "https://github.com/callebtc/sayit",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
+    },
+    {
+      "slug": "meeting-transcript-actions",
+      "name": "Meeting transcript actions",
+      "category": "research",
+      "summary": "Extract decisions, commitments and owners from a transcript, cite speaker and timestamp, and keep ideas separate from promises.",
+      "tagline": "Turn a meeting transcript into decisions and tasks, with proof for each one.",
+      "example_prompt": "What did we decide in this meeting, and who agreed to do what?",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/meeting-transcript-actions",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/meeting-transcript-actions"
     },
     {
       "slug": "loopky",
