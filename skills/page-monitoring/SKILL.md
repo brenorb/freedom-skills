@@ -2,7 +2,7 @@
 name: page-monitoring
 description: Web page change detection, availability tracking, and RSS feed generation. Use to monitor changes, downtime, or make a feed.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/jamditis/claude-skills-journalism"
 ---
 
@@ -114,7 +114,8 @@ class PageMonitor:
         response.raise_for_status()
 
         if selector:
-            soup = BeautifulSoup(response.text, 'html.parser')
+            # Bytes let the parser read the page's own charset declaration
+            soup = BeautifulSoup(response.content, 'html.parser')
             element = soup.select_one(selector)
             if element is None:
                 # An empty string here would look like one change, then silence.
@@ -174,6 +175,12 @@ class PageMonitor:
         }
 
         if changed:
+            # Kept until the alert is delivered, so a failed webhook loses nothing
+            unsent = page.get('unsent_change')
+            page['unsent_change'] = {
+                'old_content': unsent['old_content'] if unsent else page['last_content'],
+                'new_content': new_content[:1000]
+            }
             page['last_hash'] = new_hash
             page['last_content'] = new_content[:1000]
             page['change_count'] += 1
@@ -186,6 +193,16 @@ class PageMonitor:
         self._save_state()
 
         return result
+
+    def unsent_changes(self) -> dict[str, dict]:
+        """Changes whose alert has not been delivered yet, by URL."""
+        return {url: {'name': page['name'], **page['unsent_change']}
+                for url, page in self.state['pages'].items()
+                if page.get('unsent_change')}
+
+    def mark_sent(self, url: str):
+        self.state['pages'][url]['unsent_change'] = None
+        self._save_state()
 
     def check_all(self) -> list[dict]:
         """Check all monitored pages."""
@@ -332,6 +349,8 @@ import requests
 from bs4 import BeautifulSoup
 from feedgen.feed import FeedGenerator
 from datetime import datetime, timezone
+from typing import Optional
+from urllib.parse import urljoin
 import hashlib
 
 class RSSGenerator:
@@ -358,9 +377,12 @@ class RSSGenerator:
         """
 
         response = requests.get(url, timeout=30)
-        soup = BeautifulSoup(response.text, 'html.parser')
+        response.raise_for_status()
+        soup = BeautifulSoup(response.content, 'html.parser')
 
         items = soup.select(item_selector)
+        if not items:
+            raise LookupError(f'Selector matched nothing: {item_selector}')
 
         for item in items[:20]:  # Limit to 20 items
             title_elem = item.select_one(title_selector)
@@ -372,12 +394,10 @@ class RSSGenerator:
             title = title_elem.get_text(strip=True)
             link = link_elem.get('href', '')
 
-            # Make absolute URL if relative
-            if link.startswith('/'):
-                from urllib.parse import urljoin
-                link = urljoin(url, link)
+            # Resolve relative links
+            link = urljoin(url, link)
 
-            fe = self.fg.add_entry()
+            fe = self.fg.add_entry(order='append')  # keep page order
             fe.id(hashlib.md5(link.encode()).hexdigest())
             fe.title(title)
             fe.link(href=link)
@@ -596,14 +616,23 @@ New content (preview):
 {new_content[:200]}...
 """
 
-        if self.slack_webhook:
-            self.send_slack(message)
+        self.send_all(f'Page changed: {page_name}', message)
 
-        if self.discord_webhook:
-            self.send_discord(message)
-
-        if self.email_config:
-            self.send_email(f'Page changed: {page_name}', message, self.email_config['to'])
+    def send_all(self, subject: str, message: str):
+        """Try every configured channel, then raise if any of them failed."""
+        failed = []
+        for name, send in (
+            ('Slack', lambda: self.send_slack(message)),
+            ('Discord', lambda: self.send_discord(message)),
+            ('email', lambda: self.email_config and self.send_email(
+                subject, message, self.email_config['to'])),
+        ):
+            try:
+                send()
+            except Exception:
+                failed.append(name)
+        if failed:
+            raise RuntimeError(f"Alert not delivered by: {', '.join(failed)}")
 ```
 
 ## Scheduled monitoring with cron
@@ -670,27 +699,36 @@ def main():
     changes = [r for r in results if r['status'] == 'changed']
     errors = [r for r in results if r['status'] == 'error']
 
-    # Alert on changes
-    for change in changes:
-        alerts.alert_change(
-            change['name'],
-            change['url'],
-            change['previous_content'],
-            change['new_content']
-        )
+    # Alert on changes, including any whose alert failed on an earlier run.
+    # A retry repeats the alert on channels that already received it.
+    failed = False
+    for url, change in monitor.unsent_changes().items():
         print(f"[{datetime.now()}] CHANGE: {change['name']}")
+        try:
+            alerts.alert_change(change['name'], url,
+                                change['old_content'], change['new_content'])
+            monitor.mark_sent(url)
+        except RuntimeError as error:
+            failed = True
+            print(f"[{datetime.now()}] {error}; will retry", file=sys.stderr)
 
     # Alert on errors
     for error in errors:
-        alerts.send_slack(f"Monitor error for {error['name']}: {error['error']}")
-        print(f"[{datetime.now()}] ERROR: {error['name']} - {error['error']}")
+        message = f"Monitor error for {error['name']}: {error['error']}"
+        print(f"[{datetime.now()}] {message}")
+        try:
+            alerts.send_all(f"Monitor error: {error['name']}", message)
+        except RuntimeError as alert_error:
+            failed = True
+            print(f"[{datetime.now()}] {alert_error}", file=sys.stderr)
 
     # Summary
     print(f"[{datetime.now()}] Checked {len(results)} pages, "
           f"{len(changes)} changes, {len(errors)} errors")
+    return 1 if failed else 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
 ```
 
 ## Archive on change
