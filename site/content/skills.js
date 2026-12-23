@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 15
+      "count": 16
     }
   ],
   "skills": [
@@ -381,6 +381,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Bitcoin Design community practice",
       "upstream": "https://bitcoin.design",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mo-ux-vibedesign-btc"
+    },
+    {
+      "slug": "riff",
+      "name": "Riff",
+      "category": "developer",
+      "summary": "Brainstorm original projects using a vocabulary of 25 creative operations and editable rough cuts.",
+      "tagline": "Turn vague creative requests into concrete ideas you can reshape.",
+      "example_prompt": "I have an unfinished idea for a private messaging app. Show me two ways to make it distinctive and give me a rough cut I can change.",
+      "tool": "Prompting skill",
+      "upstream": "https://github.com/muratcankoylan/prompts-and-skills/tree/b17e95e486dedd2272619d472210c0876f80648b/skills/riff",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/riff"
     },
     {
       "slug": "inference-optimisation",
