@@ -1529,6 +1529,53 @@
     "needs": "Screenshots or descriptions of your app's screens; Playwright to render mockups",
     "music": null
   },
+  "riff": {
+    "slug": "riff",
+    "install": "npx skills add brenorb/freedom-skills -s riff",
+    "what_for": "Explore project ideas by translating creative vocabulary into specific decisions and building on the user's edits, rather than pitching a finished proposal.",
+    "prompts": [
+      "I have an unfinished idea for a private messaging app. Show me two ways to make it distinctive and give me a rough cut I can change.",
+      "Use negative space to give me one constraint. I want to make the first move myself.",
+      "Both ideas assume the same thing. Show me what the opposite assumption makes possible.",
+      "Keep this awkward sentence and change what follows from it.",
+      "I know what I want now. Finish this version and preserve the part I changed."
+    ],
+    "demo": {
+      "prompt": "I have an unfinished idea for a private messaging app. Show me two ways to make it distinctive and give me a rough cut I can change.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: riff"
+        },
+        {
+          "kind": "check",
+          "text": "Identifies the ordinary version and chooses two concrete creative operations."
+        },
+        {
+          "kind": "check",
+          "text": "Offers two small sketches on the same seed and leaves one meaningful decision open."
+        },
+        {
+          "kind": "caveat",
+          "text": "An unusual idea is not proof that nobody has made it before."
+        },
+        {
+          "kind": "confirm",
+          "text": "Which detail would you keep or change in the next cut?",
+          "action": "Riff"
+        }
+      ],
+      "result": "A concrete, editable direction that incorporates the maker's change."
+    },
+    "caveats": [
+      "Do not claim historical priority unless a scoped search supports it.",
+      "Do not invent a personal history or present fictional evidence as real.",
+      "If the user requests execution or a finished deliverable, stop introducing choices.",
+      "No persistent profiles or event collection; recording and training use require separate permission."
+    ],
+    "needs": "An agent that supports Agent Skills; a seed idea or material to explore",
+    "music": null
+  },
   "inference-optimisation": {
     "slug": "inference-optimisation",
     "install": "npx skills add brenorb/freedom-skills -s inference-optimisation",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Riff"
+  short_description: "Explore a side project through words and rough cuts"
+  default_prompt: "Use $riff to show me two different things “unique” could mean for this idea and give me a rough cut I can change."
