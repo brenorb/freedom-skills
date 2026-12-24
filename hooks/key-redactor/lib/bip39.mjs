@@ -9,7 +9,12 @@ const LANGUAGES = [
 ];
 const LENGTHS = new Set([12, 15, 18, 21, 24]);
 const WORDS = /(?<![\p{L}\p{M}\p{N}_])\p{L}[\p{L}\p{M}]*(?![\p{L}\p{M}\p{N}_])/gu;
-const SEPARATORS = /^[\p{White_Space}\p{Dash_Punctuation},،、，;；|/−]+$/u;
+const GAP = "[\\p{White_Space}\\p{Dash_Punctuation},،、，;；|/−\"'`*•·+>]";
+// Backups are often numbered, and tools add line numbers: "1. legal", "2\twinner",
+// "3:thank", or both at once.
+const NUMBER = "[(\\[#]?\\d{1,6}[.):\\]=→]{0,2}" + GAP + "*";
+const SEPARATORS = new RegExp("^" + GAP + "*(?:" + GAP + "|(?:" + NUMBER + "){1,2})$", "u");
+const ORDINAL = new RegExp("(\\d{1,6})[.):\\]=→]{0,2}" + GAP + "*$", "u");
 const wordIndex = new Map();
 const allLists = (1 << LANGUAGES.length) - 1;
 const normalize = word => word.normalize("NFKD").toLowerCase();
@@ -45,10 +50,18 @@ function checksum(words, count, language) {
   return (packed & ((1 << checksumBits) - 1)) === (sha256(entropy)[0] >>> (8 - checksumBits));
 }
 
+// Printed grids can run down columns: "1. legal  7. useful" on the first line.
+function byNumber(words, count) {
+  const sorted = words.slice(0, count).sort((first, second) => first.ordinal - second.ordinal);
+  return sorted.every((word, index) => word.ordinal === sorted[0].ordinal + index) ? sorted : undefined;
+}
+
 function validates(words, count, lists) {
+  const sorted = byNumber(words, count);
   while (lists) {
     const bit = lists & -lists;
-    if (checksum(words, count, 31 - Math.clz32(bit))) return true;
+    const language = 31 - Math.clz32(bit);
+    if (checksum(words, count, language) || (sorted && checksum(sorted, count, language))) return true;
     lists ^= bit;
   }
   return false;
@@ -101,7 +114,8 @@ export function findMnemonics(text, add) {
     }
     const start = match.index;
     if (window.length && !SEPARATORS.test(text.slice(window.at(-1).end, start))) flush();
-    window.push({ ...word, start, end: start + match[0].length });
+    const ordinal = Number(ORDINAL.exec(text.slice(Math.max(0, start - 16), start))?.[1]);
+    window.push({ ...word, ordinal, start, end: start + match[0].length });
     if (window.length === 24) scanStart();
   }
   flush();

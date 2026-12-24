@@ -128,6 +128,15 @@ for (const [name, options, sees, receives] of [
   });
 }
 
+test("a seed with one word per line stays hidden behind line numbers", async t => {
+  const words = "legal winner thank year wave sausage worth useful legal winner thank yellow".split(" ");
+  const { requests } = await run(t, "look", [
+    (_seen, dir) => ({ name: "Read", input: { file_path: join(dir, "backup.txt") } }), () => bash("cat -n backup.txt; grep -n . backup.txt; exit 1"),
+  ], { files: { "backup.txt": words.join("\n") + "\n" } });
+  assert.equal(requests.length, 3);
+  hidden(requests, ["sausage"]);
+});
+
 test("API keys and passwords stay with local tools in filter mode", async t => {
   const env = "ANTHROPIC_API_KEY=sk-ant-api03-a1B2c3D4e5F6g7H8i9J0\nDATABASE_URL=postgres://admin:hunter2-prod@db.example.com/app\nDB_PASSWORD=hunter2-prod\n";
   const { requests, work } = await run(t, "password: s3cr3t-in-prompt", [
