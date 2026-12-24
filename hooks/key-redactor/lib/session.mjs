@@ -137,13 +137,14 @@ function replaceSpans(text, spans, replacement) {
       // Never restore a container on the strength of a public substring.
       if (last.start !== span.start || last.end !== span.end || span.policy === "hidden") last.policy = "hidden";
       else if (last.policy === "unspecified") last.policy = span.policy;
+      last.weak = last.start === span.start && last.end === span.end && last.weak && span.weak;
       last.end = Math.max(last.end, span.end);
     } else merged.push({ ...span });
   }
   const output = [];
   let cursor = 0;
   for (const span of merged) {
-    output.push(text.slice(cursor, span.start), replacement(text.slice(span.start, span.end), span.policy));
+    output.push(text.slice(cursor, span.start), replacement(text.slice(span.start, span.end), span.policy, span.weak));
     cursor = span.end;
   }
   output.push(text.slice(cursor));
@@ -192,7 +193,7 @@ export class PrivacySession {
     this.#key = Buffer.from(key, "hex");
     this.#bytes = bytes;
     for (const [token, entry] of tokens) {
-      if (!WHOLE_MARKER.test(token) || !["public", "hidden", "unspecified"].includes(entry.policy)) {
+      if (!WHOLE_MARKER.test(token) || !["public", "hidden", "unspecified"].includes(entry.policy) || typeof entry.weak !== "boolean") {
         throw new PrivacyError("Invalid privacy snapshot");
       }
       this.#tokens.set(token, this.#mode === "redact" ? { ...entry, policy: "hidden", original: undefined } : entry);
@@ -201,7 +202,9 @@ export class PrivacySession {
 
   // Redact one complete text/JSON value. The learn pass resolves contextual
   // identifiers everywhere in the same payload regardless of field order.
-  redact(value, { mapKeys = true, validate } = {}) {
+  // Text that the model wrote is not checked for credentials, since the rules
+  // for them are contextual and the model already knows the value.
+  redact(value, { mapKeys = true, validate, credentials = true } = {}) {
     if (this.#mode === "trusted") return value;
     // Stage changes until validation succeeds. Hidden entries carry keyed
     // fingerprints and lengths only, including for matching later tool echoes.
@@ -213,8 +216,8 @@ export class PrivacySession {
     const digestOf = (text, domain = "value") => createHmac("sha256", this.#key)
       .update(domain).update(text, "utf16le").digest("hex");
     const markerFor = digest => "CPRV_" + digest.slice(0, 32) + "_END";
-    const known = text => entries.size > 0 && entries.has(markerFor(digestOf(text)));
-    const tokenFor = (original, policy) => {
+    const known = text => entries.size > 0 && entries.get(markerFor(digestOf(text)))?.weak === false;
+    const tokenFor = (original, policy, weak = false) => {
       if (WHOLE_MARKER.test(original)) return original;
       const digest = digestOf(original);
       const token = markerFor(digest);
@@ -233,12 +236,13 @@ export class PrivacySession {
       else if (this.#mode === "redact" || previous?.policy === "hidden"
         || this.#tokens.get(token)?.policy === "unspecified") next = "hidden";
       else if (policy === "unspecified" && previous) next = previous.policy;
-      if (!previous || next !== previous.policy) {
+      if (previous && !previous.weak) weak = false;
+      if (!previous || next !== previous.policy || weak !== previous.weak) {
         const length = original.length;
-        const prefix = length >= KNOWN_PREFIX ? digestOf(original.slice(0, KNOWN_PREFIX), "prefix") : null;
+        const prefix = !weak && length >= KNOWN_PREFIX ? digestOf(original.slice(0, KNOWN_PREFIX), "prefix") : null;
         // Detach a retained public substring from the surrounding source text.
         const copy = next === "public" ? Buffer.from(original, "utf16le").toString("utf16le") : undefined;
-        entries.set(token, { digest, prefix, length, policy: next, original: copy });
+        entries.set(token, { digest, prefix, length, policy: next, weak, original: copy });
       }
       return token;
     };
@@ -284,7 +288,7 @@ export class PrivacySession {
           return renderJson(input, encoded, redacted);
         }
         const redactText = text => {
-          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known });
+          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known, credentials });
           if (!learn && !force && !spans.some(s => s.start === 0 && s.end === text.length)) addKnownMatches(text, spans);
           return replaceSpans(text, spans, tokenFor);
         };
@@ -345,7 +349,8 @@ export class PrivacySession {
           const after = text[index + marker.length] ?? "";
           const hexPrefix = index >= 2 && /^0x$/i.test(text.slice(index - 2, index))
             && !WORD_CHARACTER.test(text[index - 3] ?? "");
-          if ((!hexPrefix && WORD_CHARACTER.test(before)) || WORD_CHARACTER.test(after)) {
+          const escape = index >= 2 && /^\\[nrt]$/.test(text.slice(index - 2, index));
+          if ((!hexPrefix && !escape && WORD_CHARACTER.test(before)) || WORD_CHARACTER.test(after)) {
             throw new PrivacyError("Placeholder is part of a larger identifier");
           }
           const entry = this.#tokens.get(marker);
@@ -376,6 +381,6 @@ export class PrivacySession {
 
     // Also protect literal credentials generated directly in tool arguments.
     const guarded = guard && (this.#mode === "watch-only" || this.#mode === "redact");
-    return transform(guarded ? this.redact(value) : value, 0);
+    return transform(guarded ? this.redact(value, { credentials: false }) : value, 0);
   }
 }

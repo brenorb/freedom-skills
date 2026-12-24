@@ -1,6 +1,6 @@
 # Key Redactor
 
-Key Redactor hides recognized wallet data from the model. In the recommended `watch-only` mode, a local tool can receive a real address while a seed phrase or private key stays hidden behind a placeholder such as `CPRV_…_END`. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
+Key Redactor hides recognized wallet data, API keys, passwords and tokens from the model. In the recommended `watch-only` mode, a local tool can receive a real address while a seed phrase or private key stays hidden behind a placeholder such as `CPRV_…_END`. Later model requests filter tool results and replayed arguments again. Ordinary assistant replies keep the placeholders.
 
 The package runs on Node.js 22 or later using built-in modules. Keep this directory together, including the bundled BIP39 word lists. Stealth and Rampart are optional. The boundary design follows this repository's [Rampart hook pair](../rampart-pre-send/README.md).
 
@@ -43,6 +43,26 @@ The tool can reject a placeholder when it needs a usable credential. The hook ne
 - Permanent placeholders cover recognized recovery words, WIF and extended private keys, `nsec` and `ncryptsec`, Nostr Wallet Connect URIs, preimages, blinding secrets, ArkNotes, Cashu tokens and proof fields, Fedimint notes and API secrets. Mixed descriptors keep each component's policy. A descriptor with a masked private key cannot be used as a complete wallet descriptor.
 - Keep opaque or ambiguous data masked as a precaution. Examples include PSBT/PSET payloads, LNURL links, BOLT12 requests, invoices and payer proofs, Fedimint invites that may contain credentials, Nostr TLV pointers and unclassified descriptor hex. A masked invite may identify a public federation.
 - Both new modes mask standalone 32-byte hex, including unrelated checksums. Public context such as `txid` permits recovery in `watch-only`. A private label takes precedence, and a previously hidden value stays hidden in later turns. The hook cannot infer whether a raw 32-byte value labelled as a transaction ID is actually a private key. With `filter`, use `--mask32` to extend contextual detection to unlabelled hex.
+
+### API keys, passwords and tokens
+
+Every client uses these rules: the Claude Code plugin, the Codex, Claude Code and Oh My Pi gateways, `stdio`, `report` and the library. They follow [Hush Mono](https://github.com/alexlwn123/hush-mono) by Alex Lewin, a font that masks secrets on screen.
+
+| Rule | Example | What the model sees |
+|---|---|---|
+| Known prefix with 16 or more characters after it: `sk-…`, `sk_live_`, `ghp_` and other GitHub tokens, `glpat-`, `xoxb-`, `AKIA`, `AIza`, `eyJ…`, `npm_`, `hf_`, `Bearer …` | `key ghp_…` | `key CPRV_…_END` |
+| Value after a name that ends in `_key`, `apikey`, `secret`, `token`, `password` or `passwd`, in text or in JSON fields | `DB_PASSWORD="hunter2"` | `DB_PASSWORD="CPRV_…_END"` |
+| Password in a URL | `postgres://app:hunter2@db/x` | `postgres://app:CPRV_…_END@db/x` |
+
+These values are secrets, so only `filter` returns them to local tools. In a shell command, a value with characters such as `!`, `&` or `$` cannot be restored and the call is denied.
+
+Code and references stay readable, for example `token = getToken()`, `password: string`, `$TOKEN`, `${{ secrets.TOKEN }}`, `primary_key` and `next_page_token`. Three consequences to know about:
+
+- A short or common password, such as `postgres`, is masked next to its name or in a URL and stays visible elsewhere. Matching it everywhere would mask ordinary words.
+- An unquoted password made only of letters can stay visible when more words follow it, as in `password: apple is mine`. Quote it or put it on its own line.
+- Test values and unusual code can be masked by mistake. In `watch-only` and `redact`, Claude cannot edit a line that contains such a value.
+
+Numbers in JSON, multi-line PEM keys and secrets without a known prefix or name are not detected.
 
 ### Make a support report
 
@@ -164,7 +184,7 @@ Use one `stdio` subprocess for both boundaries of a conversation. Send UTF-8 new
 
 Success sends `{"ok":true,"value":…}`. A rejected line sends `{"ok":false,"error":"Key Redactor operation rejected"}`. Add `"guard":false` to `restore-tool` to leave literal values unchanged. With `--state FILE`, a `watch-only` or `redact` worker saves its map to a private file and resumes from it. A missing mode, oversized line or truncated final frame stops the worker. Consume stdout privately because restore operations intentionally return originals.
 
-A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. A `watch-only` or `redact` session can continue in a new process with `session.snapshot()` and the `snapshot` option. For ordinary model replies, use `session.redact(reply)` to catch literal values the model introduced. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
+A JavaScript host can import `PrivacySession` from `lib/session.mjs`. Create one instance per conversation with the selected mode, for example `{ mode: "watch-only" }`, call `session.redact(modelPayload)` on each model request, and call `session.restore(toolArguments)` on the local execution copy. A `watch-only` or `redact` session can continue in a new process with `session.snapshot()` and the `snapshot` option. For ordinary model replies, use `session.redact(reply, { credentials: false })` to catch literal wallet values the model introduced without masking its own code samples. With a protocol-specific adapter, identify the model-facing content before filtering. Both HTTP adapters filter tool descriptions and JSON Schema `title` and `description` annotations. They preserve tool names and validation rules, and reject requests when a recognized sensitive literal appears in a schema constraint such as `enum` or `const`. A future Stealth integration can use the same library or hold one `stdio` worker open for both boundaries. The original wallet files stay in the local tool's control.
 
 ## Custom Elements networks
 
@@ -181,6 +201,7 @@ This adds checksummed addresses and WIF for the given network. Extended key vers
 
 | Format | Detection and privacy treatment |
 |---|---|
+| API keys, passwords and tokens | Known prefixes, values after secret names, and URL passwords. See [the rules](#api-keys-passwords-and-tokens). Matched by shape and name, without contacting the issuer. [Hush Mono patterns](https://github.com/alexlwn123/hush-mono/blob/main/secret-mask/patterns.py) |
 | Bitcoin addresses | Base58Check version and length for P2PKH/P2SH. Bech32 v0 and Bech32m v1–16 with valid witness-program lengths on mainnet, testnet/signet and regtest. Silent Payments checks the `sp` or `tsp` prefix, Bech32m and two compressed points. It covers v0 and the BIP352-compatible framing for versions 1–30. Tests include published mainnet addresses with and without labels, a testnet encoding, and a BIP321 `bitcoin:?sp=…` URI. [BIP13](https://github.com/bitcoin/bips/blob/master/bip-0013.mediawiki), [BIP173](https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki), [BIP350](https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki), [BIP352](https://github.com/bitcoin/bips/blob/master/bip-0352.mediawiki) |
 | Bitcoin public and private keys | Curve-valid compressed and uncompressed SEC keys, context-labelled 32-byte hex including x-only keys, mainnet/testnet WIF, and Bitcoin BIP32 and SLIP-132 extended keys. Encoded private keys require a valid scalar. Extended public keys can reveal wallet derivation and reuse. [Bitcoin Core key encoding](https://github.com/bitcoin/bitcoin/blob/master/src/key_io.cpp), [BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki), [BIP340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), [SLIP-132](https://github.com/satoshilabs/slips/blob/master/slip-0132.md) |
 | Bitcoin descriptors | Masks keys, addresses, raw scripts, hashlocks and origin fingerprints in recognized expressions, and masks the checksum when present. Tested mixed public/private multisig, hardened derivation, multipath, wildcards, Miniscript hashlocks, Taproot trees and Tapscript multisig. Paths, thresholds and tree shape stay visible. The detector can mask components of invalid descriptors. Full grammar, checksum and spend-policy validation belong to the wallet. [BIP380 and descriptor index](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki), [Miniscript](https://github.com/bitcoin/bips/blob/master/bip-0379.md), [Taproot descriptors](https://github.com/bitcoin/bips/blob/master/bip-0386.mediawiki), [Multipath](https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki) |
@@ -222,4 +243,4 @@ npm run test:claude-plugin --prefix hooks/key-redactor
 npm run test:omp --prefix hooks/key-redactor
 ~~~
 
-The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic and extended private key probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. `test:claude-plugin` loads the plugin into the installed Claude Code client without `--bare` and checks every request it sends to a loopback stub. All fixtures use public vectors and synthetic inputs.
+The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic, extended private key, API key and password probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. `test:claude-plugin` loads the plugin into the installed Claude Code client without `--bare` and checks every request it sends to a loopback stub. All fixtures use public vectors and synthetic inputs.

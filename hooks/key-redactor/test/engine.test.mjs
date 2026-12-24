@@ -229,7 +229,7 @@ test("malformed checksums, encodings, scalars and embedded lookalikes survive", 
     "embedded_" + address, pubkey + "f", "02" + "ff".repeat(32), base58check(toBytes("80" + "00".repeat(32))),
     base58check(toBytes("80" + hexSecret + "02")), base58check(toBytes("0488b21e00" + "42".repeat(40) + pubkey)),
     bech32("bc", Buffer.alloc(20, 8), { version: 1 }), bech32("bc", Buffer.alloc(10, 7), { version: 0 }),
-    bech32("npub", Buffer.alloc(31, 7)), "eyJhbGciOiJIUzI1NiJ9", "z".repeat(150),
+    bech32("npub", Buffer.alloc(31, 7)), "eyJhbGciOiJI", "z".repeat(150),
   ];
   assert.deepEqual(filter().redact(malformed), malformed);
 });

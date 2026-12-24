@@ -8,7 +8,7 @@
     {
       "name": "key-redactor",
       "source": "./hooks/key-redactor",
-      "description": "Hide seed phrases, private keys, addresses and other wallet data from Claude."
+      "description": "Hide API keys, passwords, seed phrases, addresses and other wallet data from Claude."
     }
   ]
 }

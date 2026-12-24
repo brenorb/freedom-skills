@@ -1,10 +1,10 @@
 order: 10
 name: Key Redactor
 aliases: [crypto-privacy]
-tagline: Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.
-readme: Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden.
+tagline: Redact API keys, passwords, seed phrases, wallet keys, and addresses for Bitcoin, Nostr, Lightning, and more.
+readme: Hide API keys, passwords, and recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden.
 works_with: [Agent harnesses that run request and response commands]
-description: Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.
+description: Key Redactor can replace wallet data, API keys, passwords, and tokens with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.
 modes:
   - name: watch-only
     recommended: true
@@ -56,6 +56,8 @@ report:
   command: node hooks/key-redactor/key-redactor.mjs report --mode redact < wallet.log > support.log
   note: Review support.log before sharing it. Each run gives detected values fresh placeholders and keeps no recovery map. Amounts, timestamps and unrecognized data may still be visible. Input and output are each limited to 8 MiB.
 coverage:
+  - title: API keys, passwords, and tokens
+    text: Keys with known prefixes from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, and Hugging Face, JWTs, bearer tokens, values after names such as password or API_KEY, and passwords in URLs. The rules follow the Hush Mono font by Alex Lewin.
   - title: Bitcoin and Silent Payments
     text: Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…).
   - title: Wallet keys and recovery phrases
@@ -77,4 +79,4 @@ caveats:
   - In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.
   - Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.
   - Watch-only and redact also mask unlabelled 32-byte hex. Filter mode needs --mask32 for those values. Free-form passphrases, binary wallet backups, and RGB invoices are outside automatic recognition.
-keywords: [Crypto Privacy, Codex CLI, Claude Code, Oh My Pi, OMP, Bitcoin, Lightning, LN, Silent Payments, BIP39, seed phrase, Nostr, Liquid, Cashu, Fedimint, Ark, Spark, Taproot Assets, redaction]
+keywords: [Crypto Privacy, API key, password, token, secrets, env file, Codex CLI, Claude Code, Oh My Pi, OMP, Bitcoin, Lightning, LN, Silent Payments, BIP39, seed phrase, Nostr, Liquid, Cashu, Fedimint, Ark, Spark, Taproot Assets, redaction]

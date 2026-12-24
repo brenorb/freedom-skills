@@ -149,7 +149,7 @@ export function filterResponse(response, request, session, restoreTools, opaque)
     const restored = restoreTool(item, tools.get(key), session, permitted);
     return () => restored;
   });
-  const redacted = session.redact(jobs);
+  const redacted = session.redact(jobs, { credentials: false });
   for (const digest of digests) {
     if (opaque.size === 8192 && !opaque.has(digest)) throw new PrivacyError("Reasoning cache capacity reached");
     opaque.add(digest);

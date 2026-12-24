@@ -94,7 +94,7 @@ test("prompts, file reads, failed commands, mentions and project instructions re
   assert.match(requests[0].raw, /check CPRV_[a-f0-9]{32}_END with CPRV_[a-f0-9]{32}_END and @notes\.txt/);
   assert.match(requests[0].raw, /backup CPRV_/);
   assert.match(requests[0].raw, /Pay to CPRV_/);
-  assert.match(requests[0].raw, /represent private cryptocurrency values/);
+  assert.match(requests[0].raw, /represent private values/);
   assert.match(results(requests[2].body)[1], /Exit code 3[\s\S]*"payee": "CPRV_/);
   assert.equal(await readFile(join(work, "used.txt"), "utf8"), address);
   assert.equal(await readFile(join(work, "wallet.json"), "utf8"), wallet.replace('"label": "old"', '"change": "' + address + '"'));
@@ -124,6 +124,20 @@ for (const [name, options, sees, receives] of [
     assert.deepEqual(values.map((value, index) => copied[index] === value), receives, "tool view");
   });
 }
+
+test("API keys and passwords stay with local tools in filter mode", async t => {
+  const env = "ANTHROPIC_API_KEY=sk-ant-api03-a1B2c3D4e5F6g7H8i9J0\nDATABASE_URL=postgres://admin:hunter2-prod@db.example.com/app\nDB_PASSWORD=hunter2-prod\n";
+  const { requests, work } = await run(t, "password: s3cr3t-in-prompt", [
+    () => bash("cat .env; exit 1"),
+    seen => bash("printf '%s\\n' " + tokens(seen[0]).slice(0, 2).join(" ") + " > used.txt; cat used.txt"),
+    (seen, dir) => ({ name: "Read", input: { file_path: join(dir, "app.py") } }),
+  ], { options: { mode: "filter" }, files: { ".env": env, "app.py": "token = get_token(user)\napi_key = os.environ['API_KEY']\n" } });
+  assert.equal(requests.length, 4);
+  hidden(requests, ["sk-ant-api03", "hunter2-prod", "s3cr3t-in-prompt"]);
+  assert.match(results(requests[1].body)[0], /postgres:\/\/admin:CPRV_[a-f0-9]{32}_END@db\.example\.com/);
+  assert.equal(await readFile(join(work, "used.txt"), "utf8"), "sk-ant-api03-a1B2c3D4e5F6g7H8i9J0\nhunter2-prod\n");
+  assert.match(results(requests[3].body)[2], /token = get_token\(user\)[\s\S]*os\.environ\['API_KEY'\]/);
+});
 
 test("a resumed session restores public values, and permanent placeholders cannot overwrite a file", async t => {
   const steps = [read];

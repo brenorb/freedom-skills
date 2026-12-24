@@ -1,6 +1,7 @@
 import { findMnemonics } from "./bip39.mjs";
 import { base58check, base64, bech, bytesFromGroups, publicKey, scalar, xOnly } from "./encoding.mjs";
 import { EXTENSION_HRPS, findArkNotes, isArkNote, isExtensionAddress } from "./bitcoin-extensions.mjs";
+import { findCredentials } from "./credentials.mjs";
 import { cashuToken, fedimintBase32, fedimintInvite, fedimintNotes } from "./ecash.mjs";
 import { findPayments, isLnurl } from "./payments.mjs";
 
@@ -237,9 +238,10 @@ function descriptorSpans(text, add) {
 }
 
 export function discover(text, { field = "", force = false, mask32 = false, known = () => false,
-  addresses = DEFAULT_ADDRESSES } = {}) {
+  addresses = DEFAULT_ADDRESSES, credentials = true } = {}) {
   const spans = [];
-  const add = (start, end, policy = "hidden") => spans.push({ start, end, policy });
+  // A weak span is masked where it was found and not matched elsewhere.
+  const add = (start, end, policy = "hidden", weak = false) => spans.push({ start, end, policy, weak });
   const normalized = field.replace(/[_ -]/g, "");
   if (text && (force || SECRET_FIELD.test(normalized))) {
     add(0, text.length);
@@ -288,5 +290,6 @@ export function discover(text, { field = "", force = false, mask32 = false, know
   findPayments(text, add, token => checksummed(token, addresses) || (isArkNote(token) && "hidden"));
   findArkNotes(text, add);
   findMnemonics(text, add);
+  if (credentials) findCredentials(text, field, spans, add);
   return spans;
 }

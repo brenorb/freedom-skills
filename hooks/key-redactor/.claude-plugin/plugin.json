@@ -2,7 +2,7 @@
   "name": "key-redactor",
   "displayName": "Key Redactor",
   "version": "0.2.0",
-  "description": "Hide seed phrases, private keys, addresses and other wallet data from Claude while local tools keep working with public values.",
+  "description": "Hide API keys, passwords, seed phrases, addresses and other wallet data from Claude while local tools keep working with public values.",
   "author": {
     "name": "Freedom Skills"
   },
