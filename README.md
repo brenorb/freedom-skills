@@ -150,7 +150,7 @@ Hooks run at the request and response boundary of a configured agent. Follow eac
 <!-- hooks:start -->
 | Hook | What it enables |
 |---|---|
-| [Key Redactor](hooks/key-redactor/) | Hide recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden. |
+| [Key Redactor](hooks/key-redactor/) | Hide API keys, passwords, and recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden. |
 | [Rampart Hook Pair](hooks/rampart-pre-send/) | Filter selected personal information from raw text and JSON requests, then restore placeholders in the reply using shared session state. |
 <!-- hooks:end -->
 

@@ -78,7 +78,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 
 ## Hooks
 
-- [Key Redactor](hooks/key-redactor/README.md): Key Redactor hides recognized wallet data from the model.
+- [Key Redactor](hooks/key-redactor/README.md): Key Redactor hides recognized wallet data, API keys, passwords and tokens from the model.
 - [Rampart Hook Pair](hooks/rampart-pre-send/README.md): Portable pre-send and post-send hooks for running National Design Studio Rampart around hosted LLM calls.
 
 ## Connectors

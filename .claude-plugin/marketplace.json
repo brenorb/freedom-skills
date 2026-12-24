@@ -1,0 +1,14 @@
+{
+  "name": "freedom-skills",
+  "description": "Hooks for Bitcoin, Nostr and privacy work with AI agents",
+  "owner": {
+    "name": "Freedom Skills"
+  },
+  "plugins": [
+    {
+      "name": "key-redactor",
+      "source": "./hooks/key-redactor",
+      "description": "Hide API keys, passwords, seed phrases, addresses and other wallet data from Claude."
+    }
+  ]
+}

@@ -564,12 +564,17 @@ window.FREEDOM_SKILLS = {
     {
       "slug": "key-redactor",
       "name": "Key Redactor",
-      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.",
+      "tagline": "Redact API keys, passwords, seed phrases, wallet keys, and addresses for Bitcoin, Nostr, Lightning, and more.",
       "works_with": [
         "Agent harnesses that run request and response commands"
       ],
       "keywords": [
         "Crypto Privacy",
+        "API key",
+        "password",
+        "token",
+        "secrets",
+        "env file",
         "Codex CLI",
         "Claude Code",
         "Oh My Pi",
@@ -590,8 +595,8 @@ window.FREEDOM_SKILLS = {
         "redaction"
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md",
-      "description": "Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
-      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
+      "description": "Key Redactor can replace wallet data, API keys, passwords, and tokens with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Claude Code installs it as a plugin that works with a subscription login.",
       "caveats": [
         "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
@@ -658,6 +663,10 @@ window.FREEDOM_SKILLS = {
         ]
       },
       "coverage": [
+        {
+          "title": "API keys, passwords, and tokens",
+          "text": "Keys with known prefixes from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, and Hugging Face, JWTs, bearer tokens, values after names such as password or API_KEY, and passwords in URLs. The rules follow the Hush Mono font by Alex Lewin."
+        },
         {
           "title": "Bitcoin and Silent Payments",
           "text": "Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…)."

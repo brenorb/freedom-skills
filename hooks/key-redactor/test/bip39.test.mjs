@@ -63,3 +63,37 @@ test("BIP39 word arrays preserve the original JSON array type and spelling", () 
   assert.equal(parsed.complete, true);
   assert.equal(session.restore(redacted), output);
 });
+
+test("BIP39 phrases in numbered lists, line-numbered output, grids and code are masked whole", () => {
+  for (const count of [12, 24]) {
+    const words = vectors.english[count].split(" ");
+    const lines = make => words.map(make).join("\n");
+    const rows = count / 3;
+    const columns = Array.from({ length: rows }, (_, row) => [0, 1, 2].map(column => row + column * rows)
+      .map(index => (index + 1) + ". " + words[index]).join("   ")).join("\n");
+    for (const text of [
+      lines((word, index) => (index + 1) + ". " + word), lines((word, index) => (index + 1) + ") " + word),
+      words.map((word, index) => (index + 1) + "." + word).join(" "), lines((word, index) => "#" + (index + 1) + ": " + word),
+      // cat -n and Claude Code's Read, grep -n, and a numbered backup read by either.
+      lines((word, index) => String(index + 1).padStart(6) + "\t" + word), lines((word, index) => String(index + 1).padStart(6) + "→" + word),
+      lines((word, index) => (index + 41) + ":" + word), lines((word, index) => (index + 1) + "\t" + (index + 1) + ". " + word),
+      lines(word => "- " + word), lines(word => "+" + word), lines((word, index) => "| " + (index + 1) + " | " + word + " |"),
+      "const words = [" + words.map(word => "'" + word + "'").join(", ") + "];", columns,
+    ]) {
+      const session = filter();
+      const masked = session.redact(text);
+      assert.equal(masked.match(/CPRV_/g)?.length, 1, text.slice(0, 60));
+      assert.ok(words.every(word => !new RegExp("\\b" + word + "\\b").test(masked)), masked);
+      assert.equal(session.restore(masked), text);
+      const watch = new PrivacySession({ mode: "watch-only" });
+      assert.ok(!watch.restore(watch.redact(text)).includes(words[1]));
+    }
+  }
+});
+
+test("numbered lists of ordinary words stay readable", () => {
+  const words = ("abandon ".repeat(11) + "abandon").split(" ");
+  const text = words.map((word, index) => (index + 1) + ". " + word).join("\n");
+  assert.equal(filter().redact(text), text);
+  assert.equal(filter().redact("1. Open the garden door\n2. Water every plant\n3. Close it"), "1. Open the garden door\n2. Water every plant\n3. Close it");
+});

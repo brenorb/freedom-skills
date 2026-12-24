@@ -98,7 +98,7 @@ export function filterRequest(body, session, opaque) {
   const contentSlot = jobs.push(content) - 1;
   const structuralFields = [contract, protocol, itemProtocols];
   const contractSlot = jobs.push(structuralFields) - 1;
-  const redacted = session.redact(jobs, { validate(output) {
+  const redacted = session.redact(jobs, { protocol: contractSlot, validate(output) {
     if (JSON.stringify(output[contractSlot]) !== JSON.stringify(structuralFields)) {
       throw new PrivacyError("Sensitive literal in Responses protocol or schema");
     }
@@ -149,7 +149,7 @@ export function filterResponse(response, request, session, restoreTools, opaque)
     const restored = restoreTool(item, tools.get(key), session, permitted);
     return () => restored;
   });
-  const redacted = session.redact(jobs);
+  const redacted = session.redact(jobs, { credentials: false });
   for (const digest of digests) {
     if (opaque.size === 8192 && !opaque.has(digest)) throw new PrivacyError("Reasoning cache capacity reached");
     opaque.add(digest);
