@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { isMnemonicWords } from "./bip39.mjs";
 import { cashuProof } from "./ecash.mjs";
-import { addressProfile, credentialField, discover } from "./detect.mjs";
+import { addressProfile, credentialField, discover, PLAIN_WORD } from "./detect.mjs";
 
 const MARKER = /CPRV_[a-f0-9]{32}_END/g;
 const WHOLE_MARKER = /^CPRV_[a-f0-9]{32}_END$/;
@@ -9,6 +9,7 @@ const WORD_CHARACTER = /[A-Za-z0-9_]/;
 // In a shell program allow only values that cannot add shell grammar, expand,
 // start an option, or supply a new word. Other values need an argument API.
 const SHELL_ATOM = /^[A-Za-z0-9][A-Za-z0-9._:@%+=/,-]*$/;
+const SCHEMA_LITERALS = new Set(["default", "const", "enum", "example", "examples"]);
 const MAX_DEPTH = 64;
 const MAX_VALUE_BYTES = 8 * 1024 * 1024;
 const KNOWN_PREFIX = 8;
@@ -205,7 +206,9 @@ export class PrivacySession {
   // Text that the model wrote is not checked for credentials, since the rules
   // for them are contextual and the model already knows the value.
   // "protocol" is the index of a member that holds tool schemas and settings.
-  // Names there describe values, so only the literals themselves are checked.
+  // Names there describe values, so only literals are checked: recognized
+  // formats anywhere, and any phrase that a wallet secret has as its default,
+  // constant, enum member or example.
   redact(value, { mapKeys = true, validate, credentials = true, protocol } = {}) {
     if (this.#mode === "trusted") return value;
     // Stage changes until validation succeeds. Hidden entries carry keyed
@@ -273,10 +276,19 @@ export class PrivacySession {
       }
     }
 
-    const transform = (input, { field = "", force = false, tag = false, depth = 0, learn = false, plain = false } = {}) => {
+    const transform = (input, { field = "", force = false, tag = false, depth = 0, learn = false, plain = false, secret = false, literal = false } = {}) => {
       if (depth >= MAX_DEPTH) throw new PrivacyError("Privacy value depth exceeded");
       if (this.#mode !== "filter" && credentialField(field)) force = true;
-      const child = (next, context) => transform(next, { ...context, ...(plain ? { field: "", tag: false } : {}), plain: plain || context.plain, learn });
+      if (plain && secret && literal && typeof input === "string" && input && !PLAIN_WORD.test(input)) force = true;
+      const child = (next, { field: name, ...context }) => {
+        if (!plain) return transform(next, { ...context, field: name, learn });
+        // Array members keep the state of their array, and keys have no state.
+        const value = name !== undefined;
+        // A default or example object is data, so its own names count again.
+        return transform(next, { ...context, field: literal ? name : "", tag: false, plain, learn,
+          secret: value && (secret || (this.#mode !== "filter" && credentialField(name))),
+          literal: value && (literal || SCHEMA_LITERALS.has(name)) });
+      };
       if (typeof input === "string") {
         if (WHOLE_MARKER.test(input)) return input;
         if (Buffer.byteLength(input) > MAX_VALUE_BYTES) throw new PrivacyError("Privacy string too large");
@@ -290,7 +302,7 @@ export class PrivacySession {
           return renderJson(input, encoded, redacted);
         }
         const redactText = text => {
-          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known, credentials: credentials && !plain });
+          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known, credentials: credentials && plain ? "literal" : credentials });
           if (!learn && !force && !spans.some(s => s.start === 0 && s.end === text.length)) addKnownMatches(text, spans);
           return replaceSpans(text, spans, tokenFor);
         };

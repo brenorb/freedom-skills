@@ -16,15 +16,17 @@ const wallet = '{\n  "payee": "' + address + '",\n  "mnemonic": "' + seed + '",\
 const claude = execFileSync("sh", ["-c", "command -v claude"], { encoding: "utf8" }).trim();
 const plugin = fileURLToPath(new URL("..", import.meta.url));
 
-function sse(model, block) {
-  const tool = block.type === "tool_use";
+function sse(model, blocks) {
+  const tool = blocks[0].type === "tool_use";
   const events = [
     { type: "message_start", message: { id: "msg_fixture", type: "message", role: "assistant", model, content: [],
       stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 0 } } },
-    { type: "content_block_start", index: 0, content_block: tool ? { ...block, input: {} } : { type: "text", text: "" } },
-    { type: "content_block_delta", index: 0, delta: tool
-      ? { type: "input_json_delta", partial_json: JSON.stringify(block.input) } : { type: "text_delta", text: block.text } },
-    { type: "content_block_stop", index: 0 },
+    ...blocks.flatMap((block, index) => [
+      { type: "content_block_start", index, content_block: tool ? { ...block, input: {} } : { type: "text", text: "" } },
+      { type: "content_block_delta", index, delta: tool
+        ? { type: "input_json_delta", partial_json: JSON.stringify(block.input) } : { type: "text_delta", text: block.text } },
+      { type: "content_block_stop", index },
+    ]),
     { type: "message_delta", delta: { stop_reason: tool ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
     { type: "message_stop" },
   ];
@@ -54,7 +56,8 @@ async function run(t, prompt, steps, { options = {}, files = {}, tools = "Bash,R
     requests.push({ raw, body });
     const next = steps[step++]?.(results(body), work);
     res.writeHead(200, { "content-type": "text/event-stream" });
-    res.end(sse(body.model, next ? { type: "tool_use", id: "toolu_" + requests.length, ...next } : { type: "text", text: "done" }));
+    res.end(sse(body.model, next ? [next].flat().map((call, index) => ({ type: "tool_use", id: "toolu_" + requests.length + "_" + index, ...call }))
+      : [{ type: "text", text: "done" }]));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -137,6 +140,19 @@ test("API keys and passwords stay with local tools in filter mode", async t => {
   assert.match(results(requests[1].body)[0], /postgres:\/\/admin:CPRV_[a-f0-9]{32}_END@db\.example\.com/);
   assert.equal(await readFile(join(work, "used.txt"), "utf8"), "sk-ant-api03-a1B2c3D4e5F6g7H8i9J0\nhunter2-prod\n");
   assert.match(results(requests[3].body)[2], /token = get_token\(user\)[\s\S]*os\.environ\['API_KEY'\]/);
+});
+
+test("parallel calls that return the same secret are masked in success and failure alike", async t => {
+  const secret = "ghp_a1B2c3D4e5F6g7H8i9J0";
+  for (const mode of ["watch-only", "filter"]) {
+    const { requests } = await run(t, "look", [(_seen, dir) => [
+      { name: "Read", input: { file_path: join(dir, "key.txt") } }, bash("cat key.txt; exit 3"), bash("cat key.txt >&2; exit 1"),
+    ]], { options: { mode }, files: { "key.txt": secret + "\n" } });
+    hidden(requests, [secret]);
+    const seen = results(requests.at(-1).body).map(text => tokens(text)?.[0]);
+    assert.equal(seen.length, 3);
+    assert.ok(seen[0] && seen.every(token => token === seen[0]), "each result holds the same placeholder");
+  }
 });
 
 test("a resumed session restores public values, and permanent placeholders cannot overwrite a file", async t => {

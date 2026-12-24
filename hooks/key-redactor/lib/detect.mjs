@@ -37,6 +37,8 @@ const BLOB = /(?<![A-Za-z0-9_])(?:cashu[AB][A-Za-z0-9_-]+={0,2}|[fF][eE][dD][iI]
 const DESCRIPTOR = /(?<![A-Za-z0-9_])(?:pk|pkh|wpkh|sh|wsh|combo|multi|sortedmulti|multi_a|sortedmulti_a|addr|raw|tr|rawtr|sp|ct|elpk|elpkh|elwpkh|elsh|elwsh|eltr|elraw|eladdr|elcombo|elrawtr)\(/g;
 const DESCRIPTOR_HASH = /\b(?:sha256|hash256|ripemd160|hash160|raw|elraw|slip77)\(([a-f0-9]+)\)/gi;
 
+export const PLAIN_WORD = /^[a-z_]{1,12}$/i;
+
 // Treat a structured credential field as sensitive before parsing any JSON
 // nested in it, even if its value also looks like a public identifier.
 export function credentialField(field) {
@@ -245,7 +247,7 @@ export function discover(text, { field = "", force = false, mask32 = false, know
   const normalized = field.replace(/[_ -]/g, "");
   if (text && (force || SECRET_FIELD.test(normalized))) {
     // A plain word such as "integer" can sit under a "seed" key of a schema.
-    add(0, text.length, "hidden", /^[a-z_]{1,12}$/i.test(text));
+    add(0, text.length, "hidden", PLAIN_WORD.test(text));
     return spans;
   }
   if (known(text)) add(0, text.length, "unspecified");
@@ -291,6 +293,6 @@ export function discover(text, { field = "", force = false, mask32 = false, know
   findPayments(text, add, token => checksummed(token, addresses) || (isArkNote(token) && "hidden"));
   findArkNotes(text, add);
   findMnemonics(text, add);
-  if (credentials) findCredentials(text, field, spans, add);
+  if (credentials) findCredentials(text, field, spans, add, credentials === "literal");
   return spans;
 }

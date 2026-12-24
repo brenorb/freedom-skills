@@ -37,6 +37,7 @@ const LOOSE_TOKEN = new RegExp(START
 const URL_PASSWORD = /:\/\/[^\s/@:"'`]{0,128}:([^\s/@"'`]{1,512})@/g;
 
 const MARKER = /CPRV_[a-f0-9]{32}_END/;
+const LITERAL = /^[\w.~!@#%&=+:/-]+$/;
 const PUBLIC_KEY = /^(?:0x)?(?:0[23][a-f0-9]{64}|04[a-f0-9]{128})$/i;
 const LOOKAHEAD = 256;
 const MAX_VALUE = 16384;
@@ -163,11 +164,14 @@ function assignedValue(text, match) {
 }
 
 // "spans" holds what other detectors found. A verified public value, such as an
-// xpub in "account_key: xpub…", stays public.
-export function findCredentials(text, field, spans, add) {
+// xpub in "account_key: xpub…", stays public. With "literal", as in tool schemas,
+// a name counts only next to a distinctive value and not in a pattern, since a
+// match there rejects the request.
+export function findCredentials(text, field, spans, add, literal = false) {
   const named = (name, start, end, quoted = false) => {
     const value = text.slice(start, end);
     if (!value || readable(value)) return;
+    if (literal && (!distinctive(value, name) || !LITERAL.test(value))) return;
     if (quoted && (/^\$[a-z_]\w*$/.test(value) || (!ACCESS_NAME.test(name) && IDENTIFIER.test(value)))) return;
     if (!PRIVATE_NAME.test(name) && (PUBLIC_KEY.test(value)
       || spans.some(span => span.start === start && span.end === end && span.policy === "public"))) return;
