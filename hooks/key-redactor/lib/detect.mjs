@@ -244,7 +244,8 @@ export function discover(text, { field = "", force = false, mask32 = false, know
   const add = (start, end, policy = "hidden", weak = false) => spans.push({ start, end, policy, weak });
   const normalized = field.replace(/[_ -]/g, "");
   if (text && (force || SECRET_FIELD.test(normalized))) {
-    add(0, text.length);
+    // A plain word such as "integer" can sit under a "seed" key of a schema.
+    add(0, text.length, "hidden", /^[a-z_]{1,12}$/i.test(text));
     return spans;
   }
   if (known(text)) add(0, text.length, "unspecified");

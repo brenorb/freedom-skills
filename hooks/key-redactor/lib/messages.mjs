@@ -124,7 +124,7 @@ export function filterMessagesRequest(body, session, opaque) {
   }
   const buildMetadata = assignJob(jobs, metadata);
   const protocolIndex = jobs.push(protocol) - 1;
-  const masked = session.redact(jobs, { validate(output) {
+  const masked = session.redact(jobs, { protocol: protocolIndex, validate(output) {
     if (JSON.stringify(output[protocolIndex]) !== JSON.stringify(protocol)) {
       throw new PrivacyError("Sensitive literal in Anthropic protocol or schema");
     }
@@ -172,7 +172,7 @@ export function filterMessagesResponse(message, request, session, restoreTools, 
     throw new PrivacyError("Unsupported upstream Anthropic content block");
   });
   const index = jobs.push(protocol) - 1;
-  const masked = session.redact(jobs, { credentials: false, validate(output) {
+  const masked = session.redact(jobs, { protocol: index, credentials: false, validate(output) {
     if (JSON.stringify(output[index]) !== JSON.stringify(protocol)) {
       throw new PrivacyError("Sensitive value in signed upstream Anthropic content");
     }

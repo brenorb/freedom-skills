@@ -98,7 +98,7 @@ export function filterRequest(body, session, opaque) {
   const contentSlot = jobs.push(content) - 1;
   const structuralFields = [contract, protocol, itemProtocols];
   const contractSlot = jobs.push(structuralFields) - 1;
-  const redacted = session.redact(jobs, { validate(output) {
+  const redacted = session.redact(jobs, { protocol: contractSlot, validate(output) {
     if (JSON.stringify(output[contractSlot]) !== JSON.stringify(structuralFields)) {
       throw new PrivacyError("Sensitive literal in Responses protocol or schema");
     }

@@ -204,7 +204,9 @@ export class PrivacySession {
   // identifiers everywhere in the same payload regardless of field order.
   // Text that the model wrote is not checked for credentials, since the rules
   // for them are contextual and the model already knows the value.
-  redact(value, { mapKeys = true, validate, credentials = true } = {}) {
+  // "protocol" is the index of a member that holds tool schemas and settings.
+  // Names there describe values, so only the literals themselves are checked.
+  redact(value, { mapKeys = true, validate, credentials = true, protocol } = {}) {
     if (this.#mode === "trusted") return value;
     // Stage changes until validation succeeds. Hidden entries carry keyed
     // fingerprints and lengths only, including for matching later tool echoes.
@@ -271,10 +273,10 @@ export class PrivacySession {
       }
     }
 
-    const transform = (input, { field = "", force = false, tag = false, depth = 0, learn = false } = {}) => {
+    const transform = (input, { field = "", force = false, tag = false, depth = 0, learn = false, plain = false } = {}) => {
       if (depth >= MAX_DEPTH) throw new PrivacyError("Privacy value depth exceeded");
       if (this.#mode !== "filter" && credentialField(field)) force = true;
-      const child = (next, context) => transform(next, { ...context, learn });
+      const child = (next, context) => transform(next, { ...context, ...(plain ? { field: "", tag: false } : {}), plain: plain || context.plain, learn });
       if (typeof input === "string") {
         if (WHOLE_MARKER.test(input)) return input;
         if (Buffer.byteLength(input) > MAX_VALUE_BYTES) throw new PrivacyError("Privacy string too large");
@@ -288,7 +290,7 @@ export class PrivacySession {
           return renderJson(input, encoded, redacted);
         }
         const redactText = text => {
-          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known, credentials });
+          const spans = discover(text, { field, force, mask32: this.#mask32, addresses: this.#addresses, known, credentials: credentials && !plain });
           if (!learn && !force && !spans.some(s => s.start === 0 && s.end === text.length)) addKnownMatches(text, spans);
           return replaceSpans(text, spans, tokenFor);
         };
@@ -306,11 +308,11 @@ export class PrivacySession {
       }
       if (Array.isArray(input)) {
         const protectWords = force || isMnemonicWords(input);
-        return input.map(member => {
+        return input.map((member, index) => {
           if (tag && Array.isArray(member) && ["p", "e", "q", "P", "E"].includes(member[0])) {
             return member.map((part, at) => child(part, { field: at === 1 ? "eventId" : "", depth: depth + 2 }));
           }
-          return child(member, { field, force: protectWords, depth: depth + 1 });
+          return child(member, { field, force: protectWords, depth: depth + 1, plain: depth === 0 && index === protocol });
         });
       }
       if (isRecord(input)) return objectFields(input, child, field, depth + 1, mapKeys, force);

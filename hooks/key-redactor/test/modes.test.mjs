@@ -208,3 +208,17 @@ test("a stdio worker resumes from private state that holds no secret", async t =
   assert.deepEqual((await send("redact", { op: "restore-tool", value: masked })).replies, [masked]);
   assert.equal((await send("filter", { op: "redact", value: address })).code, 1);
 });
+
+test("a schema property named like a secret does not turn schema words into secrets", () => {
+  const schema = { type: "object", properties: { seed: { type: "integer" }, private_key: { type: "string", enum: ["a", "b"] }, limit: { type: "integer" } } };
+  for (const mode of ["watch-only", "redact", "filter"]) {
+    const session = new PrivacySession({ mode });
+    // An API description read as ordinary text must not affect later requests.
+    session.redact(JSON.stringify(schema));
+    assert.equal(session.redact("an integer"), "an integer");
+    const [text, protocol] = session.redact(["seed: " + seed, [{ parameters: schema }]], { protocol: 1 });
+    assert.ok(!text.includes("abandon"));
+    assert.deepEqual(protocol, [{ parameters: schema }]);
+    assert.notDeepEqual(session.redact([{ enum: [xprv] }], { protocol: 0 }), [{ enum: [xprv] }]);
+  }
+});
