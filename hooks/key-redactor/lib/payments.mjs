@@ -90,7 +90,10 @@ function* uriDestinations(value) {
 export function findPayments(text, add, isChecksummedPayment) {
   const knownDestination = value => isChecksummedPayment(value) || isPaymentAlias(value) || rawLnurl(value)
     || (/^ln[oirp]1/i.test(value) && bolt12(value));
-  for (const match of text.matchAll(ALIAS)) add(match.index, match.index + match[0].length, "public");
+  for (const match of text.matchAll(ALIAS)) {
+    // In "CPRV_…_END@db.example.com" the name is already masked.
+    if (!/CPRV_[a-f0-9]{32}_END/.test(match[0])) add(match.index, match.index + match[0].length, "public");
+  }
   for (const match of text.matchAll(BOLT12_START)) {
     if (bolt12(match[0])) add(match.index, match.index + match[0].length, /^lno1/i.test(match[0]) ? "public" : "hidden");
   }

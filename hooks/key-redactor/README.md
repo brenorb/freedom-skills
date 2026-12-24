@@ -59,10 +59,12 @@ These values are secrets, so only `filter` returns them to local tools. In a she
 Code and references stay readable, for example `token = getToken()`, `password: string`, `$TOKEN`, `${{ secrets.TOKEN }}`, `primary_key` and `next_page_token`. Three consequences to know about:
 
 - A short or common password, such as `postgres`, is masked next to its name or in a URL and stays visible elsewhere. Matching it everywhere would mask ordinary words.
-- An unquoted password made only of letters can stay visible when more words follow it, as in `password: apple is mine`. Quote it or put it on its own line.
+- An unquoted password made only of letters can stay visible when more words follow it, as in `password: apple is mine`. Quote it or put it on its own line. With `DB_PASSWORD=two words`, only the first word is masked.
 - Test values and unusual code can be masked by mistake. In `watch-only` and `redact`, Claude cannot edit a line that contains such a value.
 
-Numbers in JSON, multi-line PEM keys and secrets without a known prefix or name are not detected.
+Documentation samples such as `ghp_xxxxxxxxxxxxxxxxxxxx` and `AKIAIOSFODNN7EXAMPLE` stay readable. Under a generic name that ends in `_key`, such as `SSH_KEY`, a quoted value made of plain words also stays readable, because `cache_key="orders.v1"` looks the same.
+
+Not detected: numbers in JSON, multi-line PEM keys, lists in source code such as `password = ["…"]`, a password in `user:password@host` without a `scheme://`, and secrets without a known prefix or name.
 
 ### Make a support report
 

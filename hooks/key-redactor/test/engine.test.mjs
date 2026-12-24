@@ -157,7 +157,7 @@ test("Cashu bearer tokens, legacy proof JSON and modern spend_info", () => {
   assert.throws(() => session.restore(redacted.proof[0].secret, { syntax: "shell" }), /cannot be restored/);
   assert.deepEqual(JSON.parse(session.restore(session.redact(JSON.stringify(data)))), data);
   assert.equal(session.redact("cashuBeyJmb28iOjF9"), "cashuBeyJmb28iOjF9");
-  assert.equal(session.redact({ secret: "a generic application secret field" }).secret, "a generic application secret field");
+  assert.equal(session.redact({ secret: "A generic application secret field" }).secret, "A generic application secret field");
 });
 
 test("Fedimint v1 and v2 OOB notes, legacy checkummed invite and base32 join codes", () => {
