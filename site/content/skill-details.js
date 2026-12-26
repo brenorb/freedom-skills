@@ -728,6 +728,45 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans",
     "music": null
   },
+  "oss-forensics": {
+    "slug": "oss-forensics",
+    "install": "npx skills add brenorb/freedom-skills -s oss-forensics",
+    "what_for": "Build a source-backed timeline for suspicious open-source repository or release changes.",
+    "prompts": [
+      "Compare the publishing workflow with the last approved release and show what changed.",
+      "Check whether this release matches the approved source revision and record the evidence gaps."
+    ],
+    "demo": {
+      "prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognize a defensive release provenance review."
+        },
+        {
+          "kind": "run",
+          "cmd": "git diff --no-ext-diff --no-textconv --name-status BASE HEAD --",
+          "text": "Compare the two verified source revisions without executing their code."
+        },
+        {
+          "kind": "check",
+          "text": "Match the change with the review, release, and attestation records."
+        },
+        {
+          "kind": "confirm",
+          "text": "Review the redacted timeline and evidence gaps.",
+          "action": "Review"
+        }
+      ],
+      "result": "A redacted timeline that separates confirmed changes from unverified explanations."
+    },
+    "caveats": [
+      "Never executes repository code or attempts to recover hidden or deleted commits.",
+      "Keeps private evidence local and separates observations from hypotheses."
+    ],
+    "needs": "An authorized checkout or repository compare and release records",
+    "music": null
+  },
   "timelock-sh": {
     "slug": "timelock-sh",
     "install": "npx skills add brenorb/freedom-skills -s timelock-sh",
@@ -1325,6 +1364,46 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3.7 or later, no dependencies or API keys",
     "music": null
   },
+  "public-records-investigation": {
+    "slug": "public-records-investigation",
+    "install": "npx skills add brenorb/freedom-skills -s public-records-investigation",
+    "what_for": "Trace corporate and procurement records without equating name matches with proof.",
+    "prompts": [
+      "Build an evidence timeline from these fictional company filings and contract notices.",
+      "Show which public records establish control of this organization at the award date.",
+      "Check whether these two company records describe the same legal entity."
+    ],
+    "demo": {
+      "prompt": "Build an evidence timeline from these fictional company filings and contract notices.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Match the question to public-records investigation."
+        },
+        {
+          "kind": "check",
+          "text": "Compare identifiers, jurisdiction, and effective dates across the supplied records."
+        },
+        {
+          "kind": "caveat",
+          "text": "Keep a similar name with a different company number separate."
+        },
+        {
+          "kind": "confirm",
+          "text": "Save the corroborated facts and open questions to an evidence report?",
+          "action": "Save"
+        }
+      ],
+      "result": "A dated timeline with links and unresolved leads kept separate."
+    },
+    "caveats": [
+      "Public registry coverage varies by jurisdiction.",
+      "A name match or offshore listing does not prove identity or misconduct.",
+      "Do not send confidential leads or personal information to external services."
+    ],
+    "needs": "Public or user-supplied records; no CLI or API keys.",
+    "music": null
+  },
   "fast-transcript": {
     "slug": "fast-transcript",
     "install": "npx skills add brenorb/freedom-skills -s fast-transcript",
@@ -1497,19 +1576,20 @@ window.FREEDOM_SKILL_DETAILS = {
       "steps": [
         {
           "kind": "match",
-          "text": "Recognizes an explicit tutoring request and starts a short diagnostic."
+          "text": "Recognizes your request for a tutoring session."
         },
         {
           "kind": "check",
-          "text": "Maps the skills you already demonstrate and proposes where to start."
+          "text": "Asks a few questions about signatures, one at a time."
         },
         {
           "kind": "check",
-          "text": "Asks one question at a time and revisits older topics."
+          "text": "Maps what you already know and suggests a starting point."
         },
         {
-          "kind": "check",
-          "text": "Runs a final mixed assessment once all subskills reach the target."
+          "kind": "confirm",
+          "text": "Would you like to start with how to choose the right public key?",
+          "action": "Start"
         }
       ],
       "result": "A skill map shows what you can do independently and what still needs practice."

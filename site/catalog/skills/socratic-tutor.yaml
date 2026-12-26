@@ -21,12 +21,13 @@ demo:
   prompt: Teach me how to verify a digital signature. Ask one question at a time.
   steps:
   - kind: match
-    text: Recognizes an explicit tutoring request and starts a short diagnostic.
+    text: Recognizes your request for a tutoring session.
   - kind: check
-    text: Maps the skills you already demonstrate and proposes where to start.
+    text: Asks a few questions about signatures, one at a time.
   - kind: check
-    text: Asks one question at a time and revisits older topics.
-  - kind: check
-    text: Runs a final mixed assessment once all subskills reach the target.
+    text: Maps what you already know and suggests a starting point.
+  - kind: confirm
+    text: Would you like to start with how to choose the right public key?
+    action: Start
   result: A skill map shows what you can do independently and what still needs practice.
 music: null
