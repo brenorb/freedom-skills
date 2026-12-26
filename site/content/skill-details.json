@@ -726,6 +726,45 @@
     "needs": "uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans",
     "music": null
   },
+  "oss-forensics": {
+    "slug": "oss-forensics",
+    "install": "npx skills add brenorb/freedom-skills -s oss-forensics",
+    "what_for": "Build a source-backed timeline for suspicious open-source repository or release changes.",
+    "prompts": [
+      "Compare the publishing workflow with the last approved release and show what changed.",
+      "Check whether this release matches the approved source revision and record the evidence gaps."
+    ],
+    "demo": {
+      "prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognize a defensive release provenance review."
+        },
+        {
+          "kind": "run",
+          "cmd": "git diff --no-ext-diff --no-textconv --name-status BASE HEAD --",
+          "text": "Compare the two verified source revisions without executing their code."
+        },
+        {
+          "kind": "check",
+          "text": "Match the change with the review, release, and attestation records."
+        },
+        {
+          "kind": "confirm",
+          "text": "Review the redacted timeline and evidence gaps.",
+          "action": "Review"
+        }
+      ],
+      "result": "A redacted timeline that separates confirmed changes from unverified explanations."
+    },
+    "caveats": [
+      "Never executes repository code or attempts to recover hidden or deleted commits.",
+      "Keeps private evidence local and separates observations from hypotheses."
+    ],
+    "needs": "An authorized checkout or repository compare and release records",
+    "music": null
+  },
   "timelock-sh": {
     "slug": "timelock-sh",
     "install": "npx skills add brenorb/freedom-skills -s timelock-sh",

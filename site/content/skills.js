@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 5
+      "count": 6
     },
     {
       "id": "sharing",
@@ -205,6 +205,17 @@ window.FREEDOM_SKILLS = {
       "tool": "NVIDIA SkillSpector",
       "upstream": "https://github.com/NVIDIA/SkillSpector",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/skillspector"
+    },
+    {
+      "slug": "oss-forensics",
+      "name": "OSS Forensics",
+      "category": "privacy",
+      "summary": "Compare authorized source, release records, and attestations for supply-chain review.",
+      "tagline": "Trace suspicious repository changes without running the code.",
+      "example_prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "tool": "Git",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/9564a336dc15e5465cf80c7b2cde0e684e4391e0/optional-skills/security/oss-forensics",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/oss-forensics"
     },
     {
       "slug": "timelock-sh",
