@@ -1,0 +1,41 @@
+# Website and README card for skills/gepa-optimize-anything/.
+category: developer
+order: 16
+name: GEPA Optimize Anything
+tagline: Improve prompts, code, or configs against a score you define.
+summary: Use GEPA to test changes to a text artifact, learn from failures, and compare the best candidate with the original on fresh examples.
+readme: Optimize prompts, code, and configurations with GEPA, a custom evaluator, and a fixed budget. Compare results on held-out examples.
+tool: Python and GEPA
+upstream: https://github.com/gepa-ai/gepa/tree/a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47/.claude/skills/gepa-optimize-anything
+version_source: independent
+example_prompt: "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test."
+what_for: Write a scoring function, choose a search budget, and compare GEPA with other optimizers using the same examples and metric. Inspect failed cases to see which changes helped.
+needs: Python 3.10–3.15, Git, the pinned GEPA source, a scoring function, and a model provider or local proposer. Some engines also use Claude Code.
+prompts:
+- "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test."
+- "Write an evaluator that rejects invalid JSON and scores each extracted field separately."
+- "My run stopped after one proposal. How many evaluations do I need for 12 validation cases?"
+- "Compare GEPA with best-of-N on the same SQL tasks and give each the same evaluation budget."
+- "Make this function faster, but reject any version that fails a unit test."
+caveats:
+- The proposer sees candidate text and evaluator feedback. Remove sensitive data before using an external model.
+- A high validation score can be misleading. Reserve a separate test set for the final comparison.
+- The proposer cost limit excludes evaluator costs. Bound those separately and set a time limit.
+- The examples require the pinned source revision. The PyPI 0.1.4 release lacks the multi-engine configuration API.
+demo:
+  prompt: "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test."
+  steps:
+  - kind: match
+    text: Selects GEPA for a prompt that must work on unseen invoices.
+  - kind: check
+    text: Sets aside the last 20 invoices, splits the rest into training and validation sets, and scores the original prompt.
+  - kind: run
+    text: Checks the Python environment and provider configuration from the installed skill directory.
+    cmd: python scripts/preflight.py
+  - kind: check
+    text: Rejects malformed JSON and reports which fields were wrong without exposing invoice contents in feedback.
+  - kind: confirm
+    text: Run the search with the agreed model, evaluation budget, and time limit?
+    action: Run
+  result: A proposed prompt and a field-by-field comparison with the original on the 20 reserved invoices.
+music: null

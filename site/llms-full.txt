@@ -122,6 +122,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 |---|---|
 | [`mo-ux-vibedesign-btc`](skills/mo-ux-vibedesign-btc/) | Senior Bitcoin UX reviews covering interviews, copy, flows, wireframes, mockups, and benchmarks. |
 | [`inference-optimisation`](skills/inference-optimisation/) | Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks. |
+| [`gepa-optimize-anything`](skills/gepa-optimize-anything/) | Optimize prompts, code, and configurations with GEPA, a custom evaluator, and a fixed budget. Compare results on held-out examples. |
 | [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
 | [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.0. |
@@ -9704,6 +9705,885 @@ A tuned config is only useful if someone else can rebuild it and get the same re
   ```bash
   chromium --headless=new --force-device-scale-factor=2 --window-size=1024,574 --screenshot=out.png file://$PWD/card.html
   ```
+
+---
+
+## GEPA Optimize Anything
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gepa-optimize-anything/SKILL.md
+
+---
+name: gepa-optimize-anything
+description: >-
+  Automatically improve any text artifact that can be scored — prompts, programs/code, configs,
+  specs, regex/SQL/schemas, agent scaffolds, or encoded search solutions — with optimize_anything,
+  an LLM-driven optimization API: a search backend repeatedly proposes better versions from
+  execution feedback and an evaluator you provide assigns the score (an objective metric or an
+  LLM-as-judge for subjective tasks). optimize_anything is one interface across several optimizer
+  backends — GEPA (reflective evolutionary search, the default), AutoResearch, MetaHarness — plus a
+  best-of-N baseline: write the evaluator once and switch backend with a single argument.
+  Use whenever a task needs auto-optimizing, tuning, or searching over text with any quality signal
+  (accuracy, pass rate, latency, cost, judge rating); when building an evaluator + proposer loop;
+  when running GEPA; or when comparing optimizers. The candidate can be any string an evaluator can
+  grade, scored on one problem or generalized across many.
+license: MIT
+metadata:
+  version: "0.1.0"
+  repository: "https://github.com/gepa-ai/gepa"
+  source: "https://github.com/gepa-ai/gepa/tree/a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47/.claude/skills/gepa-optimize-anything"
+---
+
+# `optimize_anything`
+
+Start with the artifact and the user's success criterion. Write an evaluator and score the seed
+on a representative example before spending a search budget. For a seedless task, define the
+objective and check the evaluator on a known example. Use the [standard workflow](#standard-workflow)
+below. Resolve `scripts/` and `references/` from this installed folder and keep run outputs in the
+project workspace. Only use the installation steps if the required API or dependencies are missing.
+
+Before sending candidates or feedback to a model, check that the provider and budget are
+authorized and remove sensitive data. Isolate the execution of generated code. Keep any
+held-out answers out of the feedback. Review the result before replacing the original.
+
+**Naming, precisely.** `optimize_anything` is the tool: a general API for optimizing text
+artifacts. **GEPA** is one specific optimizer behind it — reflective evolutionary search, the
+default backend (`engine="gepa"`) — and, for legacy reasons, also the name of the Python package
+that ships all of this. In this skill, "the gepa backend" always means the optimizer; statements
+about "the optimizer" or "the backend" apply to whichever engine you chose.
+
+`optimize_anything` does **black-box optimization**: you provide (1) a seed artifact, (2) an
+**evaluator** that scores any artifact and returns feedback, and (3) a backend, which repeatedly
+proposes improved artifacts and scores them through your evaluator. "Black-box" refers to the
+**evaluator**, not the artifact: the backend never sees how the score is computed — no gradients,
+no metric internals — only the scalar score and the feedback text you emit. The candidate itself
+*is* visible: the proposer reads and rewrites it, applying the LLM's understanding of your artifact.
+The framework just imposes no structure on it — any string an evaluator can score works. The
+leverage is in your score and your feedback.
+
+**You write the task and evaluator once, then choose the search algorithm with one `engine`
+argument** — and the same code runs under any of them:
+- **`gepa`** — the GEPA optimizer: reflective evolutionary search, in-process (an LLM reflects on
+  feedback and mutates candidates; keeps a Pareto frontier). The default; strongest when feedback
+  is rich.
+- **`autoresearch`** — an agentic optimizer: one Claude Code subprocess iterates like a researcher in
+  a work dir, scoring candidates through an HTTP eval server.
+- **`meta_harness`** — an agentic proposer (Claude subprocess) that reads the frontier/history each
+  iteration and writes new candidates for the engine to benchmark.
+
+(There is also a `best_of_n` engine — sample N independent candidates, keep the best. It is
+deliberately naive: use it as a **baseline** to compare an optimizer against, not as the optimizer.)
+
+This makes it easy to start with one backend and benchmark others on the identical task/evaluator.
+There are also **composition/pipeline helpers** that combine backends over the same task:
+`optimize_sequential` (a pipeline — each stage's best seeds the next), `optimize_parallel`,
+`optimize_best_of`, `optimize_vote` (re-score each branch's best for a fair pick), and an adaptive
+scheduler that rotates backends on score plateaus — see `references/api.md`.
+
+## What can be a candidate
+A candidate is **any string your evaluator can score**. "Text in → a number out (higher is better),
+plus optional feedback" is the entire contract, which covers a wide range of artifacts:
+- **prompts** — system/user prompts, instruction templates, rubrics, few-shot exemplars
+- **programs / code** — functions, whole files, CUDA kernels, scored by compiling + running + benchmarking
+- **configs / specs / schemas / regex / SQL** — any text whose effect you can measure
+- **agent scaffolds** — tool instructions, planner/critic prompts, orchestration text
+- **pure search artifacts** — a mathematical construction, a packing layout, a plan, encoded as text
+
+The score can be an **objective metric** (accuracy, pass rate, runtime, cost) **or an LLM-as-judge**
+rating for subjective tasks (writing quality, helpfulness, style). At this API the candidate is a
+single string (`seed_candidate: str | None`; `None` = seedless — the engine bootstraps from
+`objective`/`background`). Multi-component dict candidates exist only in the lower-level
+`gepa.gepa_launcher.optimize_anything` API, not here.
+
+## Three optimization modes (choose by how you pass data)
+The mode is determined by whether you provide `dataset` and `valset`:
+1. **Single-task** (`dataset=None, valset=None`) — solve one hard problem; the candidate *is* the
+   solution; the evaluator is called with no example. *E.g. one CUDA kernel, a circle-packing layout.*
+2. **Multi-task** (`dataset=<list>, valset=None`) — solve a batch of related problems with one shared
+   candidate, transferring insight across them; evaluator called per example. *E.g. a single prompt
+   that works across many tasks.*
+3. **Generalization** (`dataset=<list>, valset=<list>`) — build a candidate that transfers to
+   **unseen** problems; optimize on `dataset`, select on `valset`. *E.g. a prompt tuned to generalize.*
+   *Note:* GEPA is the algorithm designed around this mode, and `valset`-based held-out selection is
+   currently implemented only by the gepa backend — the other backends fold `valset` into the
+   training pool (they can still generalize; there's just no separate selection split).
+
+`test_set` is **separate from the modes and reporting-only**: the seed and the final candidate are
+scored on it after optimization for an unbiased number — it never enters the search, selection, or
+budget (for the agentic backends it is sealed at the eval server's HTTP layer, so the agent cannot
+even see it). See `references/api.md` for details and when to use each mode.
+
+## Install
+
+Use a fresh Python 3.10–3.15 environment with Git. The examples use the multi-engine API from
+the pinned source revision. The PyPI 0.1.4 release lacks `OptimizeAnythingConfig`. The `full`
+extra includes cloudpickle for parallel workers and evaluation caching.
+
+```bash
+python -m pip install "gepa[full] @ git+https://github.com/gepa-ai/gepa.git@a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47"
+# Proposer LLM: the gepa backend's reflection LM defaults to "openai/gpt-5.1" (a LiteLLM id) — set
+# that provider's key (OPENAI_API_KEY), or pass your own id (e.g. "anthropic/claude-sonnet-4-6" with
+# ANTHROPIC_API_KEY, or a Bedrock ARN with AWS creds). You can also pass any callable implementing
+# GEPA's LM protocol — a self-hosted / custom inference engine — instead of a model-id string.
+# Agentic backends (autoresearch, meta_harness) additionally need the `claude` CLI on PATH (plus
+# `jq` for the generated eval.sh):
+npm install -g @anthropic-ai/claude-code   # or: curl -fsSL https://claude.ai/install.sh | bash
+#   ...then run `claude` once to authenticate.
+# On Linux they also need bubblewrap: the default sandbox=True jails the claude subprocess with
+# bwrap (`sudo apt install bubblewrap` / `sudo dnf install bubblewrap`) and the run aborts at
+# launch if it's missing. sandbox=False opts out — the agent then runs unsandboxed (loud warning).
+```
+
+## Mental model (4 pieces)
+1. **Candidate** — the text you optimize (a `str`). The seed is the start; `None` = seedless.
+2. **`evaluate(candidate, example) -> (score, info)`** — `score` is a float (higher is better);
+   `info` is a free-form dict of **feedback the backend's proposer reads** to make better candidates
+   (the gepa backend's reflection LM, or the agentic backends' agent; the `best_of_n` baseline
+   ignores feedback). When evals batch better than they stream (e.g. a provider batch API), pass
+   `batch_evaluator=` instead — all pending `(candidate, example)` pairs in one call; see
+   `references/api.md`.
+3. **Engine (backend)** — `"gepa"` (default), `"autoresearch"`, `"meta_harness"`, the `"best_of_n"`
+   baseline, or a constructed `Engine` instance.
+4. **Budget** — `max_evals` (server-side eval-call cap, **default 100**) and/or `max_token_cost`
+   (USD cap on the backend's own proposer-LLM spend). Setting both to `None` makes the run unbounded
+   (only a warning). **Size `max_evals` for many proposal rounds, not one** (see below) — this is the
+   most common way agents misuse this API.
+
+## Sizing the valset and the budget (read this — the #1 mistake)
+`max_evals` is the *main* control over how long the optimizer runs. Leave it at the default (100)
+with a large valset, or set it too low, and the run stops after a **single proposal**, then reports
+a "best candidate" that looks fine but is barely optimized.
+
+- **valset** — on the gepa backend the best candidate is selected by its scores on the valset, so
+  make it a **representative subset of your data**. There is no fixed size: pick what represents the task (a
+  handful for small/expensive tasks, more when data is cheap and plentiful — anywhere from a few to
+  hundreds). Bigger valset = less noisy selection but more eval calls per candidate.
+- **budget** — every proposed candidate is scored on the **whole selection set**, so size
+  `max_evals` off that set, not off a single proposal. Which set that is depends on the mode:
+  ```
+  generalization (dataset + valset):  max_evals ≳ 15–20 × len(valset)    # scored & selected on valset
+  multi-task     (dataset only):      max_evals ≳ 15–20 × len(dataset)   # scored & selected on dataset
+  single-task    (no dataset/valset): max_evals ≳ 15–20                  # 1 eval per candidate, so this
+                                                                         #   IS the number of proposals
+  ```
+  The constant is the same everywhere — **let the backend propose AND evaluate ~15–20 candidates**
+  (more if you can afford it). Anything much less and the run tries only a couple of candidates —
+  i.e. it's barely optimizing. (This arithmetic is exact for the gepa backend — and the best_of_n
+  baseline — which score every candidate on the full selection set; the agentic backends decide
+  themselves how to spend eval calls, so treat it as a floor.)
+
+After the run, check how many proposals actually happened (on the gepa backend,
+`result.candidates` is the full pool; with `engine.write_agent_state=True` the
+`run_dir/iterations/` tree shows each one). **If it stopped after one proposal, the budget was too
+low** — raise it and rerun.
+
+### Give every run a real stop condition
+`max_evals` bounds eval calls, but add explicit stops so runs end at the right moment:
+- **`stop_at_score`** — set it whenever your metric has a known ceiling (e.g. `1.0` for a pass rate /
+  accuracy). The backend stops the moment a candidate reaches it instead of burning the rest of the
+  budget at the optimum.
+- **`max_token_cost`** — a hard USD cap on the backend's own proposer/agent LLM spend. Especially
+  important for the agentic backends (`autoresearch`, `meta_harness`), whose Claude subprocesses
+  spend tokens between eval calls.
+- **a wall-clock `timeout`** on the process you launch (e.g. `timeout 1200 python run.py`) as a
+  backstop.
+- If you **opt in** to evaluation caching (`engine_config={"engine": {"cache_evaluation": True}}` on
+  the gepa backend — it is **off by default**), be aware `max_evals` then counts only cache *misses*:
+  a converged search can keep proposing cache-hitting candidates without consuming eval budget, so
+  `stop_at_score`/`max_token_cost` become mandatory, not optional. A distinct `valset` is cached
+  separately from the trainset; `valset=None` still reuses minibatch rollouts.
+
+## Minimal working example
+The example optimizes a system prompt for concreteness, but the **shape is identical** for any
+candidate — swap `SEED` for a code file / config / etc. and have `evaluate` compile/run/measure it.
+```python
+from gepa.optimize_anything import optimize_anything, OptimizeAnythingConfig
+
+SEED = "You are an expert. Solve the task. Output only the final answer."
+
+def evaluate(candidate: str, example) -> tuple[float, dict]:
+    output = run_my_model(system_prompt=candidate, user_prompt=example["prompt"])  # your call
+    score = grade(output, example)                                                 # float, higher=better
+    return score, {                       # everything here is shown to the proposer LLM
+        "score": score,
+        "output": output,
+        "error": example.get("error"),    # concrete, actionable feedback drives good proposals
+    }
+
+result = optimize_anything(
+    seed_candidate=SEED,
+    evaluator=evaluate,
+    dataset=trainset,            # optimize on these (multi-task/generalization mode)
+    valset=valset,               # select the best candidate on these (generalization mode)
+    test_set=testset,            # OPTIONAL, reporting-only: seed + final candidate scored here at the end
+    objective="Produce a prompt that maximizes task accuracy.",
+    background="Domain rules, constraints, output format the model must follow.",
+    config=OptimizeAnythingConfig(
+        engine="gepa",               # swap to "autoresearch" / "meta_harness" — same code
+                                     #   ("best_of_n" runs the same way, as a comparison baseline)
+        name="my_run",
+        max_evals=300,               # ≳ 15-20 × len(valset): enough for ~15-20 proposals (see above)
+        stop_at_score=1.0,           # stop at the optimum (set when your metric has a known ceiling)
+        max_concurrency=16,
+        run_dir="runs/my_run",       # engine workspace (gepa run dir / agent work dir)
+        output_dir="outputs/my_run", # eval server: per-eval JSON, progress_log.jsonl, summary.json
+        engine_config={              # gepa backend: a GEPAConfig-shaped dict, validated strictly —
+            "reflection": {          #   an unknown key raises TypeError immediately (fail fast)
+                # a LiteLLM id (set the provider key) OR any callable implementing the LM protocol
+                "reflection_lm": "anthropic/claude-sonnet-4-6",
+                "reflection_minibatch_size": 5,
+            },
+            "engine": {"max_workers": 32, "seed": 0},  # seed = reproducibility
+        },
+    ),
+)
+print(result.best_candidate, result.best_score)
+# held-out (only present if you passed test_set): "test_score" = average, "test_scores" = per-example
+print("held-out:", result.metadata.get("test_score"),
+      "seed held-out:", result.metadata.get("baseline_test_score"))
+```
+
+## Standard workflow
+1. **Pick the mode** (single-task / multi-task / generalization) by which of `dataset`/`valset` you pass.
+2. **Define the score deliberately.** The optimizer optimizes exactly what you measure — gate the
+   score on what you actually care about (see `references/gotchas.md`, reward hacking).
+3. **Write a feedback-rich `evaluate`.** The `info` dict is the proposer's signal — return errors,
+   diffs, partial credit, not just a number (`oa.log()` and `capture_stdio` can route diagnostics in
+   automatically). See `references/writing_evaluators.md`.
+4. **Pick a proposer LLM** — a LiteLLM id (set the provider key) or a custom LM-protocol callable.
+   Validate it with a 1-call test before a long run.
+5. **Set a budget** (`max_evals` sized per above, and/or `max_token_cost`) plus `stop_at_score` when
+   the metric has a ceiling.
+6. **Run `python scripts/preflight.py`** from the installed skill folder with the project's Python
+   interpreter. Pass `--engine` for a non-default engine. Set `GEPA_REFLECTION_LM` to the model ID
+   used in your run so the check targets the right provider. For a custom local callable, test it
+   directly instead of relying on the provider credential check. The optional `--test-lm` makes
+   a billable model request.
+7. **Launch**, watch the first 1-2 evals (the eval→model→score chain), then let it run.
+8. **Read `result.best_candidate` and `run_dir/`** (and `result.metadata["test_score"]` if you
+   passed a `test_set`).
+
+## Critical gotchas (read before a real run)
+These silently degrade *results* — skim before launching:
+- **Reward hacking.** Every backend optimizes exactly what you score; a weak proxy gets gamed (e.g. a
+  "correct"-only score → a do-nothing wrapper). Gate the score on the real goal. → `references/gotchas.md`.
+- **Selection bias.** In generalization mode the best candidate is the max over many scored on
+  `valset` — an optimistic estimate. Use enough `valset` examples (and N>1 for stochastic models), and
+  report on a `test_set` for an unbiased number. → `references/gotchas.md`.
+- **Stochastic models default to N=1 per eval** → noisy selection. Average N samples *inside*
+  `evaluate`. → `references/writing_evaluators.md`.
+- **Saturated signal → the gepa backend returns the seed unchanged.** If the seed already aces the
+  training examples, every proposal looks "not better" and is rejected (many proposals, ~0 accepted).
+  Reflection needs examples the seed gets *wrong* to learn from — ensure `dataset` has real
+  failures. → `references/gotchas.md`.
+- **`engine_config` is validated strictly per backend** — an unknown key (including a leftover key
+  from a different backend after swapping `engine=`) raises `TypeError` at construction. Swapping
+  `engine=` means swapping the `engine_config` block. → `references/api.md`.
+- **Agentic backends (`autoresearch`, `meta_harness`) shell out to the `claude` CLI** and abort at
+  launch with install instructions if it's missing — likewise for `bwrap` (bubblewrap) on Linux,
+  which the default `sandbox=True` needs. `sandbox=False` runs the agent unconfined (loud warning).
+  Run `scripts/preflight.py` first; details in `references/api.md`.
+
+## Reference files (load as needed)
+- `references/api.md` — `OptimizeAnythingConfig`, the backends and their typed `engine_config`
+  options, the three modes, the LM protocol, budget/cost semantics, `GEPAResult` shape, and the
+  composition/pipeline helpers.
+- `references/writing_evaluators.md` — the `(score, info)` contract, `oa.log()`/`capture_stdio`,
+  LLM-as-judge scoring, multi-objective via `info["scores"]`, N>1 averaging, feedback design.
+- `references/tracking.md` — enabling wandb / mlflow experiment tracking and what gets logged.
+- `references/gotchas.md` — reward hacking, selection bias, the three modes, backend prerequisites.
+- `scripts/preflight.py` — validate creds / proposer LM / `claude` CLI before launching.
+
+---
+
+## skills/gepa-optimize-anything/references/api.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gepa-optimize-anything/references/api.md
+
+# API reference — `optimize_anything`
+
+The public entry point is `gepa.optimize_anything.optimize_anything`.
+
+## Signature
+```python
+from gepa.optimize_anything import GEPAResult, optimize_anything, OptimizeAnythingConfig
+
+result = optimize_anything(
+    seed_candidate: str | None = None,   # starting text; None = seedless (engine bootstraps from objective/background)
+    *,
+    evaluator: Callable | None = None,       # (candidate) or (candidate, example) -> (score, info)
+    batch_evaluator: Callable | None = None, # list[(candidate, example)] -> one result per pair (see below)
+    dataset:  list | None = None,        # training examples used DURING optimization
+    valset:   list | None = None,        # validation examples used to SELECT the best candidate
+    objective: str | None = None,        # short goal, surfaced verbatim to the engine
+    background: str | None = None,       # long-form rules/constraints/domain notes
+    test_set: list | None = None,        # reporting-only: seed + final candidate scored here at the end
+    config: OptimizeAnythingConfig | None = None,
+) -> GEPAResult
+```
+Examples in `dataset`/`valset`/`test_set` are opaque — any object your `evaluator` understands.
+`seed_candidate` is a **single string** at this API (multi-component `dict[str, str]` candidates
+exist only in the lower-level `gepa.gepa_launcher.optimize_anything`).
+
+**`batch_evaluator`** — grouped scoring for when evals batch better than they stream (a provider
+batch API, fan-out over your own cluster): it receives ALL `(candidate, example)` pairs of an
+evaluation stage (minibatch, valset, held-out test pass) in **one call** and returns one result per
+pair (`score` or `(score, info)`). At least one of `evaluator` / `batch_evaluator` is required.
+When both are given, multi-pair stages use the batch function and single-pair evaluations use
+`evaluator`; with only `batch_evaluator`, singles route through it as singleton batches.
+
+### The three optimization modes (set by `dataset` / `valset`)
+| mode | pass | evaluator called | use when |
+|---|---|---|---|
+| **Single-task** | `dataset=None, valset=None` | `evaluator(candidate)` | solving one hard problem; the candidate *is* the solution (one kernel, a packing layout, one document). |
+| **Multi-task** | `dataset=<list>, valset=None` | `evaluator(candidate, example)` | one shared candidate must do well across a batch of related problems; insight transfers across them. |
+| **Generalization** | `dataset=<list>, valset=<list>` | `evaluator(candidate, example)` | the candidate must transfer to **unseen** problems: optimize on `dataset`, select on `valset`. |
+
+*Note on `valset`:* held-out selection is currently implemented only by the gepa backend (GEPA is
+designed around this mode — `valset` selection plus a Pareto frontier over val instances). The
+other backends fold `valset` into the pool the eval server exposes (`train_set + val_set` merged),
+so they optimize over the combined set with no separate selection split — they may still produce
+candidates that generalize.
+
+**`test_set` is reporting-only and orthogonal to the mode.** Only `dataset` and `valset` affect
+optimization (search and selection). If you pass `test_set`, the seed and the final chosen candidate
+are scored on it *after* optimization, outside the budget, and reported in `result.metadata`. The
+test set never enters the eval server's HTTP surface, so agentic backends cannot see it. Use it when
+you want an unbiased number to report; skip it otherwise.
+
+## `OptimizeAnythingConfig` (top-level fields)
+| field | default | meaning |
+|---|---|---|
+| `engine` | `"gepa"` | `"gepa"` / `"autoresearch"` / `"meta_harness"` (or `"best_of_n"`, a baseline), or a constructed `Engine` instance (custom engines can be added via `gepa.oa.registry.register_engine`). |
+| `name` | `None` | run id (logging + default output dir). Auto-generated (`<engine>-<uuid>-<timestamp>`) if `None`. |
+| `max_evals` | **`100`** | server-side cap on eval calls. `None` = unlimited. Size it — the default is rarely right (see SKILL.md). |
+| `max_token_cost` | `None` | USD cap on the engine's **own** optimizer-LLM spend (reflection/agent). Enforced by the engine (gepa: `max_reflection_cost` stopper; agent engines: `--max-budget-usd`), not the eval server. |
+| `max_concurrency` | `8` | eval-server thread-pool size. |
+| `output_dir` | `None` | where the eval server writes per-eval JSON, `progress_log.jsonl`, `summary.json`. `None` → `outputs/optimize_anything/<task>/<engine>/<timestamp>/`. |
+| `run_dir` | `None` | engine workspace (gepa run dir / agent work dir; with `engine.write_agent_state=True` the gepa backend writes an agent-readable `iterations/` + `pareto/` tree here). Distinct from `output_dir`. `None` → subprocess engines use a tempdir; set it to persist artifacts. |
+| `stop_at_score` | `None` | early-stop score threshold; each engine interprets it. |
+| `sandbox` | **`True`** | OS-jail the subprocess engines' `claude` sessions: bwrap on Linux (needs the `bubblewrap` package — the run aborts at launch if `bwrap` is missing), Claude Code's Seatbelt sandbox on macOS. Also forces the work dir to a tempdir even when `run_dir` is set (artifacts are mirrored back). `False` prints a loud warning and runs the agent unsandboxed (`bypassPermissions`, full host access). |
+| `engine_config` | `{}` | dict of **engine-specific** options — see the per-backend sections below. Parsed into a typed per-engine config dataclass; **an unknown key raises `TypeError` immediately** (fail fast, not warn-and-drop). |
+
+**If both `max_evals` and `max_token_cost` are `None`, the run is unbounded** (only a
+`warnings.warn`). Note the former fields `tracker`, `effort`, and `max_thinking_tokens` no longer
+exist here: tracking is configured via the gepa backend's `engine_config["tracking"]`
+(see `tracking.md`), and `effort` / `max_thinking_tokens` are per-agent-engine `engine_config` keys.
+
+## The backends
+
+All are selected with `engine=` and run the **same** task/evaluator — switch optimizer by
+changing one argument. Each backend parses `engine_config` into its own typed dataclass, so swapping
+`engine=` also means swapping the `engine_config` block (leftover keys → `TypeError`).
+
+| engine | how it proposes candidates | runs | needs |
+|---|---|---|---|
+| `gepa` | an LLM reflects on evaluator feedback and mutates the candidate; keeps a Pareto frontier | in-process | reflection-LM creds (default `openai/gpt-5.1`) or a custom LM |
+| `autoresearch` | one Claude Code subprocess iterates in a work dir (`program.md`, `candidate.txt`, `eval.sh` → HTTP eval server) | subprocess | `claude` on PATH + headless auth, `jq` |
+| `meta_harness` | a Claude subprocess reads frontier/history and writes `pending_eval.json` candidates; the engine benchmarks each | subprocess | `claude` on PATH + headless auth |
+| `best_of_n` *(baseline)* | independent single-shot samples from one LLM; keep the best — no feedback, no history | in-process | LiteLLM creds for `model` (default `claude-sonnet-4-6`) |
+
+`scripts/preflight.py` checks a backend's prerequisites before a long run.
+
+### `gepa` — `engine_config` is a `GEPAConfig`-shaped dict (1-to-1 passthrough)
+The dict is passed to `gepa.gepa_launcher.GEPAConfig(**engine_config)`; valid top-level keys are
+exactly its fields — `engine`, `reflection`, `tracking`, `merge`, `refiner`, `callbacks`,
+`stop_callbacks` — and nested dicts are coerced to the matching dataclasses. The OA layer only
+overlays the eval budget (`max_evals` → `engine.max_metric_calls`), `run_dir`, `stop_at_score`, and
+the `max_token_cost` → `engine.max_reflection_cost` cap.
+
+```python
+engine_config={
+    "reflection": {                     # -> ReflectionConfig
+        "reflection_lm": "anthropic/claude-sonnet-4-6",  # default "openai/gpt-5.1"; see "Proposer LM"
+        "reflection_lm_kwargs": {"reasoning_effort": "high"},  # litellm kwargs (temperature, thinking, …)
+        "reflection_minibatch_size": 5,  # default: 1 single-task, 3 otherwise
+        # "custom_candidate_proposer": ClaudeCodeAgentProposer(...),  # replace the reflection LM with
+        #                                # a Claude Code proposer (from gepa.oa.proposers)
+        # "reflection_strategy": ...,    # advanced: a ReflectionLM impl owning how reflection is called
+    },
+    "engine": {                          # -> EngineConfig (all optional, sensible defaults)
+        "max_workers": 32,               # parallel eval workers (default: cpu_count or 32)
+        "seed": 0,                       # reproducibility
+        "frontier_type": "hybrid",       # "instance" | "objective" | "hybrid" (default) | "cartesian"
+        "candidate_selection_strategy": "pareto",      # | "current_best" | "epsilon_greedy" | "top_k_pareto"
+        "acceptance_criterion": "strict_improvement",  # | "improvement_or_equal"
+        "cache_evaluation": False,       # opt-in: cache (candidate, split, example) evals.
+                                         # Distinct valset is isolated from trainset ids.
+                                         # valset=None still shares minibatch rollouts.
+        "capture_stdio": False,          # opt-in: route evaluator print() output into feedback
+        "raise_on_exception": True,      # False → evaluator exceptions become score 0 + info["error"]
+        # "write_agent_state": True,     # agent-readable iterations/ + pareto/ tree under run_dir
+    },
+    "tracking": {"use_wandb": True},     # -> TrackingConfig (see references/tracking.md)
+    "merge":  {...},                     # -> MergeConfig (cross-candidate merging) or omit
+    "refiner": {...},                    # -> RefinerConfig (auto per-eval refinement) or omit
+    # "callbacks": [GEPACallback, ...],  # observation hooks (on_iteration_end, on_candidate_accepted, …)
+    # "stop_callbacks": [...],           # custom StopperProtocol stop conditions
+}
+```
+The nested dataclasses live in `gepa.gepa_launcher` (`EngineConfig`, `ReflectionConfig`,
+`TrackingConfig`, `MergeConfig`, `RefinerConfig`); their knobs are documented in the GEPA guides —
+e.g. **candidate-selection**, **acceptance-criterion**, **batch-sampling**, **callbacks**,
+**cost-tracking**, **experiment-tracking** — see <https://gepa-ai.github.io/gepa/guides/>.
+
+### `autoresearch` — `engine_config` → `AutoResearchConfig`
+| key | default | meaning |
+|---|---|---|
+| `model` | `"claude-sonnet-4-6"` | Claude model id (pass `"sonnet"`/`"opus"` to track the current default). |
+| `ralph` | `True` | keep resuming one Claude session (`claude --resume`) while budget remains. |
+| `max_no_eval_seconds` | `None` | kill the subprocess after this long with no eval call. |
+| `handoffs` | `None` | prior-stage artifacts for sequential compositions (materialized under `handoff/`). |
+| `effort` | `None` | `claude --effort` value. |
+| `max_thinking_tokens` | `None` | fixed thinking-token budget (`MAX_THINKING_TOKENS`). |
+
+The engine lays out a work dir (`program.md`, `candidate.txt`, `best_candidate.txt`, `eval.sh`) and
+launches `claude --print`; `eval.sh` POSTs candidates to the eval server, which enforces the budget
+server-side (HTTP 429 on exhaustion) and caps LLM spend via `--max-budget-usd` (from
+`max_token_cost`). Train and val are presented to the agent as one combined pool; the test set is
+unreachable over HTTP.
+
+### `meta_harness` — `engine_config` → `MetaHarnessConfig`
+| key | default | meaning |
+|---|---|---|
+| `model` | `"claude-sonnet-4-6"` | proposer model id. |
+| `max_iterations` | `None` | hard cap on proposer sessions; `None` = until budget. |
+| `max_candidates_per_iter` | `3` | upper bound on candidates proposed per iteration. |
+| `effort` | `None` | `claude --effort` value. |
+| `max_thinking_tokens` | `None` | fixed thinking-token budget. |
+
+Each iteration the proposer subprocess reads the frontier + history state files, writes
+`pending_eval.json` with 1+ candidates, and the engine benchmarks each through the eval server.
+
+### `best_of_n` (baseline) — `engine_config` → `BestOfNConfig`
+Deliberately naive: each sample is one independent LLM call — no feedback, no history, no
+selection pressure beyond keep-the-best. Use it as a **comparison floor** when evaluating an
+optimizer, not as the optimizer. Stops on budget exhaustion, `stop_at_score`, or `max_n`.
+
+| key | default | meaning |
+|---|---|---|
+| `model` | `"claude-sonnet-4-6"` | LiteLLM model id used to sample candidates. |
+| `temperature` | `1.0` | sampling on by default so N calls don't collapse to one response. |
+| `max_n` | `None` | optional hard cap on samples; `None` = run until budget out. |
+| `lm_kwargs` | `{}` | extra kwargs forwarded to `gepa.lm.LM`. |
+| `effort` | `None` | threaded into the LM as `reasoning_effort`. |
+| `max_thinking_tokens` | `None` | fixed thinking-token budget for the LM. |
+
+## Proposer LM (not limited to LiteLLM)
+`reflection.reflection_lm` (gepa) accepts either:
+- a **model-id string** resolved through LiteLLM (`"openai/gpt-5.1"` — the default —
+  `"anthropic/claude-sonnet-4-6"`, a Bedrock inference-profile ARN, …); set the provider's
+  credentials, and pass litellm kwargs via `reflection.reflection_lm_kwargs`; or
+- **any object/callable implementing GEPA's LM protocol** — `__call__(prompt) -> str` (a
+  `str`-or-messages prompt in, completion text out). This is how you plug a **self-hosted or custom
+  inference engine** (vLLM, a local server, your own client) instead of LiteLLM.
+  `reflection_lm_kwargs` is ignored for callables.
+
+## Composition / pipeline helpers (ensembles)
+`gepa.optimize_anything` also exports helpers that compose several backends over the same
+task/evaluator. Each takes the same flat task fields as `optimize_anything` (`seed_candidate`
+positional; `evaluator=`, `dataset=`, `valset=`, `objective=`, `background=`, `test_set=`, `name=`
+keywords) plus `configs=` — a list of `OptimizeAnythingConfig`, one per stage/branch, each carrying
+its own budget. Budgets are pre-partitioned per config; an early-finishing stage's leftover is not
+redistributed.
+
+- `optimize_sequential` — **pipeline**: run configs in order; each stage's best becomes the next
+  stage's seed. Monotonic — the running best is carried forward, so a regressing stage doesn't
+  poison the chain.
+- `optimize_parallel` — run all configs concurrently; returns the list of `Result`s (config order).
+- `optimize_best_of` — parallel, then keep the result with the highest `best_score` (each engine's
+  own number — no re-scoring).
+- `optimize_vote` — parallel, then re-score each branch's best candidate once via `evaluator`
+  (outside any budget) and return the highest re-score. Use when engines score with different
+  quirks and you want a fair cross-engine comparison.
+- `optimize_adaptive_sequential` — **plateau scheduler**: give the active engine bounded eval
+  slices (`plateau_evals`) and rotate to the next config after `patience` non-improving slices,
+  always feeding the running best forward. The exception to per-config budgets: one shared eval
+  pool set by its `max_evals` keyword (per-config `max_evals` is ignored; per-config
+  `max_token_cost` still applies). Extra knobs: `min_evals_per_stage`, `improvement_epsilon`,
+  `cycle`, `max_switches`.
+
+```python
+from gepa.optimize_anything import optimize_sequential, OptimizeAnythingConfig
+
+result = optimize_sequential(
+    SEED,
+    evaluator=evaluate,
+    dataset=trainset, valset=valset,
+    objective="...",
+    configs=[
+        OptimizeAnythingConfig(engine="autoresearch", max_evals=100, max_token_cost=5.0),
+        OptimizeAnythingConfig(engine="gepa", max_evals=200),  # refines autoresearch's best
+    ],
+)
+```
+
+`*_with_server` variants (`optimize_sequential_with_server`, `optimize_parallel_with_server`, …)
+take caller-owned `EvalServer`s — one per config (one shared server for
+`optimize_adaptive_sequential_with_server`) — for embedding in outer frameworks that route every
+eval through their own server. Related: the autoresearch backend's `handoffs` key materializes
+prior-stage artifacts into the agent's work dir for hand-rolled sequential compositions.
+
+## `GEPAResult`
+
+`optimize_anything` always returns a `GEPAResult` (the same type as the legacy
+`gepa.gepa_launcher` path). The mutable engine-internal `Result` is still what
+engines and ensemble helpers thread; it is not the public return.
+
+```python
+result.best_candidate   # str (or dict[str, str] for multi-component seeds)
+result.best_score       # float (on valset/selection set)
+result.total_evals      # int — eval-server call count (budget.used)
+result.eval_log         # list[dict]
+result.metadata         # dict (verified keys):
+#   "test_score"             avg over test_set         } only present
+#   "test_scores"            per-example dict          } if you passed
+#   "baseline_test_score"    seed avg over test_set    } a test_set
+#   "baseline_test_scores"   seed per-example dict     }
+#   "budget", "total_cost", "adapter_cost", "wall_time", "engine", "output_dir", "progress_log"
+result.candidates            # full candidate pool (length 1 on non-gepa engines)
+result.best_idx              # index of the highest val score
+result.val_aggregate_scores  # per-candidate average validation score
+result.to_dict()             # JSON-safe pool snapshot (does not include eval_log / metadata)
+```
+
+The candidate pool lives on the result itself. `metadata` does **not** contain a nested
+`gepa_result`. `total_evals` is the eval-server count; `total_metric_calls` is GEPA core's
+own counter and may differ (e.g. after `BudgetExhausted`). `to_dict()` / `from_dict()` omit
+`eval_log`, `metadata`, and `eval_server_calls` so the frozen JSON pool contract stays
+byte-stable.
+
+The gepa engine also writes `run_dir/` artifacts, and the eval server writes
+`output_dir/summary.json`. (If the best candidate equals the seed, the test scores are reported from the
+seed's single scoring pass rather than re-scored.)
+
+**Migration:** callers that used `isinstance(result, Result)` or
+`result.metadata["gepa_result"]` after `optimize_anything(...)` should switch to
+`GEPAResult` and `result.candidates`. Ensemble helpers (`optimize_sequential`, …)
+still return the mutable `Result`.
+
+---
+
+## skills/gepa-optimize-anything/references/gotchas.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gepa-optimize-anything/references/gotchas.md
+
+# Gotchas and pitfalls
+
+Read before any real run.
+
+## 1. Reward hacking — the optimizer exploits a weak proxy ruthlessly
+Every backend maximizes exactly the score you compute; if it is gameable, it *will* be gamed. Real
+example (KernelBench, gepa backend): a correctness-only score drove the optimizer to a prompt that
+tells the model to **wrap the reference implementation** — always "correct", zero real work. Result: pass@1 ~0.87 but the actual goal (fast kernels) collapsed to ~base.
+Mitigation: a **gated objective** — score 0 unless valid+correct, then increasing in the thing you
+care about (see `writing_evaluators.md`). Sanity-check the *winning* candidate against your true goal,
+not just the score.
+
+## 2. Selection bias / winner's curse (generalization mode)
+In generalization mode the chosen candidate is the **max** over many candidates scored on `valset`.
+With noisy (especially N=1) scores over few examples, that max is optimistically inflated — it can sit
+well above true generalization (e.g. a selected best of 0.87 with runner-up 0.60 and median 0.57).
+This bias lives in **selection on `valset`**, so reduce it there:
+- use **enough `valset` examples**, and **N>1 samples per eval** for stochastic models, to shrink the
+  variance that inflates the max;
+- treat `best_score` (the selection-set number) as optimistic.
+
+`test_set` does **not** reduce this bias — it is reporting-only. But scoring the final candidate on a
+held-out `test_set` gives you an *honest* number to report — `metadata["test_score"]` (average; also
+`["test_scores"]` per-example) vs `["baseline_test_score"]` for the seed — separate from the inflated
+selection score. (Note the exact keys: `test_score`/`test_scores`, **not** `test_score(s)`.)
+
+## 3. Stochastic N=1 default
+One eval call per (candidate, example). For a temperature>0 model that means single-sample scores,
+which feeds the selection bias in #2. Average N samples inside `evaluate` (`writing_evaluators.md`).
+
+## 4. The default budget is probably wrong for your run
+`max_evals` defaults to **100** — bounded, but rarely sized for your selection set (see SKILL.md's
+sizing rule: ≳ 15–20 × the selection set). Set it explicitly. Only if you set **both**
+`max_evals=None` and `max_token_cost=None` is the run unbounded, and even that is just a
+`warnings.warn`, not an error.
+
+## 5. `engine_config` is validated strictly — unknown keys raise `TypeError`
+Every backend parses `engine_config` into a typed dataclass (`GEPAConfig` for gepa,
+`BestOfNConfig` / `AutoResearchConfig` / `MetaHarnessConfig` for the others), so a typo'd or
+wrong-backend key fails **immediately at construction** with a `TypeError` — it is *not* silently
+dropped. The practical consequence: swapping `engine=` requires swapping the whole `engine_config`
+block, and old-API keys (`claude_code_agent`, top-level `reflection_lm_kwargs`, `objective`,
+`background` inside `engine_config`) now crash. See `api.md` for each backend's valid keys.
+
+## 6. Agentic backends have launch-time prerequisites
+`autoresearch` / `meta_harness` `subprocess.Popen(["claude", ...])`. A missing `claude` CLI — or, on
+Linux, a missing `bwrap` (bubblewrap) while the default `sandbox=True` is in effect — aborts the run
+at launch with a boxed message and install instructions (`npm install -g @anthropic-ai/claude-code`;
+`sudo apt/dnf install bubblewrap`). An *unauthenticated* CLI or a missing `jq` (used by
+autoresearch's generated `eval.sh`) still surfaces only mid-run, and `sandbox=False` runs the agent
+unconfined (loud warning) — so run `scripts/preflight.py` first either way.
+
+## 7. Give runs a real stop condition (`stop_at_score` / `max_token_cost`)
+`max_evals` caps eval calls, but two situations still burn money or time past the point of useful
+work:
+- **The metric has a ceiling** and a candidate reaches it — without `stop_at_score` the run keeps
+  proposing at the optimum until the budget is gone. For a bounded metric (pass rate, accuracy),
+  *always* pass `stop_at_score`.
+- **You opted into evaluation caching** (`engine_config={"engine": {"cache_evaluation": True}}` —
+  it is **off by default**). Then `max_evals` counts only cache *misses*: a converged search keeps
+  emitting cache-hitting candidates without consuming eval budget and can spin until your process
+  times out, still spending proposer-LLM tokens. With caching on, `stop_at_score` and/or
+  `max_token_cost` (plus a wall-clock `timeout` on the launched process) are mandatory.
+  A distinct `valset` is a separate cache namespace from the trainset (list-position ids would
+  otherwise collide). `valset=None` still shares cached rollouts with minibatches. Resuming a
+  `run_dir` whose cache predates that namespacing drops the old entries.
+Agentic backends also spend LLM tokens between evals — cap them with `max_token_cost`
+(enforced as `--max-budget-usd`).
+
+## 8. Pick the right mode
+The mode is implicit in which sets you pass (`api.md`): no `dataset`/`valset` → single-task;
+`dataset` only → multi-task; `dataset`+`valset` → generalization. A common mistake is wanting a
+candidate that generalizes but passing only `dataset` (multi-task) — then there's no held-out
+selection and the candidate can overfit the training examples. Pass a `valset` for generalization.
+(Held-out `valset` selection is implemented by the gepa backend; the other backends fold `valset`
+into the scoring pool — see `api.md`.)
+
+## 9. Saturated signal — the gepa backend returns the seed unchanged (no failure to learn from)
+This one is specific to the gepa backend, whose optimizer improves by reflecting on examples the
+current candidate gets **wrong**. If the seed already scores near-perfect on the train minibatch the
+proposer reflects over, every mutation looks "not better" and is rejected by the acceptance gate —
+so the run spends its full budget, accepts **zero** proposals, and hands back the seed. Symptom:
+many proposals made, ~0 accepted, `best_candidate` == seed. This is "baseline saturation," not a
+bug: there's no gradient for reflection to climb.
+Mitigations: make sure `dataset` contains examples the seed actually **fails** (harder/larger train
+set, or a task-LM weak enough to generate failures); if the seed is already at ceiling, reflective
+mutation has little to do — the `best_of_n` baseline (independent full rewrites, no acceptance
+gate) or just keeping the seed may be the better call.
+Always check **proposals accepted**, not just proposals made.
+
+## 10. Uncaught evaluator exceptions abort the run
+On the gepa backend, `EngineConfig.raise_on_exception` defaults to `True`: an exception escaping
+your evaluator stops the whole optimization. Either catch failures yourself and return them as low scores with rich
+`info["error_*"]` feedback (preferred — the proposer learns from them), or set
+`engine_config={"engine": {"raise_on_exception": False}}` to have them auto-converted to score
+`0.0` with `info["error"]`.
+
+## Quick pre-flight checklist
+- [ ] mode matches intent (single-task / multi-task / generalization) via `dataset`/`valset`
+- [ ] `dataset` contains examples the seed gets WRONG — reflection has no failure signal to learn
+      from otherwise, and the gepa backend hands back the seed unchanged (#9)
+- [ ] `score` matches the real goal (gated, not gameable)
+- [ ] `info` carries actionable feedback (errors/diffs/partial credit)
+- [ ] N>1 if the model is stochastic
+- [ ] proposer LM valid + 1-call tested; creds present (default `openai/gpt-5.1` needs
+      `OPENAI_API_KEY` — or set your own via `reflection.reflection_lm`)
+- [ ] `max_evals` set explicitly and sized for many proposals (≳ 15–20 × the size of the selection
+      set: `len(valset)` in generalization, `len(dataset)` in multi-task, or just ≳ 15–20 in
+      single-task) — see SKILL.md
+- [ ] `stop_at_score` set when the metric has a ceiling; `max_token_cost` for agentic backends
+- [ ] `engine_config` keys match the chosen backend (typos raise `TypeError`, #5)
+- [ ] `run_dir` + `output_dir` set (so artifacts persist)
+- [ ] `test_set` passed if you need an unbiased number to report
+- [ ] for agentic backends: `claude` CLI on PATH + authed, `jq` installed, and on Linux `bwrap`
+      (bubblewrap) for the default `sandbox=True` (`scripts/preflight.py`)
+
+---
+
+## skills/gepa-optimize-anything/references/tracking.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gepa-optimize-anything/references/tracking.md
+
+# Experiment tracking
+
+The gepa backend logs to **Weights & Biases** and **MLflow** via `TrackingConfig` — configure it
+under `engine_config["tracking"]` (a valid `GEPAConfig` field, coerced to `TrackingConfig`). The
+other backends have no built-in tracker; for them, rely on the eval server's `output_dir` records
+(always written, whatever the backend):
+
+```python
+result = optimize_anything(
+    seed_candidate=SEED, evaluator=evaluate, dataset=trainset, valset=valset,
+    config=OptimizeAnythingConfig(
+        engine="gepa", max_evals=300,
+        engine_config={
+            "reflection": {"reflection_lm": "anthropic/claude-sonnet-4-6"},
+            "tracking": {                       # -> TrackingConfig
+                "use_wandb": True,
+                "wandb_init_kwargs": {"project": "my-gepa-run", "name": "experiment-1"},
+            },
+        },
+    ),
+)
+```
+
+## `TrackingConfig` fields
+- `use_wandb`, `wandb_api_key`, `wandb_init_kwargs`, `wandb_attach_existing`, `wandb_step_metric`
+- `use_mlflow`, `mlflow_tracking_uri`, `mlflow_experiment_name`, `mlflow_attach_existing`
+- `key_prefix` — prepended to every logged key/name (e.g. `"gepa/"` → `gepa/val_score`)
+- `logger` — a custom `LoggerProtocol` for plain-text log lines
+
+## What gets logged
+- **scalars** — `val_program_average`, `best_score_on_valset`, `total_metric_calls`, …
+- **tables** — `candidates`, `proposals`, `valset_scores`, `valset_pareto_front`
+- **run summary** — seed and best-found component text
+- **interactive candidate-tree HTML**
+
+## Attaching to an existing run
+If you've already called `wandb.init()` (or started an MLflow run) yourself — e.g. a parent script
+that also logs other things — set `wandb_attach_existing=True` (or `mlflow_attach_existing=True`).
+The tracker then logs **into your active run** without calling `init()`/`finish()`, so it won't
+disrupt the run lifecycle. Combine with `key_prefix="gepa/"` to keep its metrics in their own
+namespace.
+
+When the host loop manages its own wandb step counter, also set `wandb_step_metric` (e.g.
+`"gepa/iteration"`): the tracker then declares its own x-axis via `wandb.define_metric` instead of
+passing `step=`, so its `1, 2, 3, …` steps don't collide with the host's counter (a collision makes
+wandb silently drop the data).
+
+## Custom hooks
+For programmatic observation beyond metric logging, pass `engine_config={"callbacks": [...]}` —
+`GEPACallback` objects receive events like `on_optimization_start`, `on_iteration_end`,
+`on_candidate_accepted`, `on_proposal_end`. The eval server also always writes a flat record
+(per-eval JSON + `progress_log.jsonl` + `summary.json`) under `output_dir`, whatever tracking is
+configured.
+
+See the official guide for the authoritative list of fields and behaviors:
+<https://gepa-ai.github.io/gepa/guides/experiment-tracking/>.
+
+---
+
+## skills/gepa-optimize-anything/references/writing\_evaluators.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gepa-optimize-anything/references/writing_evaluators.md
+
+# Writing evaluators
+
+The evaluator is where almost all of your effort and almost all of the quality come from. Whatever
+backend you choose can only be as good as the score you compute and the feedback you return.
+
+## The contract
+```python
+def evaluate(candidate: str, example) -> tuple[float, dict]:
+    return score, info
+```
+- `score: float` — **higher is better**. This is what the optimizer maximizes and selects on.
+- `info: dict` — **free-form feedback shown to the proposer**: the gepa backend's reflection LM
+  (as "Actionable Side Information", ASI) or the agentic backends' agent (the `best_of_n` baseline
+  ignores it). This is the single biggest lever on mutation quality.
+- For single-task runs the signature is `evaluate(candidate)`; with `dataset`/`valset`/`test_set`
+  it's `evaluate(candidate, example)`. (Returning a bare `float` instead of a tuple also works —
+  the wrapper normalizes it — but then the proposer gets no feedback; always return the tuple.)
+
+### Batched form (`batch_evaluator=`)
+When evals batch better than they stream — a provider batch API, one job submission for a whole
+stage, fan-out over your own infrastructure — write the batched form instead of (or alongside) the
+per-pair one:
+```python
+def batch_evaluate(pairs: list[tuple[str, Any]]) -> list:  # pairs = [(candidate, example), ...]
+    return [score_or_score_info_tuple for candidate, example in pairs]  # one result per pair, same order
+```
+Each evaluation stage (minibatch, valset, held-out test pass) arrives as ONE call with all its
+pairs. Everything above about feedback-rich `info` applies per pair. Put diagnostics in each
+returned `info` — the per-call channels below (`oa.log()`, `capture_stdio`) don't apply to the
+grouped call.
+
+## Make `info` feedback-rich (not just a number)
+The proposer (reflection LM or agent) writes the next candidate by reading `info`. Give it specifics:
+```python
+return score, {
+    "score": score,
+    "output": output,                 # what the candidate produced
+    "expected": example.get("gold"),  # what was wanted (if available)
+    "error_type": err_type,           # compile error / wrong answer / format violation / timeout
+    "error_detail": traceback_or_diff,# the actual message — concrete > vague
+    "passed_checks": [...],           # partial credit signals
+    "failed_checks": [...],
+}
+```
+Rule of thumb: if a smart human reading only `info` could tell you *how to fix the candidate*, the
+proposer LLM can too. If `info` is just `{"score": 0.0}`, the search is blind.
+
+### Two built-in channels for diagnostics
+- **`oa.log()`** — `import gepa.gepa_launcher as oa; oa.log("landing distance:", d)` inside your
+  evaluator. Same calling convention as `print()`; output is captured per-eval (thread-safe) and
+  auto-included in the feedback under `info["log"]`. For child threads, propagate the context via
+  `oa.get_log_context()` / `oa.set_log_context()`.
+- **`capture_stdio`** — set `engine_config={"engine": {"capture_stdio": True}}` (gepa backend) and
+  any `print()`/stdout/stderr during evaluation lands in the feedback under `"stdout"`/`"stderr"` —
+  useful for wrapping existing scripts with no code changes. (Doesn't catch C-extension or
+  subprocess output that bypasses Python's `sys.stdout`; route that through `oa.log()`.)
+
+## LLM-as-judge scoring (subjective tasks)
+The score doesn't have to come from an objective metric. For open-ended tasks (writing quality,
+helpfulness, tone, adherence to a rubric) the evaluator can call an **LLM judge** and use its rating
+as the score — and, importantly, return the judge's **written critique** as feedback:
+```python
+def evaluate(candidate, example):
+    output = run_my_model(candidate, example)
+    verdict = judge_lm(JUDGE_RUBRIC.format(task=example, answer=output))  # your judge call
+    score = verdict["rating"] / 10.0                  # normalize to a float, higher = better
+    return score, {
+        "score": score,
+        "output": output,
+        "critique": verdict["critique"],              # the judge's reasoning → drives better proposals
+        "rubric_breakdown": verdict.get("by_criterion"),
+    }
+```
+Tips: pin the judge (fixed model + temperature, ideally a stronger model than the one being
+optimized), give it a concrete rubric, and average a few judge calls if its ratings are noisy
+(this is the N>1 idea below). The critique is often more valuable to the proposer than the number.
+
+## Stochastic models: beat the silent N=1 default
+The eval server calls your function **once** per (candidate, example) — there is no
+`samples_per_eval` knob. For a temperature>0 model that makes every score a single-sample estimate,
+and candidate **selection** then runs on noisy numbers (this is how you get winner's-curse inflation).
+Fix it inside `evaluate` by averaging N samples:
+```python
+def evaluate(candidate, example, N=4):
+    outs = [run_my_model(candidate, example) for _ in range(N)]
+    scores = [grade(o, example) for o in outs]
+    score = sum(scores) / len(scores)           # mean correctness ~ pass@1 estimate
+    return score, {"score": score, "n": N,
+                   "samples": [{"out": o, "s": s} for o, s in zip(outs, scores)]}
+```
+Trade-off: N× more eval calls (budget). Pick N to balance variance vs `max_evals`.
+
+## Multi-objective optimization (e.g. correctness AND speed)
+The gepa backend keeps an objective-level Pareto front (the other backends ignore
+`info["scores"]`). To use it, **return per-objective metrics under `info["scores"]`** — the adapter
+forwards them as `objective_scores`:
+```python
+return score, {
+    "score": score,                        # the scalar the optimizer selects on
+    "scores": {"correct": correct_rate,    # per-objective metrics for the Pareto frontier
+               "speedup": speedup},        # all "higher is better"
+    ...
+}
+```
+`engine_config={"engine": {"frontier_type": "hybrid"}}` is the default (instance- and
+objective-level fronts combined); `"objective"`, `"instance"`, and `"cartesian"` are the
+alternatives. The scalar `score` still drives final selection; the per-objective scores shape the
+frontier that candidates are drawn from.
+
+## Choose the score to match the real goal (avoid reward hacking)
+The optimizer maximizes exactly what you write. A correctness-only score is gameable — e.g. in code/kernel
+tasks the optimizer learns to emit a trivial wrapper that is "correct" but does nothing useful.
+Prefer a **gated** objective:
+```python
+def score_fn(result):
+    if not (result["compiled"] and result["correct"]):
+        return 0.0
+    return f(result["speedup"])   # e.g. min(speedup / target, 1.0), monotonically increasing
+```
+Then the only way to raise the score is to be correct **and** better on what you care about. See
+`gotchas.md` for the full reward-hacking story.
+
+## Determinism & robustness
+- Make `evaluate` side-effect-free and resumable; it may run concurrently (`max_concurrency`,
+  `engine.max_workers`) and be retried.
+- Set a seed in `engine_config={"engine": {"seed": 0}}` for reproducible search order.
+- Log your own per-eval record (id, score, sub-metrics, candidate hash) — you'll want it for
+  analysis; the eval server's `output_dir` per-eval JSON covers the basics, and `oa.log()` covers
+  in-feedback diagnostics.
+- Catch and *return* failures as low scores with `info["error_*"]`, rather than raising —
+  `EngineConfig.raise_on_exception` defaults to `True`, so an uncaught exception aborts the run.
+  (Setting it to `False` converts exceptions to score `0.0` with `info["error"]` instead.)
 
 ---
 

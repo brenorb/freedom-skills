@@ -48,7 +48,7 @@ window.FREEDOM_SKILLS = {
       "id": "developer",
       "name": "Product and developer workflows",
       "blurb": "Design, build, test, and review freedom-tech software.",
-      "count": 15
+      "count": 16
     }
   ],
   "skills": [
@@ -392,6 +392,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Python and Bash",
       "upstream": "https://github.com/sybil-solutions/inference-optimisation-skill",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/inference-optimisation"
+    },
+    {
+      "slug": "gepa-optimize-anything",
+      "name": "GEPA Optimize Anything",
+      "category": "developer",
+      "summary": "Use GEPA to test changes to a text artifact, learn from failures, and compare the best candidate with the original on fresh examples.",
+      "tagline": "Improve prompts, code, or configs against a score you define.",
+      "example_prompt": "Tune my invoice extraction prompt on these examples. Keep the last 20 invoices for the final test.",
+      "tool": "Python and GEPA",
+      "upstream": "https://github.com/gepa-ai/gepa/tree/a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47/.claude/skills/gepa-optimize-anything",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/gepa-optimize-anything"
     },
     {
       "slug": "nix",
