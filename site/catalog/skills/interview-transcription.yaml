@@ -1,0 +1,40 @@
+category: research
+order: 110
+name: Interview transcription
+tagline: Turn recordings into speaker-labeled transcripts and quotes you can check.
+summary: Transcribe interviews locally with WhisperX, label speakers, collect timestamped quotes, and check them
+  against the recording.
+readme: Local interview transcription with speaker labels, timestamps and quote checks.
+tool: WhisperX
+upstream: https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/interview-transcription
+version_source: independent
+example_prompt: Transcribe this interview on my computer and label who is speaking.
+what_for: Work from recording to publishable quote while keeping the timestamp, consent and attribution terms attached.
+needs: WhisperX and FFmpeg; a Hugging Face token for speaker labels; enough memory for the chosen model
+prompts:
+- Transcribe this interview on my computer and label who is speaking.
+- Find the strongest quotes in this transcript and keep their timestamps.
+- Transcribe all the recordings in this folder.
+- Extract the audio from this video interview.
+- Make a quote-checking list for my editor.
+caveats:
+- Transcripts contain mistakes. Listen to the recording before publishing a quote.
+- Speaker labels need a Hugging Face account, and models are downloaded on first use.
+- Otter, Descript, Rev and Trint process recordings in the cloud. Get approval before using them.
+- Record consent and attribution terms with each transcript.
+demo:
+  prompt: Transcribe this interview on my computer and label who is speaking.
+  steps:
+  - kind: match
+    text: 'Recognized the skill: interview-transcription'
+  - kind: check
+    text: Transcribes the recording locally with WhisperX
+  - kind: check
+    text: Adds a timestamp and speaker label to each passage
+  - kind: caveat
+    text: Automatic transcripts can change names, numbers and negations.
+  - kind: confirm
+    text: Have you listened to this quote in the recording?
+    action: Verify
+  result: A timestamped transcript and a list of quotes checked by a person.
+music: null

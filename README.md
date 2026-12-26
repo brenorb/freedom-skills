@@ -98,6 +98,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`public-records-investigation`](skills/public-records-investigation/) | Trace corporate ownership and public contracts with a source-backed evidence ledger. |
 | [`fast-transcript`](skills/fast-transcript/) | Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs. |
 | [`sayit`](skills/sayit/) | Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs. |
+| [`interview-transcription`](skills/interview-transcription/) | Local interview transcription with speaker labels, timestamps and quote checks. |
 
 ### Self-learning and homeschooling
 
