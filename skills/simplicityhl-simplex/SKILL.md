@@ -3,7 +3,7 @@ name: simplicityhl-simplex
 description: Write, debug, test, and audit SimplicityHL contracts with Simplex for Liquid (Elements) and Bitcoin regtest or Simplicity signet. Covers signatures, witnesses, timelocks, covenants, payments, modules, and fuzz tests.
 compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements and Bitcoin.
 metadata:
-  version: "0.4.0"
+  version: "0.4.0+s1"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 

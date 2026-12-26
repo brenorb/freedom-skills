@@ -29,6 +29,8 @@ When a contract checks `jet::fee()`, automatic wallet estimation can run it with
 
 ## Offline tests and fuzzing
 
+The examples use `FinalTransaction` for Simplex 0.4.0. On Simplex 0.4.1, use `DraftTransaction` instead in the import, return type, and constructor; see the [regtest compatibility note](regtest.md#fund-and-spend-on-regtest).
+
 Use `simplex::bitcoin` types and the native test context. The bundled `Spend` fixture uses an Elements environment. In `tests/p2pk_test.rs` for the sample project:
 
 ```rust
