@@ -372,6 +372,17 @@ window.FREEDOM_SKILLS = {
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
     },
     {
+      "slug": "fact-check-workflow",
+      "name": "Fact-check workflow",
+      "category": "research",
+      "summary": "Extract and prioritize claims, gather primary evidence, ask for comment, rate each claim, and record corrections.",
+      "tagline": "Check every claim in a story and keep the evidence behind each verdict.",
+      "example_prompt": "Fact-check this article before I publish it.",
+      "tool": "",
+      "upstream": "https://github.com/jamditis/claude-skills-journalism/tree/a3571988d7be4e9d70e677006e313e72fe4e8328/journalism-core/skills/fact-check-workflow",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/fact-check-workflow"
+    },
+    {
       "slug": "loopky",
       "name": "Loopky",
       "category": "learning",
