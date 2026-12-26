@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 5
+      "count": 6
     },
     {
       "id": "sharing",
@@ -36,13 +36,13 @@ window.FREEDOM_SKILLS = {
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
       "name": "Self-learning and homeschooling",
       "blurb": "Learn and teach outside institutions.",
-      "count": 1
+      "count": 2
     },
     {
       "id": "developer",
@@ -207,6 +207,17 @@ window.FREEDOM_SKILLS = {
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/skillspector"
     },
     {
+      "slug": "oss-forensics",
+      "name": "OSS Forensics",
+      "category": "privacy",
+      "summary": "Compare authorized source, release records, and attestations for supply-chain review.",
+      "tagline": "Trace suspicious repository changes without running the code.",
+      "example_prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "tool": "Git",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/9564a336dc15e5465cf80c7b2cde0e684e4391e0/optional-skills/security/oss-forensics",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/oss-forensics"
+    },
+    {
       "slug": "timelock-sh",
       "name": "timelock.sh",
       "category": "privacy",
@@ -339,6 +350,17 @@ window.FREEDOM_SKILLS = {
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel"
     },
     {
+      "slug": "public-records-investigation",
+      "name": "Public-records investigation",
+      "category": "research",
+      "summary": "Build a dated evidence trail from open registries and public contract records.",
+      "tagline": "Trace corporate ownership and public contracts with verifiable sources.",
+      "example_prompt": "Build an evidence timeline from these fictional company filings and contract notices.",
+      "tool": "",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/research/osint-investigation",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/public-records-investigation"
+    },
+    {
       "slug": "fast-transcript",
       "name": "Fast transcript",
       "category": "research",
@@ -370,6 +392,17 @@ window.FREEDOM_SKILLS = {
       "tool": "loopky CLI or the Loopky connector",
       "upstream": "https://github.com/jvsena42/loopky",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/loopky"
+    },
+    {
+      "slug": "socratic-tutor",
+      "name": "Socratic Tutor",
+      "category": "learning",
+      "summary": "Jane Street's tutoring skill starts with a diagnostic, maps what you know, and checks mastery through practice, spaced review, and a final assessment.",
+      "tagline": "Learn a topic through one question at a time and track what you can do unaided.",
+      "example_prompt": "Teach me how to verify a digital signature. Ask one question at a time.",
+      "tool": "",
+      "upstream": "https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/socratic-tutor"
     },
     {
       "slug": "mo-ux-vibedesign-btc",
