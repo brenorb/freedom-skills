@@ -372,6 +372,17 @@ window.FREEDOM_SKILLS = {
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/sayit"
     },
     {
+      "slug": "qmd",
+      "name": "QMD",
+      "category": "research",
+      "summary": "Search a user-approved local Markdown collection with QMD and cite the original notes or transcripts.",
+      "tagline": "Find evidence in a chosen local Markdown collection.",
+      "example_prompt": "Find the meeting decision in my approved local notes collection.",
+      "tool": "",
+      "upstream": "https://github.com/tobi/qmd",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/qmd"
+    },
+    {
       "slug": "loopky",
       "name": "Loopky",
       "category": "learning",
