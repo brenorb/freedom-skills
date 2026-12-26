@@ -97,3 +97,21 @@ test("numbered lists of ordinary words stay readable", () => {
   assert.equal(filter().redact(text), text);
   assert.equal(filter().redact("1. Open the garden door\n2. Water every plant\n3. Close it"), "1. Open the garden door\n2. Water every plant\n3. Close it");
 });
+
+test("real and escaped newlines stay private and cannot be restored into shell source", () => {
+  for (const gap of ["\n", "\r\n", "\\n", "\\r\\n", "\\\\n"]) {
+    const phrase = vectors.english[12].split(" ").join(gap);
+    for (const mode of ["watch-only", "redact", "filter"]) {
+      const session = new PrivacySession({ mode });
+      const token = session.redact(phrase);
+      assert.match(token, marker);
+      assert.equal(session.redact("prefix: " + phrase + "."), "prefix: " + token + ".");
+      assert.equal(session.restore({ phrase: token }).phrase, mode === "filter" ? phrase : token);
+      if (mode === "filter") {
+        assert.throws(() => session.restore(token, { syntax: "shell" }), /cannot be restored/);
+      } else {
+        assert.equal(session.restore(token, { syntax: "shell" }), token);
+      }
+    }
+  }
+});

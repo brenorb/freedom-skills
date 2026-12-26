@@ -81,6 +81,9 @@ export function isMnemonicWords(values) {
 }
 
 export function findMnemonics(text, add) {
+  // Logs can contain literal escape sequences instead of line breaks. Keep
+  // offsets in the source string so masking and restoration stay byte-exact.
+  text = text.replace(/\\{1,4}[nrt]/g, escape => " ".repeat(escape.length));
   const window = [];
   function scanStart() {
     let lists = allLists;

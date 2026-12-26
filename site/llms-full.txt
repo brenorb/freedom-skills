@@ -12601,6 +12601,8 @@ For example, suppose the model sees `{"address":"CPRV_A…","mnemonic":"CPRV_B�
 
 The tool can reject a placeholder when it needs a usable credential. The hook never substitutes a dummy key. Both modes also scan literal values supplied directly in tool arguments. The `reveal-local` operation follows the same recovery policy.
 
+A recognized recovery phrase separated by spaces or newlines becomes a single marker. In `watch-only` and `redact`, a gateway passes that marker to the tool. In `filter`, an explicitly authorized structured tool can receive the original string, including its exact separators. The shell rejects restoration of multi-word or escaped phrases because the value cannot be inserted as a single safe shell word.
+
 ### What watch-only can restore
 
 - Public destinations include supported Bitcoin, Silent Payments, Liquid, Ark, Spark and Taproot Assets addresses, payment names and reusable codes. Public keys include SEC keys, extended public keys and Nostr `npub`. A public key or xpub can still disclose wallet activity. Labelled public identifiers, outpoints, BOLT11 invoices and BOLT12 offers can also be restored. For Liquid, a tool can recover an asset ID while asset and value blinders stay masked in both labelled text and structured fields.
@@ -12772,7 +12774,7 @@ This adds checksummed addresses and WIF for the given network. Extended key vers
 | Bitcoin public and private keys | Curve-valid compressed and uncompressed SEC keys, context-labelled 32-byte hex including x-only keys, mainnet/testnet WIF, and Bitcoin BIP32 and SLIP-132 extended keys. Encoded private keys require a valid scalar. Extended public keys can reveal wallet derivation and reuse. [Bitcoin Core key encoding](https://github.com/bitcoin/bitcoin/blob/master/src/key_io.cpp), [BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki), [BIP340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), [SLIP-132](https://github.com/satoshilabs/slips/blob/master/slip-0132.md) |
 | Bitcoin descriptors | Masks keys, addresses, raw scripts, hashlocks and origin fingerprints in recognized expressions, and masks the checksum when present. Tested mixed public/private multisig, hardened derivation, multipath, wildcards, Miniscript hashlocks, Taproot trees and Tapscript multisig. Paths, thresholds and tree shape stay visible. The detector can mask components of invalid descriptors. Full grammar, checksum and spend-policy validation belong to the wallet. [BIP380 and descriptor index](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki), [Miniscript](https://github.com/bitcoin/bips/blob/master/bip-0379.md), [Taproot descriptors](https://github.com/bitcoin/bips/blob/master/bip-0386.mediawiki), [Multipath](https://github.com/bitcoin/bips/blob/master/bip-0389.mediawiki) |
 | Transaction and payment data | Labelled txids, wtxids, outpoints, common explorer paths, contextual block hashes, asset IDs, payment hashes and preimages. Keeps outpoint indices and reuses the same placeholder for known hashes across inputs and outputs. BOLT11 checks the checksum and basic tagged-field layout, including Signet `lntbs`. Textual PSBT/PSET recognition checks Base64 and magic bytes. Signature verification and full PSBT/PSET parsing remain with tools. [BOLT11](https://github.com/lightning/bolts/blob/master/11-payment-encoding.md), [BIP174](https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki), [PSET](https://github.com/ElementsProject/elements/blob/master/doc/pset.mediawiki) |
-| BIP39 recovery phrases | Checks 12, 15, 18, 21 and 24 words against one dictionary and verifies the checksum. Includes all ten published BIP39 word lists and the Russian and Turkish lists from Trezor's reference implementation. Normalizes only for matching. Spaces, tabs, newlines, hyphens, commas, semicolons, slashes, pipes and their supported Unicode equivalents round-trip as originally written. Numbered lists, grids numbered by row or column, bullets, quoted code lists and the line numbers that `cat -n`, `grep -n` and Claude Code's Read add are recognized, and the whole block becomes one placeholder. Valid word arrays preserve their JSON shape. Explicit mnemonic, recovery, wallet seed and selected root-secret fields can also protect arbitrary values. [BIP39 word lists](https://github.com/bitcoin/bips/blob/master/bip-0039/bip-0039-wordlists.md), [Trezor word lists](https://github.com/trezor/python-mnemonic/tree/master/src/mnemonic/wordlist), [public test vectors](https://github.com/trezor/python-mnemonic/blob/master/vectors.json) |
+| BIP39 recovery phrases | Checks 12, 15, 18, 21 and 24 words against one dictionary and verifies the checksum. Includes all ten published BIP39 word lists and the Russian and Turkish lists from Trezor's reference implementation. Normalizes only for matching. Spaces, tabs, newlines, hyphens, commas, semicolons, slashes, pipes and their supported Unicode equivalents round-trip as originally written. Actual LF and CRLF line breaks and literal escape sequences such as \n and \r\n between words are recognized. Numbered lists, grids numbered by row or column, bullets, quoted code lists and the line numbers that `cat -n`, `grep -n` and Claude Code's Read add are recognized, and the whole block becomes one placeholder. Valid word arrays preserve their JSON shape. Explicit mnemonic, recovery, wallet seed and selected root-secret fields can also protect arbitrary values. [BIP39 word lists](https://github.com/bitcoin/bips/blob/master/bip-0039/bip-0039-wordlists.md), [Trezor word lists](https://github.com/trezor/python-mnemonic/tree/master/src/mnemonic/wordlist), [public test vectors](https://github.com/trezor/python-mnemonic/blob/master/vectors.json) |
 | Payment names and reusable codes | BIP47 v1/v2 Base58Check with a point check and BIP351 `pay1…` / `payt1…` Bech32m. BIP353 names with the `₿` symbol and conventional email-style aliases are filtered without DNS or LNURL discovery. This also filters ordinary email addresses of the same shape. [BIP47](https://bips.dev/47/), [BIP351](https://bips.dev/351/), [BIP353](https://bips.dev/353/), [LUD-16](https://github.com/lnurl/luds/blob/luds/16.md) |
 | Lightning payment objects and URIs | BOLT12 offers, requests, invoices and payer proofs use ordered BigSize TLV framing and selected required fields. LNURL Bech32 validates the checksum and a decoded HTTP or HTTPS URL. LUD-17 schemes include pay, withdraw, channel and keyauth links. A single percent-decoding pass masks recognized destinations while retaining their exact encoded spelling for tool restoration. Ordinary labels, messages and generic callback URLs remain visible. [BOLT12](https://github.com/lightning/bolts/blob/master/12-offer-encoding.md), [LUD-01](https://github.com/lnurl/luds/blob/luds/01.md), [LUD-17](https://github.com/lnurl/luds/blob/luds/17.md), [BIP321](https://bips.dev/321/) |
 | Ark | BOAT1 Bech32m `ark1…` / `tark1…` addresses with Arkade v0 x-only keys or Bark v1 server, policy and delivery framing. ArkNote Base58 bearer strings contain a 32-byte preimage and four-byte value, and the detector masks the whole note. Boarding addresses and VTXO outpoints use ordinary Bitcoin address and identifier recognition. [BOAT1](https://github.com/ark-protocol/boats/blob/master/boat-0001.md), [Arkade ArkNote](https://arkade-os.github.io/ts-sdk/classes/ArkNote.html) |
@@ -12810,6 +12812,46 @@ npm run test:omp --prefix hooks/key-redactor
 ~~~
 
 The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic, extended private key, API key and password probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. `test:claude-plugin` loads the plugin into the installed Claude Code client without `--bare` and checks every request it sends to a loopback stub. All fixtures use public vectors and synthetic inputs.
+
+---
+
+## hooks/key-redactor/omp/README.md
+
+Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/hooks/key-redactor/omp/README.md
+
+# Key Redactor for Oh My Pi
+
+From the repository root, load the [native extension](https://github.com/can1357/oh-my-pi/blob/main/docs/extensions.md) for one invocation.
+
+```sh
+omp --no-extensions -e "$PWD/hooks/key-redactor/omp/index.mjs" --no-title --no-session --offline --thinking off
+```
+
+Use a configured OpenAI Responses or Anthropic Messages text model with thinking disabled. OMP keeps its own provider, endpoint and authentication. The extension runs in the OMP process and needs the adjacent `../lib/` directory. No proxy, worker or gateway is involved. Check for extension loading errors before entering private text. An extension that did not load cannot protect a request.
+
+`KEY_REDACTOR_MODE` defaults to `watch-only`. To mask public values even during local execution, use this invocation.
+
+```sh
+KEY_REDACTOR_MODE=redact omp --no-extensions -e "$PWD/hooks/key-redactor/omp/index.mjs" --no-title --no-session --offline --thinking off
+```
+
+| Mode | Provider sees | OMP bash receives |
+| --- | --- | --- |
+| `watch-only` | Markers | Public values and permanent markers for secrets |
+| `redact` | Markers | Markers |
+| `filter` | Markers | Restorable originals, including secrets |
+| `trusted` | Originals | Originals |
+
+The table applies to recognized values. Set `KEY_REDACTOR_MASK32=1` with `filter` to include unlabelled 32-byte hex. Bash substitutions must be safe shell atoms. An unknown marker, a multi-word recovery phrase requested by Bash in `filter`, or a marker passed to a different tool blocks that call in protected modes. Keep only trusted tools enabled. Bash can still send its inputs over the network.
+
+## Boundaries
+
+- The extension checks text in `before_provider_request`, including system instructions, user input, prior tool arguments, outputs and failures. The in-memory map is replaced on session ID changes and lost on restart. The extension revises the input at `tool_call`, before execution and approval.
+- Local history, approval UI, tool events and other extensions can see originals. Use `--no-session` to avoid ordinary session persistence. The extension does not protect messages outside the provider hook, file uploads, auxiliary services or other extensions that change a request later. `--offline` is not a firewall.
+- Unsupported request shapes, image blocks, opaque reasoning blocks and unsafe schema literals are withheld. OMP can ignore a thrown handler error, so the hook explicitly replaces the request with an empty object and reports the problem on stderr. The provider can still receive an empty request, including on retry.
+- Tested with OMP 18.20.2 and local simulated providers. OpenAI Responses covered Bash and replay. Anthropic Messages covered prompt masking. Hosted accounts, other wire formats and provider-specific reasoning flows are unverified.
+
+From `hooks/key-redactor/`, run `node --test test/omp-native.test.mjs` for unit tests or `node --test test/omp-native.integration.mjs` for the installed OMP client and loopback fixtures.
 
 ---
 
