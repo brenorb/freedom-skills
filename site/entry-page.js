@@ -45,7 +45,9 @@
       '<div class="cmd"><pre><code>' + esc(step.code) + '</code></pre></div></li>';
   }).join('');
   var formatRows = coverage.map(function (format) {
-    return '<div><dt>' + esc(format.title) + '</dt><dd>' + esc(format.text) + '</dd></div>';
+    // Escape the entire description before turning HTTPS references into links.
+    var text = esc(format.text).replace(/\[([^\[\]\n]+)\]\((https:\/\/[^\s()]+)\)/g, '<a href="$2">$1</a>');
+    return '<div><dt>' + esc(format.title) + '</dt><dd>' + text + '</dd></div>';
   }).join('');
   var sectionLinks = (modeRows ? '<a href="#modes-h">Compare modes</a>' : '') +
     (exampleSteps ? '<a href="#example-h">Worked example</a>' : '') +

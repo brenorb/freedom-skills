@@ -54,7 +54,7 @@ A recognized recovery phrase separated by spaces or newlines becomes a single ma
 
 ### API keys, passwords and tokens
 
-The Claude Code plugin, Oh My Pi extension, gateways, `stdio`, `report` and library share these rules. They follow [Hush Mono](https://github.com/alexlwn123/hush-mono) by Alex Lewin, a font that masks secrets on screen.
+These rules follow the [Hush Mono font](https://hushmono.lwn.lol/) by [Alex Lewin](https://x.com/ALewin/status/2135940049128817101). The Claude Code plugin, Oh My Pi extension, gateways, `stdio`, `report` and library all use the same rules.
 
 | Rule | Example | What the model sees |
 |---|---|---|
