@@ -699,7 +699,7 @@
       "coverage": [
         {
           "title": "API keys, passwords, and tokens",
-          "text": "Keys with known prefixes from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, and Hugging Face, JWTs, bearer tokens, values after names such as password or API_KEY, and passwords in URLs. The rules follow the Hush Mono font by Alex Lewin."
+          "text": "Keys with known prefixes from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, and Hugging Face, JWTs, bearer tokens, values after names such as password or API_KEY, and passwords in URLs. These rules follow the [Hush Mono font](https://hushmono.lwn.lol/) by [Alex Lewin](https://x.com/ALewin/status/2135940049128817101)."
         },
         {
           "title": "Bitcoin and Silent Payments",

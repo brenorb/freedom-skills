@@ -144,6 +144,19 @@ test('Key Redactor lists client integrations and Rampart keeps command-based set
   assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
 });
 
+test('Key Redactor links the font and its original announcement in supported formats', () => {
+  const html = display('', 3, '?hook=key-redactor', entries).entryRoot.innerHTML;
+  assert.ok(html.includes('These rules follow the <a href="https://hushmono.lwn.lol/">Hush Mono font</a> by ' +
+    '<a href="https://x.com/ALewin/status/2135940049128817101">Alex Lewin</a>.'));
+});
+
+test('Format descriptions escape markup and link only HTTPS references', () => {
+  const text = '<i>Example</i> [<b>source</b>](https://example.org/?a=1&b=2) [other](javascript:alert)';
+  const hooks = [{ ...entries.hooks[0], slug: 'sample', coverage: [{ title: 'Example', text }] }];
+  const html = display('', 1, '?hook=sample', { hooks }).entryRoot.innerHTML;
+  assert.ok(html.includes('&lt;i&gt;Example&lt;/i&gt; <a href="https://example.org/?a=1&amp;b=2">&lt;b&gt;source&lt;/b&gt;</a> [other](javascript:alert)'));
+});
+
 test('Only Key Redactor shows a mode comparison and a copyable report command', () => {
   const html = display('', 3, '?hook=key-redactor', entries).entryRoot.innerHTML;
   assert.match(html, /href="#modes-h">Compare modes/);
