@@ -1,0 +1,16 @@
+{
+  "name": "freedom-skills-plugins",
+  "owner": {
+    "name": "Freedom Skills"
+  },
+  "plugins": [
+    {
+      "name": "nostr-vpn",
+      "source": "./plugins/nostr-vpn",
+      "description": "Connect your devices over a private network without a VPN provider account. Use the nvpn CLI to request access, review new devices, and check whether you can reach your home server."
+    }
+  ],
+  "metadata": {
+    "description": "Agent plugins curated by Freedom Skills."
+  }
+}

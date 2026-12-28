@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nostr-vpn",
+  "description": "Connect your devices over a private network without a VPN provider account. Use the nvpn CLI to request access, review new devices, and check whether you can reach your home server.",
+  "version": "0.1.2",
+  "author": {
+    "name": "Sirius Business Ltd",
+    "url": "https://nostrvpn.org/"
+  },
+  "homepage": "https://nostrvpn.org/",
+  "repository": "https://github.com/mmalmi/nostr-vpn",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "permissionless",
+    "nostr",
+    "nostr-vpn"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "onboardingSkill": "./skills/nostr-vpn/SKILL.md",
+      "interface": {
+        "displayName": "Nostr VPN",
+        "shortDescription": "Connect your devices privately",
+        "longDescription": "Reach a private service, such as a dashboard on your home server, from your laptop. Your agent uses the separately installed nvpn CLI to request access, review device requests, and check the connection. Joining requires administrator approval and permission to change network settings.",
+        "developerName": "Sirius Business Ltd",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "websiteURL": "https://nostrvpn.org/",
+        "defaultPrompt": "Help me join my Nostr VPN network and check whether I can reach my home server.",
+        "logo": "./skills/nostr-vpn/assets/icon.svg",
+        "composerIcon": "./skills/nostr-vpn/assets/icon.svg"
+      }
+    }
+  }
+}
