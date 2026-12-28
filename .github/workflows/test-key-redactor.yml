@@ -2,10 +2,10 @@ name: Key Redactor hook
 
 on:
   pull_request:
-    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".github/workflows/test-key-redactor.yml"]
+    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".claude-plugin/**", ".github/workflows/test-key-redactor.yml"]
   push:
     branches: [main]
-    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".github/workflows/test-key-redactor.yml"]
+    paths: ["hooks/key-redactor/**", "hooks/crypto-privacy/**", ".claude-plugin/**", ".github/workflows/test-key-redactor.yml"]
 
 permissions:
   contents: read

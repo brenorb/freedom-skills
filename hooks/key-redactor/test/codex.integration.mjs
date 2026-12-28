@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { probe, prompt as probePrompt } from "./mode-fixture.mjs";
 import { startGateway } from "../lib/gateway.mjs";
-import { address, testAddress, txid } from "./vectors.mjs";
+import { address, seed, testAddress, txid } from "./vectors.mjs";
 import { childResult, localToken, messageOutput, responseFor, stubProvider, tokenPattern } from "./runtime-fixture.mjs";
 
 function codexCall(gateway, prompt, cwd) {
@@ -19,6 +19,7 @@ function codexCall(gateway, prompt, cwd) {
   return childResult("codex", ["exec", "--ignore-user-config", "--ignore-rules", "--ephemeral",
     "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never", "--json", "-m", "gpt-5.4",
     "--disable", "plugins", "--disable", "remote_plugin",
+    "-c", 'shell_environment_policy.filters.CRYPTO_PRIVACY_CLIENT_TOKEN="exclude"',
     "-c", 'model_provider="local_privacy"', "-c", "model_providers.local_privacy={" + provider + "}",
     "-c", "mcp_servers={}", "-c", "notify=[]", "-"], {
     cwd, env: { ...env, CRYPTO_PRIVACY_CLIENT_TOKEN: localToken, RUST_LOG: "off" }, chunks: [prompt],
@@ -90,7 +91,7 @@ test("installed Codex CLI filters pasted text and file output, and executes loca
       return responseFor(body.model, [messageOutput("Compared " + primaryToken + " with " + secondToken)]);
     }
     const command = step === 1
-      ? "printf 'Original argument %s\\n' '" + primaryToken + "'; cat synthetic-wallet.txt"
+      ? "test -z \"$CRYPTO_PRIVACY_CLIENT_TOKEN\" || exit 1; printf 'Original argument %s\\n' '" + primaryToken + "'; cat synthetic-wallet.txt"
       : "printf 'Error for %s\\n' '" + secondToken + "' >&2; exit 7";
     const args = { [exec.parameters.properties.cmd ? "cmd" : "command"]: command, max_output_tokens: 100 };
     return responseFor(body.model, [{ type: "function_call", name: exec.name,
@@ -163,9 +164,14 @@ for (const mode of ["watch-only", "redact"]) {
     t.after(() => stub.close());
     const gateway = await startGateway({ mode, clientToken: localToken, upstream: stub.url });
     t.after(() => gateway.close());
-    const run = await codexCall(gateway, probePrompt, cwd);
+    // Exercise the wire format with both real line breaks and literal backslash-n.
+    const separator = mode === "watch-only" ? "\n" : "\\n";
+    const phrase = seed.split(" ").join(separator);
+    const multiline = probePrompt.replace(seed, () => phrase);
+    const run = await codexCall(gateway, multiline, cwd);
     assert.deepEqual(stub.faults, []);
     assert.equal(run.code, 0, run.stderr);
+    assert.ok(stub.requests.every(({ raw }) => !raw.includes(JSON.stringify(phrase).slice(1, -1))));
     fixture.check(stub.requests, events(run).find(event =>
       event.type === "item.completed" && event.item.type === "command_execution").item.aggregated_output);
   });
