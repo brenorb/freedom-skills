@@ -8,14 +8,20 @@ The canonical path is `hooks/key-redactor/`. The [old website link](https://free
 
 ## Install
 
-Clone the repository if you do not have a checkout yet.
+Choose one integration per session. All three use the same filtering engine and modes.
+
+| Client | How to run Key Redactor | Requirements |
+|---|---|---|
+| [Codex CLI](#codex-cli-over-http-responses) | Local HTTP gateway for the Responses API | Configure an upstream endpoint and its credentials. The OpenAI example uses an API key. |
+| [Claude Code](#claude-code-plugin) | Native plugin | Keep your subscription login or API key. No checkout required. |
+| [Oh My Pi](#oh-my-pi-extension) | Native extension | Keep your configured provider and credentials. Use a supported text model with thinking off. |
+
+For Codex CLI, Oh My Pi or a [standalone integration](#standalone-process-or-library), start from the repository root.
 
 ~~~sh
 git clone https://github.com/brenorb/freedom-skills.git
 cd freedom-skills
 ~~~
-
-The [Claude Code plugin](#claude-code-plugin) installs without a checkout. For everything else, follow the setup for [Codex CLI](#codex-cli-over-http-responses), [Claude Code](#claude-code-plugin), [Oh My Pi](#oh-my-pi-over-http-responses), or a [standalone integration](#standalone-process-or-library).
 
 ## Choose a mode for each session
 
@@ -35,7 +41,7 @@ For example, suppose the model sees `{"address":"CPRV_A…","mnemonic":"CPRV_B�
 | `watch-only` | `{"address":"mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn","mnemonic":"CPRV_B…"}` |
 | `redact` | `{"address":"CPRV_A…","mnemonic":"CPRV_B…"}` |
 
-The tool can reject a placeholder when it needs a usable credential. The hook never substitutes a dummy key. Both modes also scan literal values supplied directly in tool arguments. The `reveal-local` operation follows the same recovery policy.
+The tool can reject a placeholder when it needs a usable credential. The hook never substitutes a dummy key. The gateways also check literal values supplied directly in tool arguments. The `reveal-local` operation follows the same recovery policy.
 
 A recognized recovery phrase separated by spaces or newlines becomes a single marker. In `watch-only` and `redact`, a gateway passes that marker to the tool. In `filter`, an explicitly authorized structured tool can receive the original string, including its exact separators. The shell rejects restoration of multi-word or escaped phrases because the value cannot be inserted as a single safe shell word.
 
@@ -44,11 +50,11 @@ A recognized recovery phrase separated by spaces or newlines becomes a single ma
 - Public destinations include supported Bitcoin, Silent Payments, Liquid, Ark, Spark and Taproot Assets addresses, payment names and reusable codes. Public keys include SEC keys, extended public keys and Nostr `npub`. A public key or xpub can still disclose wallet activity. Labelled public identifiers, outpoints, BOLT11 invoices and BOLT12 offers can also be restored. For Liquid, a tool can recover an asset ID while asset and value blinders stay masked in both labelled text and structured fields.
 - Permanent placeholders cover recognized recovery words, WIF and extended private keys, `nsec` and `ncryptsec`, Nostr Wallet Connect URIs, preimages, blinding secrets, ArkNotes, Cashu tokens and proof fields, Fedimint notes and API secrets. Mixed descriptors keep each component's policy. A descriptor with a masked private key cannot be used as a complete wallet descriptor.
 - Keep opaque or ambiguous data masked as a precaution. Examples include PSBT/PSET payloads, LNURL links, BOLT12 requests, invoices and payer proofs, Fedimint invites that may contain credentials, Nostr TLV pointers and unclassified descriptor hex. A masked invite may identify a public federation.
-- Both new modes mask standalone 32-byte hex, including unrelated checksums. Public context such as `txid` permits recovery in `watch-only`. A private label takes precedence, and a previously hidden value stays hidden in later turns. The hook cannot infer whether a raw 32-byte value labelled as a transaction ID is actually a private key. With `filter`, use `--mask32` to extend contextual detection to unlabelled hex.
+- Both watch-only and redact mask standalone 32-byte hex, including unrelated checksums. Public context such as `txid` permits recovery in `watch-only`. A private label takes precedence, and a previously hidden value stays hidden in later turns. The hook cannot infer whether a raw 32-byte value labelled as a transaction ID is actually a private key. With `filter`, use `--mask32` to extend contextual detection to unlabelled hex.
 
 ### API keys, passwords and tokens
 
-Every client uses these rules: the Claude Code plugin, the Codex, Claude Code and Oh My Pi gateways, `stdio`, `report` and the library. They follow [Hush Mono](https://github.com/alexlwn123/hush-mono) by Alex Lewin, a font that masks secrets on screen.
+The Claude Code plugin, Oh My Pi extension, gateways, `stdio`, `report` and library share these rules. They follow [Hush Mono](https://github.com/alexlwn123/hush-mono) by Alex Lewin, a font that masks secrets on screen.
 
 | Rule | Example | What the model sees |
 |---|---|---|
@@ -80,6 +86,8 @@ The command buffers one UTF-8 report (up to 8 MiB each for input and output), th
 
 ## Codex CLI over HTTP Responses
 
+Codex CLI 0.177.4 exposes metadata at [`PreModelRequest`](https://developers.openai.com/codex/hooks/). To replace sensitive text before the model sees it and restore permitted tool arguments on the way back, route Codex through a local gateway. This setup does not use your ChatGPT subscription login.
+
 Start a gateway for one conversation. Generate a fresh client token and export it for the gateway and Codex. If the upstream requires a bearer key, supply it separately in `CRYPTO_PRIVACY_UPSTREAM_KEY` in the gateway process's environment. The example uses the OpenAI API endpoint. Substitute the HTTPS Responses endpoint and the bearer key for your chosen provider. For loopback providers the gateway also accepts HTTP at `127.0.0.1`.
 
 From the repository root:
@@ -94,16 +102,17 @@ CRYPTO_PRIVACY_UPSTREAM_KEY="$OPENAI_API_KEY" \
 The gateway prints its mode and loopback URL once it is ready. Launch local Codex with that URL and a model offered by the upstream:
 
 ~~~sh
-codex -m "$YOUR_RESPONSES_MODEL" \
+env -u OPENAI_API_KEY -u CRYPTO_PRIVACY_UPSTREAM_KEY codex -m "$YOUR_RESPONSES_MODEL" \
+  -c 'shell_environment_policy.filters.CRYPTO_PRIVACY_CLIENT_TOKEN="exclude"' \
   -c 'model_provider="key_redactor"' \
   -c 'model_providers.key_redactor={name="Key Redactor",base_url="http://127.0.0.1:3146/v1",wire_api="responses",env_key="CRYPTO_PRIVACY_CLIENT_TOKEN",requires_openai_auth=false,supports_websockets=false}'
 ~~~
 
-Use the same provider overrides with `codex exec` for a noninteractive run. Supplying the prompt on stdin keeps its original text out of shell arguments. Persistent provider configuration belongs in Codex user configuration with `supports_websockets=false` for this adapter. Keep the upstream key out of the Codex process. Add the client-token variable to the Codex shell environment exclusions to keep it out of the tools it spawns. Stop the gateway when the conversation is finished and start each new conversation with a separate gateway and client token. Omit `--port` for a free port and use the URL printed at startup. [Codex configuration reference](https://developers.openai.com/codex/config-reference)
+Use the same provider overrides with `codex exec` for a noninteractive run. Supplying the prompt on stdin keeps its original text out of shell arguments. Persistent provider configuration belongs in Codex user configuration with `supports_websockets=false` for this adapter. Keep the upstream key out of the Codex process. Keep the client token excluded from spawned shells as shown above. Stop the gateway when the conversation is finished and start each new conversation with a separate gateway and client token. Omit `--port` for a free port and use the URL printed at startup. [Codex configuration reference](https://developers.openai.com/codex/config-reference)
 
 Restoration defaults to declared, unnamespaced shell functions `exec_command`, `shell_command`, `Bash`, `bash`, and `write_stdin`. `--restore-tools exec_command,local_wallet:derive_address` replaces that list and enables exact names from the tool catalog. Enable tools whose destinations can receive the original data. Structured argument objects preserve nested keys, values and types. An explicitly enabled custom tool can restore text when its declaration specifies `format.type = "text"`. Grammar-based custom inputs and unlisted tools reject calls containing restorable placeholders. Permanent markers pass through unchanged. Inside recognized shell source fields, restoration is limited to shell atoms made from literal characters. Values with spaces, quotes or shell syntax require structured arguments.
 
-Codex receives restored calls before its ordinary sandbox and approval checks. Tools can log, forward, write, or act on restored data according to their own behavior. Wallet commands should validate restored descriptors locally before using them.
+Codex receives restored calls before its ordinary sandbox and approval checks. Automated approval reviewers may see those arguments. Use `redact` when all recognized values must stay masked during review. Tools can log, forward, write, or act on restored data according to their own behavior. Wallet commands should validate restored descriptors locally before using them.
 
 ## Claude Code plugin
 
@@ -156,7 +165,19 @@ ANTHROPIC_API_KEY="$CRYPTO_PRIVACY_CLIENT_TOKEN" \
 
 The gateway accepts Anthropic API-key or bearer authentication locally, binds each protected session to the first Claude Code session ID, and supports the textual Messages create route including Claude Code's `?beta=true` form. It holds SSE tool fragments until a complete message arrives and restores configured local inputs before Claude Code applies its permissions. In filter mode it removes Claude Code's billing annotation from system content, since that annotation can contain a prompt fingerprint. The suite verifies the local protocol with synthetic responses. Compatibility with hosted Anthropic billing and features that use separate endpoints remains unverified. `count_tokens`, attachments, provider-executed tools, and server-managed containers are outside the supported route. [Claude Code gateway configuration](https://code.claude.com/docs/en/llm-gateway-connect) · [Anthropic Messages streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)
 
+## Oh My Pi extension
+
+Run the extension from the repository root. It defaults to `watch-only` and uses OMP's own provider and login.
+
+~~~sh
+omp --no-extensions -e "$PWD/hooks/key-redactor/omp/index.mjs" --no-title --no-session --offline --thinking off
+~~~
+
+Set `KEY_REDACTOR_MODE` to change modes. The extension filters OpenAI Responses and Anthropic Messages text before each supported request. It restores permitted values only for Bash. Check that the extension loaded before entering private text. See the [extension guide](omp/README.md) for supported providers and limits on local history and tool inputs.
+
 ## Oh My Pi over HTTP Responses
+
+For existing HTTP gateway setups, run OMP without the native extension.
 
 Start a gateway in the mode you choose and use its printed base URL in a custom Oh My Pi (`omp`) provider. Add the following entry to the active agent directory's `models.yml` under `providers`. Set the model ID and limits to match the configured upstream and export the same `CRYPTO_PRIVACY_CLIENT_TOKEN` given to the gateway.
 
@@ -244,7 +265,8 @@ npm test --prefix hooks/key-redactor
 npm run test:codex --prefix hooks/key-redactor
 npm run test:claude --prefix hooks/key-redactor
 npm run test:claude-plugin --prefix hooks/key-redactor
+npm run test:omp-native --prefix hooks/key-redactor
 npm run test:omp --prefix hooks/key-redactor
 ~~~
 
-The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. Each client also executes a mixed address, mnemonic, extended private key, API key and password probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. `test:claude-plugin` loads the plugin into the installed Claude Code client without `--bare` and checks every request it sends to a loopback stub. All fixtures use public vectors and synthetic inputs.
+The first command runs format, engine, CLI and HTTP loopback tests. The other commands exercise the installed model clients with loopback stubs. `test:omp-native` loads the extension in OMP and checks Bash execution, replay, rejected calls and provider requests. Each gateway client also executes a mixed address, mnemonic, extended private key, API key and password probe against a local request logger in both `watch-only` and `redact`. The fixtures use a trusted baseline, filtered direct input, split stream fragments, two read-only shell calls, file and failure output in continuation requests, a redacted final reply and rejection of a forged placeholder. The Codex and Claude Code fixtures also reject a second conversation on a bound gateway. `test:claude-plugin` loads the plugin into the installed Claude Code client without `--bare` and checks every request it sends to a loopback stub. All fixtures use public vectors and synthetic inputs.

@@ -599,6 +599,9 @@ window.FREEDOM_SKILLS = {
       "name": "Key Redactor",
       "tagline": "Redact API keys, passwords, seed phrases, wallet keys, and addresses for Bitcoin, Nostr, Lightning, and more.",
       "works_with": [
+        "Codex CLI",
+        "Claude Code",
+        "Oh My Pi",
         "Agent harnesses that run request and response commands"
       ],
       "keywords": [
@@ -629,7 +632,7 @@ window.FREEDOM_SKILLS = {
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md",
       "description": "Key Redactor can replace wallet data, API keys, passwords, and tokens with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
-      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Claude Code installs it as a plugin that works with a subscription login.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Codex CLI uses a local HTTP gateway with a Responses endpoint. Claude Code uses a native plugin with your subscription or API key. Oh My Pi uses a native extension with your configured text provider.",
       "caveats": [
         "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
@@ -706,7 +709,7 @@ window.FREEDOM_SKILLS = {
         },
         {
           "title": "Wallet keys and recovery phrases",
-          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work."
+          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, real and escaped line breaks, and other supported separators work."
         },
         {
           "title": "Descriptors and transactions",

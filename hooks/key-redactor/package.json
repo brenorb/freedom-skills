@@ -10,6 +10,7 @@
     "test:codex": "node --test test/codex.integration.mjs",
     "test:claude": "node --test test/claude.integration.mjs",
     "test:claude-plugin": "node --test test/claude-code.integration.mjs",
+    "test:omp-native": "node --test test/omp-native.integration.mjs",
     "test:omp": "node --test test/omp.integration.mjs"
   }
 }

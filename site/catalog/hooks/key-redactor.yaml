@@ -3,7 +3,7 @@ name: Key Redactor
 aliases: [crypto-privacy]
 tagline: Redact API keys, passwords, seed phrases, wallet keys, and addresses for Bitcoin, Nostr, Lightning, and more.
 readme: Hide API keys, passwords, and recognized wallet data from models in Codex CLI, Claude Code, and Oh My Pi. In watch-only mode, local tools can use addresses while seeds and private keys stay hidden.
-works_with: [Agent harnesses that run request and response commands]
+works_with: [Codex CLI, Claude Code, Oh My Pi, Agent harnesses that run request and response commands]
 description: Key Redactor can replace wallet data, API keys, passwords, and tokens with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.
 modes:
   - name: watch-only
@@ -19,7 +19,7 @@ modes:
   - name: trusted
     model: Original values
     tool: Original values, including secrets.
-needs: Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Claude Code installs it as a plugin that works with a subscription login.
+needs: Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Codex CLI uses a local HTTP gateway with a Responses endpoint. Claude Code uses a native plugin with your subscription or API key. Oh My Pi uses a native extension with your configured text provider.
 example:
   intro: A wallet export contains a repeated address and a private key. This watch-only example uses public Bitcoin testnet data and a synthetic WIF key. Never use this key for funds.
   steps:
@@ -61,7 +61,7 @@ coverage:
   - title: Bitcoin and Silent Payments
     text: Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…).
   - title: Wallet keys and recovery phrases
-    text: WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work.
+    text: WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, real and escaped line breaks, and other supported separators work.
   - title: Descriptors and transactions
     text: Keys and other sensitive components of multisig, Miniscript, and Taproot descriptors, plus labelled txids, wtxids, outpoints, and Base64 PSBT and PSET payloads. Descriptor structure and output indices stay visible.
   - title: Lightning and reusable payment names
