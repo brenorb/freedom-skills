@@ -2,45 +2,37 @@
 
 Read this file only when `gip` or `git-remote-git+pear` is missing, `gip list --json` fails because Gip is not installed yet, or the user explicitly asks for setup help.
 
-## Verify the local state
+## Identify the channel
+
+Resolve both commands, follow their symlinks and compare the targets with
+the original package or standalone release manifest. Stop on mixed or
+unknown provenance. Check `git --exec-path` too if Git selects a stale helper.
 
 ```bash
 command -v git
-command -v npm
-command -v bare
 command -v gip
 command -v git-remote-git+pear
-gip list --json
+gip --version
+gip --no-updates list --json
 ```
 
-If `gip` or `git-remote-git+pear` is missing, that is a normal pre-install state.
-If `gip` exists but fails with `env: bare: No such file or directory`, `bare` is missing from `PATH`.
+- For npm, compare both scripts to the package's bin map in
+  `$(npm root -g)/gip-transport/package.json` (or the known local prefix).
+  Verify `command -v node` and `node --version`. Both 3.0.0 shebangs use Node.
+  Missing Node explains an env lookup failure. Bare is unnecessary.
+- For standalone, compare the binaries to the matching platform pair in
+  [the release archive](https://github.com/holepunchto/gip-transport/releases/tag/v3.0.0).
+  Verify the asset digest before extraction. Neither system runtime is needed.
+  Check the exit status even if list prints JSON. The bundled runtime may
+  attempt a socket bind, so do not promise network isolation.
 
-## Install
+## Install only on request
 
-Install the runtime first, then the published package globally:
-
-```bash
-npm install -g bare
-npm install -g gip-transport
-```
-
-That should provide all three of these binaries:
-
-- `bare`
-- `gip`
-- `git-remote-git+pear`
-
-Then verify:
-
-```bash
-command -v bare
-command -v gip
-command -v git-remote-git+pear
-gip
-```
-
-If the binaries still do not resolve, the most common problem is that the global npm bin directory is not on `PATH`.
+After explicit approval for the npm channel and with Node available, use
+`npm install -g gip-transport@3.0.0`. Verify both executables again. Never
+silently replace a standalone installation. For a fixed standalone build
+disable updates for seed and every Git helper call as shown below. Get
+authorization before creating, sharing or mirroring a repository.
 
 ## First repo creation
 
@@ -58,7 +50,7 @@ Inside the Git checkout that should publish to the new Gip remote:
 
 ```bash
 git remote add origin git+pear://<key>/my-repo
-git push origin main
+GIP_NO_UPDATES=1 git push origin main
 ```
 
 If the local branch is not `main`, replace it with the real branch name.
@@ -68,7 +60,7 @@ If the local branch is not `main`, replace it with the real branch name.
 Start seeding from a long-lived shell:
 
 ```bash
-gip seed
+gip --no-updates seed
 ```
 
 If the process stops and no other peer is seeding the repo, other users may no longer be able to clone or fetch.
