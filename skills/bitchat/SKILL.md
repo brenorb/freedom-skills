@@ -3,7 +3,7 @@ name: bitchat
 description: Use this skill when the user wants to install or operate the BitChat CLI for Bluetooth mesh chat, background receiving, public messages, direct messages, files, geohash/Nostr channels, geohash DMs, location lookup, or local diagnostics.
 compatibility: Requires the bitchat CLI; Bluetooth LE is needed for mesh workflows and network access is needed for Nostr/geohash workflows.
 metadata:
-  version: "0.1.0+s1"
+  version: "0.1.0+s2"
   repository: "https://github.com/brenorb/bitchat-cli"
 ---
 
@@ -150,7 +150,30 @@ bitchat network proxy set tor --policy require
 bitchat network proxy test --json
 ```
 
-`require` fails closed if the proxy is unavailable. `geo lookup`, geohash messages, geohash DMs, location notes, and Nostr fallback all use the outbound network. Run offline checks with:
+For required routing, use a verified build with an explicit proxy or Tor.
+Do not rely on automatic system discovery. If the mode is disabled, the
+configured proxy is unavailable, or the route is uncertain, stop. Never
+retry directly or change the relay list to make a failed send succeed.
+
+### DM relay compatibility
+
+The [tested CLI change](https://github.com/brenorb/bitchat-cli/commit/bbf0e3080eb52658202a8e28e9562159609a27a7)
+matches [upstream source](https://github.com/permissionlesstech/bitchat/blob/4aaa85f0954fdf4145c97a3c025fccabe0b41d03/bitchat/Nostr/NostrRelayManager.swift)
+for fresh profiles and profiles missing the relay field. Verify this change
+separately from geohash sender privacy. A version label alone establishes
+neither change.
+
+- Previous defaults were relay.damus.io, nos.lol, relay.primal.net and offchain.pub.
+- The new list is relay.primal.net, relay.ditto.pub, nostr.bitcoiner.social and
+  nostr.data.haus. Only relay.primal.net overlaps. Shared configuration does
+  not guarantee acceptance or readback through Tor.
+- Persisted defaults and explicit pins may look identical. Leave both untouched.
+  If the operator opts into migration, have them stop the daemon, back up
+  state privately and change only the nostr_relays array locally using the
+  [CLI procedure](https://github.com/brenorb/bitchat-cli/blob/bbf0e3080eb52658202a8e28e9562159609a27a7/docs/cli-reference.md#dm-relay-defaults).
+  Never request the state file. Confirm proxy policy before restarting.
+
+`geo lookup`, geohash messages, geohash DMs, location notes, and Nostr fallback all use the outbound network. Run offline checks with:
 
 ```bash
 bitchat selftest
