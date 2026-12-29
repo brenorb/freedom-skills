@@ -1,5 +1,6 @@
 # Website and README card for skills/nostr-cli/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+version_source: {tool: "1.8.7"}
 category: communication
 order: 20
 name: Nostr CLI

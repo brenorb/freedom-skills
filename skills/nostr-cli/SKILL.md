@@ -2,7 +2,7 @@
 name: nostr-cli
 description: "Use this skill when Codex needs to work with the local `nostr` command from xdamman/nostr-cli for non-interactive Nostr social and bot workflows: account setup, relay management, profile lookup, note posting, replies, DMs, follow graph changes, long-form NIP-23 publishing, posts with images or video (uploaded through the blossom-cli skill), or JSON/JSONL streaming for automations."
 metadata:
-  version: "0.2.0"
+  version: "1.8.7"
   upstream_source: "https://github.com/xdamman/nostr-cli"
   upstream_cli: "1.8.7"
 ---
@@ -83,7 +83,9 @@ nostr post "Sunset at the beach $MEDIA_URL" \
 
 ## Safety rules
 
-- Treat `post`, `reply`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
+- For articles, inspect the signed `published_at` tag before sending. See [dates and public feedback](references/commands.md#long-form-content).
+- `feedback` is a public post. Never send it automatically during troubleshooting.
+- Treat `post`, `feedback`, `reply`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
 - Confirm the final text and target before any post, reply, or DM.
 - Confirm the target account before follow, unfollow, alias changes, or profile edits.
 - Confirm relay mutations before adding or removing relays.

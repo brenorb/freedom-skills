@@ -67,6 +67,35 @@ nostr post -f article.md --slug my-article --draft --account bot-account --dry-r
 nostr post -f updated.md --slug my-article --account bot-account --json
 ```
 
+With [v1.8.7](https://github.com/xdamman/nostr-cli/tree/6b18121afd3ce02e9b695e690827020e6bd44293)
+or a build that advertises this flag in `nostr post --help`, the effective
+publication date comes from `--published-at`, then the article's `published_at`
+or `date` frontmatter, then the current time. Use only one frontmatter key.
+Check existing articles too. Invalid dates fail and the override requires a
+long-form file. It sets the publication tag, without scheduling delivery.
+
+```bash
+nostr post -f article.md --published-at 2024-01-15 --account bot-account --dry-run --json
+```
+
+Compare the signed event's `published_at` Unix timestamp, slug and sender with
+the intended publication. Resolve discrepancies before asking for approval.
+
+## Public feedback
+
+On v1.8.7 or when `nostr feedback --help` advertises dry runs, preview only
+user-approved wording from the intended account. Feedback is a public kind 1
+note on that profile. Anyone can read it. It mentions the project account
+and adds the `nostrcli` topic. Never include secrets or private diagnostics.
+
+```bash
+nostr feedback "Please add a date preview" --account bot-account --dry-run --json
+```
+
+Verify the sender, project mention, tag and exact content. Publish only with
+explicit authorization for that public note. Never use feedback as an
+automatic support step.
+
 ## DMs
 
 ```bash
