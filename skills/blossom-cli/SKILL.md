@@ -3,7 +3,7 @@ name: blossom-cli
 description: Use when the user wants to upload, download, verify, mirror, list, delete, or recover files on Blossom blob servers with `blossom-cli`, including Nostr-authenticated storage, hash-addressed media, multi-server replication, or server failure recovery.
 compatibility: Requires uv (`uvx`) and network access; the first run downloads blossom-cli from PyPI. Blob operations need a Nostr secret key in `BLOSSOM_SECRET_KEY`.
 metadata:
-  version: "0.1.0"
+  version: "0.5.6.post2"
   repository: "https://github.com/brenorb/blossom-cli"
   upstream_source: "https://github.com/MonumentalSystems/blossom-rs"
   upstream_cli: "0.5.6"
@@ -88,6 +88,7 @@ Do not interpret a failed delete as proof that the blob is gone. Check the respo
 
 ## Safety and failure rules
 
+- Never replay a signed authorization header. For retries or a binding error, read [the runtime-specific authorization rules](references/protocol-and-edge-cases.md#authorization).
 - Treat uploads, mirrors, metadata publication, payments, and deletions as external state changes. Use only destinations and side effects within the user's request.
 - Encrypt sensitive material before upload. Hash addressing proves integrity, not confidentiality.
 - Never print, log, commit, or place secret keys in command arguments.

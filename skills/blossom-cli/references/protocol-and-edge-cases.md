@@ -59,14 +59,35 @@ Use it to discover authorization, payment, size, and content-type requirements b
 
 ## Authorization
 
-Prefer short-lived kind `24242` authorization events scoped by:
+Generate a fresh authorization event for each signed request, including a retry
+to the same URL before expiry. Let the client sign it. Never cache, log, forward
+or replay an Authorization header. Preserve the user's original scope. If a
+write times out, check the destination before deciding to repeat it.
 
-- operation in the `t` tag (`upload`, `media`, `get`, `list`, or `delete`);
-- blob hash in the `x` tag for upload, media, and delete;
-- destination hostname in the `server` tag when possible;
-- expiration.
+**Runtime boundary.** The PyPI launcher `blossom-cli==0.5.6.post2` bundles
+Rust 0.5.6. The [wrapper source](https://github.com/brenorb/blossom-cli/tree/fc85befccac0fbff8cac34979c351cdaf67252c3)
+targets 0.6.0. When diagnosing a rejected binding, check the actual executable
+with `blossom-cli --version` (or `uvx blossom-cli --version` for the uvx path).
+If a server requires bindings the installed runtime cannot supply, stop and
+report the incompatibility. Ask before switching installation channels.
 
-Reuse a signed event only when operation, hash, server scope, and expiration still match. Never reuse broad authorization for a destructive request. Normalize server hostnames before comparing scope.
+For [Rust 0.6.0](https://github.com/MonumentalSystems/blossom-rs/blob/7fd99b563d3155e4675bc5580fba5852871802ea/src/auth/mod.rs),
+request-bound kind `24242` events include the exact URL (`u`), uppercase
+`method`, server base URL without trailing slashes (`server`), action (`t`),
+a fresh `nonce`, short `expiration` and the operation-specific `x` hash.
+
+| Request | Action | Hash input |
+| --- | --- | --- |
+| PUT /upload | upload | File bytes |
+| PUT /media | upload | Original file bytes |
+| PUT /mirror | upload | Exact source URL bytes |
+| DELETE /HASH | delete | The blob identified by HASH |
+
+For deletion, `x` is HASH itself. For mirror, the source URL digest is distinct
+from the blob digest used to verify the resulting replica. See the
+[Rust CLI](https://github.com/MonumentalSystems/blossom-rs/blob/7fd99b563d3155e4675bc5580fba5852871802ea/blossom-cli/src/main.rs)
+and [client](https://github.com/MonumentalSystems/blossom-rs/blob/7fd99b563d3155e4675bc5580fba5852871802ea/src/client/mod.rs).
+The TypeScript SDK links below describe a separate implementation.
 
 Attempt anonymous reads first when appropriate and sign only after a `401`. Never send signed authorization or secret key material over remote plaintext HTTP.
 
@@ -77,7 +98,7 @@ A Blossom server can return `402 Payment Required` with an `X-Cashu` payment req
 1. Parse and display the amount, unit, mint or token constraints, operation, and server without exposing secrets.
 2. Confirm payment authority if it was not already granted.
 3. Pay through the supported wallet flow.
-4. Retry the same scoped operation with the returned `X-Cashu` token.
+4. Retry the same scoped operation with the returned `X-Cashu` token and fresh request authorization if required.
 
 Do not treat `402` as a transient network error and do not pay a different server automatically.
 
