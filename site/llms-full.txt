@@ -28,6 +28,29 @@ The goal is to make freedom technologies as convenient to use as mainstream apps
 
 Freedom technologies can help people communicate, transact, preserve information, and coordinate with greater autonomy. By making these tools easier for agents to understand and operate, Freedom Skills aims to reduce the practical barriers that keep them out of reach for developers, researchers, and people working in sensitive contexts.
 
+## Quick start
+
+From your project directory, with Node.js and npm installed (see the [installer requirements](https://github.com/vercel-labs/skills#quick-start)):
+
+```bash
+npx skills add brenorb/freedom-skills
+```
+
+Select the skills and agent you want to install. To try just one skill, for
+example in a Git checkout you are authorized to inspect:
+
+```bash
+npx skills add brenorb/freedom-skills --skill oss-forensics
+```
+
+Open your agent in that checkout and ask:
+
+> Use OSS Forensics to review the most recent commit against its parent. Report the changed files, evidence, and any gaps. Do not run code, modify files, or publish anything.
+
+The skill guides the workflow; it does not install every underlying tool or
+configure hooks and connectors. See individual skill requirements and the
+[website](https://freedomskills.dev) for more prompts and demos.
+
 ## License
 
 [MIT](LICENSE) is the default license for Freedom Skills material that the project
