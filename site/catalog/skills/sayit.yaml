@@ -6,6 +6,7 @@ tagline: Hear your agent's progress aloud while it keeps working.
 summary: Live spoken progress updates and final handoffs through local Say It text-to-speech on Apple silicon Macs.
 readme: Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs.
 tool: sayit
+version_source: {tool: "0.4.0"}
 upstream: https://github.com/callebtc/sayit
 example_prompt: "Use sayit while you work and keep me updated aloud."
 what_for: Follow an agent session hands-free with short spoken findings, changes of direction, and a complete final handoff while the underlying work continues.
