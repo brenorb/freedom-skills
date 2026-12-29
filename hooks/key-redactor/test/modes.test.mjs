@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -169,5 +172,53 @@ test("watch-only restores Liquid asset IDs but keeps blinding factors masked acr
     assert.ok(!masked.includes(txid));
     assert.equal(session.restore(masked), identifier);
     assert.equal(session.restore(session.redact({ asset_id: txid })).asset_id, txid);
+  }
+});
+
+test("JSON text keeps its layout when values are masked and restored", () => {
+  const session = watch();
+  const text = '{\n  "payee": "' + address + '",\n  "n": 1.0,\n  "list": [ 1, 2 ],\n  "' + npub + '": "\\u0031"\n}\n';
+  const masked = session.redact(text);
+  assert.equal(masked, text.replace(address, session.redact(address)).replace(npub, session.redact(npub)));
+  assert.equal(session.restore(masked), text);
+});
+
+test("an unguarded restore leaves literals alone", () => {
+  const session = watch();
+  const command = "pull app@sha256:" + hexSecret + " " + session.redact(address);
+  assert.equal(session.restore(command, { syntax: "shell", guard: false }), "pull app@sha256:" + hexSecret + " " + address);
+  assert.ok(!session.restore(command, { syntax: "shell" }).includes(hexSecret));
+});
+
+test("a stdio worker resumes from private state that holds no secret", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "key-redactor-state-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const state = join(directory, "sessions", "one.json");
+  const send = async (mode, ...requests) => {
+    const result = await childResult(process.execPath, [worker, "stdio", "--mode", mode, "--state", state],
+      { chunks: [requests.map(request => JSON.stringify(request) + "\n").join("")] });
+    return { ...result, replies: result.stdout.trim().split("\n").filter(Boolean).map(line => JSON.parse(line).value) };
+  };
+  const [masked] = (await send("watch-only", { op: "redact", value: [address, xprv, hexSecret] })).replies;
+  assert.equal((await stat(state)).mode & 0o777, 0o600);
+  const saved = await readFile(state, "utf8");
+  for (const secret of [xprv, hexSecret]) assert.ok(!saved.includes(secret));
+  const { replies } = await send("watch-only", { op: "restore-tool", value: masked }, { op: "redact", value: address });
+  assert.deepEqual(replies, [[address, masked[1], masked[2]], masked[0]]);
+  assert.deepEqual((await send("redact", { op: "restore-tool", value: masked })).replies, [masked]);
+  assert.equal((await send("filter", { op: "redact", value: address })).code, 1);
+});
+
+test("a schema property named like a secret does not turn schema words into secrets", () => {
+  const schema = { type: "object", properties: { seed: { type: "integer" }, private_key: { type: "string", enum: ["a", "b"] }, limit: { type: "integer" } } };
+  for (const mode of ["watch-only", "redact", "filter"]) {
+    const session = new PrivacySession({ mode });
+    // An API description read as ordinary text must not affect later requests.
+    session.redact(JSON.stringify(schema));
+    assert.equal(session.redact("an integer"), "an integer");
+    const [text, protocol] = session.redact(["seed: " + seed, [{ parameters: schema }]], { protocol: 1 });
+    assert.ok(!text.includes("abandon"));
+    assert.deepEqual(protocol, [{ parameters: schema }]);
+    assert.notDeepEqual(session.redact([{ enum: [xprv] }], { protocol: 0 }), [{ enum: [xprv] }]);
   }
 });

@@ -127,17 +127,34 @@ test('The legacy CLI and library paths still use Key Redactor', async () => {
   assert.match(output, /^CPRV_[0-9a-f]{32}_END$/);
 });
 
-test('Key Redactor and Rampart detail views have the same compatibility and distinct setup details', () => {
+test('Key Redactor lists client integrations and Rampart keeps command-based setup', () => {
   const key = display('', 3, '?hook=key-redactor', entries);
   const rampart = display('', 3, '?hook=rampart-pre-send', entries);
   assert.equal(key.document.title, 'Key Redactor — Freedom Skills');
   assert.match(key.entryRoot.innerHTML, /01 of 2/);
   assert.match(rampart.entryRoot.innerHTML, /02 of 2/);
   const compatibility = /id="compat-h">Works with<\/h2><p>([^<]+)/;
-  assert.equal(key.entryRoot.innerHTML.match(compatibility)[1], rampart.entryRoot.innerHTML.match(compatibility)[1]);
+  assert.match(key.entryRoot.innerHTML.match(compatibility)[1], /Codex CLI.*Claude Code.*Oh My Pi/);
+  assert.match(rampart.entryRoot.innerHTML.match(compatibility)[1], /Agent harnesses that run request and response commands/);
+  assert.match(key.entryRoot.innerHTML, /Codex CLI uses a local HTTP gateway/);
+  assert.match(key.entryRoot.innerHTML, /Claude Code uses a native plugin/);
+  assert.match(key.entryRoot.innerHTML, /Oh My Pi uses a native extension/);
   assert.match(key.entryRoot.innerHTML, /Codex CLI, Claude Code, and Oh My Pi/);
   assert.match(key.entryRoot.innerHTML, /hooks\/key-redactor\/README\.md/);
   assert.match(rampart.entryRoot.innerHTML, /hooks\/rampart-pre-send\/README\.md/);
+});
+
+test('Key Redactor links the font and its original announcement in supported formats', () => {
+  const html = display('', 3, '?hook=key-redactor', entries).entryRoot.innerHTML;
+  assert.ok(html.includes('These rules follow the <a href="https://hushmono.lwn.lol/">Hush Mono font</a> by ' +
+    '<a href="https://x.com/ALewin/status/2135940049128817101">Alex Lewin</a>.'));
+});
+
+test('Format descriptions escape markup and link only HTTPS references', () => {
+  const text = '<i>Example</i> [<b>source</b>](https://example.org/?a=1&b=2) [other](javascript:alert)';
+  const hooks = [{ ...entries.hooks[0], slug: 'sample', coverage: [{ title: 'Example', text }] }];
+  const html = display('', 1, '?hook=sample', { hooks }).entryRoot.innerHTML;
+  assert.ok(html.includes('&lt;i&gt;Example&lt;/i&gt; <a href="https://example.org/?a=1&amp;b=2">&lt;b&gt;source&lt;/b&gt;</a> [other](javascript:alert)'));
 });
 
 test('Only Key Redactor shows a mode comparison and a copyable report command', () => {

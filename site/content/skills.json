@@ -22,7 +22,7 @@
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 5
+      "count": 6
     },
     {
       "id": "sharing",
@@ -34,13 +34,13 @@
       "id": "research",
       "name": "Research and media",
       "blurb": "Investigate quietly and transcribe locally.",
-      "count": 3
+      "count": 4
     },
     {
       "id": "learning",
       "name": "Self-learning and homeschooling",
       "blurb": "Learn and teach outside institutions.",
-      "count": 1
+      "count": 2
     },
     {
       "id": "developer",
@@ -216,6 +216,17 @@
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/skillspector"
     },
     {
+      "slug": "oss-forensics",
+      "name": "OSS Forensics",
+      "category": "privacy",
+      "summary": "Compare authorized source, release records, and attestations for supply-chain review.",
+      "tagline": "Trace suspicious repository changes without running the code.",
+      "example_prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "tool": "Git",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/9564a336dc15e5465cf80c7b2cde0e684e4391e0/optional-skills/security/oss-forensics",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/oss-forensics"
+    },
+    {
       "slug": "timelock-sh",
       "name": "timelock.sh",
       "category": "privacy",
@@ -348,6 +359,17 @@
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/domain-intel"
     },
     {
+      "slug": "public-records-investigation",
+      "name": "Public-records investigation",
+      "category": "research",
+      "summary": "Build a dated evidence trail from open registries and public contract records.",
+      "tagline": "Trace corporate ownership and public contracts with verifiable sources.",
+      "example_prompt": "Build an evidence timeline from these fictional company filings and contract notices.",
+      "tool": "",
+      "upstream": "https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/research/osint-investigation",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/public-records-investigation"
+    },
+    {
       "slug": "fast-transcript",
       "name": "Fast transcript",
       "category": "research",
@@ -379,6 +401,17 @@
       "tool": "loopky CLI or the Loopky connector",
       "upstream": "https://github.com/jvsena42/loopky",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/loopky"
+    },
+    {
+      "slug": "socratic-tutor",
+      "name": "Socratic Tutor",
+      "category": "learning",
+      "summary": "Jane Street's tutoring skill starts with a diagnostic, maps what you know, and checks mastery through practice, spaced review, and a final assessment.",
+      "tagline": "Learn a topic through one question at a time and track what you can do unaided.",
+      "example_prompt": "Teach me how to verify a digital signature. Ask one question at a time.",
+      "tool": "",
+      "upstream": "https://github.com/janestreet/agent_skills/blob/45a7e47ad18b692e0df94df5619bc38b482f3d51/socratic-tutor/SKILL.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/socratic-tutor"
     },
     {
       "slug": "mo-ux-vibedesign-btc",
@@ -573,12 +606,20 @@
     {
       "slug": "key-redactor",
       "name": "Key Redactor",
-      "tagline": "Redact seed phrases, keys, and addresses for Bitcoin, Nostr, Lightning, Ark, Silent Payments, and more.",
+      "tagline": "Redact API keys, passwords, seed phrases, wallet keys, and addresses for Bitcoin, Nostr, Lightning, and more.",
       "works_with": [
+        "Codex CLI",
+        "Claude Code",
+        "Oh My Pi",
         "Agent harnesses that run request and response commands"
       ],
       "keywords": [
         "Crypto Privacy",
+        "API key",
+        "password",
+        "token",
+        "secrets",
+        "env file",
         "Codex CLI",
         "Claude Code",
         "Oh My Pi",
@@ -599,8 +640,8 @@
         "redaction"
       ],
       "docs_url": "https://github.com/brenorb/freedom-skills/blob/main/hooks/key-redactor/README.md",
-      "description": "Key Redactor can replace wallet data with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
-      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi.",
+      "description": "Key Redactor can replace wallet data, API keys, passwords, and tokens with placeholders before a request reaches the model. The same value gets the same placeholder throughout a session, so the model can spot reuse. Your choice of mode controls what the model and local tools receive.",
+      "needs": "Node.js 22 or later. Tested with Codex CLI, Claude Code, and Oh My Pi. Codex CLI uses a local HTTP gateway with a Responses endpoint. Claude Code uses a native plugin with your subscription or API key. Oh My Pi uses a native extension with your configured text provider.",
       "caveats": [
         "In watch-only mode, a tool can receive an address while a seed phrase, private key or bearer token stays masked. In redact mode, the address stays masked too. Neither mode can recover a permanently masked value.",
         "Only text routed through the hook is covered. Local tools can still access files and the network directly, and client logs can retain originals.",
@@ -668,12 +709,16 @@
       },
       "coverage": [
         {
+          "title": "API keys, passwords, and tokens",
+          "text": "Keys with known prefixes from OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, and Hugging Face, JWTs, bearer tokens, values after names such as password or API_KEY, and passwords in URLs. These rules follow the [Hush Mono font](https://hushmono.lwn.lol/) by [Alex Lewin](https://x.com/ALewin/status/2135940049128817101)."
+        },
+        {
           "title": "Bitcoin and Silent Payments",
           "text": "Legacy P2PKH and P2SH addresses, SegWit and Taproot addresses on mainnet, testnet, signet, and regtest, and BIP352 Silent Payments addresses (sp1… and tsp1…)."
         },
         {
           "title": "Wallet keys and recovery phrases",
-          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, and other supported separators work."
+          "text": "WIF private keys, BIP32 and SLIP-132 extended keys (xpub, xprv, and variants), SEC public keys, context-labelled x-only keys, and checksummed BIP39 phrases of 12, 15, 18, 21, or 24 words. BIP39 uses all ten published word lists plus Russian and Turkish. Spaces, commas, hyphens, real and escaped line breaks, and other supported separators work."
         },
         {
           "title": "Descriptors and transactions",

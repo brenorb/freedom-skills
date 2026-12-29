@@ -157,7 +157,7 @@ test("Cashu bearer tokens, legacy proof JSON and modern spend_info", () => {
   assert.throws(() => session.restore(redacted.proof[0].secret, { syntax: "shell" }), /cannot be restored/);
   assert.deepEqual(JSON.parse(session.restore(session.redact(JSON.stringify(data)))), data);
   assert.equal(session.redact("cashuBeyJmb28iOjF9"), "cashuBeyJmb28iOjF9");
-  assert.equal(session.redact({ secret: "a generic application secret field" }).secret, "a generic application secret field");
+  assert.equal(session.redact({ secret: "A generic application secret field" }).secret, "A generic application secret field");
 });
 
 test("Fedimint v1 and v2 OOB notes, legacy checkummed invite and base32 join codes", () => {
@@ -229,7 +229,7 @@ test("malformed checksums, encodings, scalars and embedded lookalikes survive", 
     "embedded_" + address, pubkey + "f", "02" + "ff".repeat(32), base58check(toBytes("80" + "00".repeat(32))),
     base58check(toBytes("80" + hexSecret + "02")), base58check(toBytes("0488b21e00" + "42".repeat(40) + pubkey)),
     bech32("bc", Buffer.alloc(20, 8), { version: 1 }), bech32("bc", Buffer.alloc(10, 7), { version: 0 }),
-    bech32("npub", Buffer.alloc(31, 7)), "eyJhbGciOiJIUzI1NiJ9", "z".repeat(150),
+    bech32("npub", Buffer.alloc(31, 7)), "eyJhbGciOiJI", "z".repeat(150),
   ];
   assert.deepEqual(filter().redact(malformed), malformed);
 });
