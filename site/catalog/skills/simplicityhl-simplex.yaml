@@ -6,17 +6,17 @@
 # https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf
 # https://docs.simplicity-lang.org/documentation/timelocks/
 category: developer
-version_source: {tool: "0.4.0"}
+version_source: {tool: "0.4.1"}
 order: 20
 name: SimplicityHL with Simplex
 tagline: Write and test SimplicityHL contracts for Liquid and Bitcoin regtest.
-summary: Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid and Simplicity-enabled Bitcoin networks with Simplex 0.4.0.
-readme: Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.0.
+summary: Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid and Simplicity-enabled Bitcoin networks with Simplex 0.4.1.
+readme: Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.1.
 tool: Simplex CLI and Rust/Cargo
 upstream: https://github.com/BlockstreamResearch/smplx
 example_prompt: "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."
 what_for: Generate Rust bindings and test signatures, timelocks, covenants, Bitcoin payments and Liquid asset conservation with unit tests, fuzzing and local regtest nodes.
-needs: Simplex 0.4.0 with the Bitcoin or Elements target, smplx-std 0.4.0, and Rust/Cargo; install the standard library or use cached dependencies offline
+needs: Simplex 0.4.1 with the Bitcoin or Elements target, smplx-std 0.4.1, and Rust/Cargo; install the standard library or use cached dependencies offline
 prompts:
 - "On Bitcoin regtest, test a payment that requires a specific destination, amount and maximum fee."
 - "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks."

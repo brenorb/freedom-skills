@@ -127,7 +127,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`inference-optimisation`](skills/inference-optimisation/) | Tune local LLM serving speed, speculative decoding, prefill, KV cache, and startup with controlled experiments and stability checks. |
 | [`nix`](skills/nix/) | Run packages without installing, search nixpkgs, write and debug flakes and dev shells, and build NixOS or Home Manager changes before applying them with approval. |
 | [`napplet-make`](skills/napplet-make/) | **Entrypoint** for creating a complete napplet end to end from one prompt using the other skills. |
-| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.0. |
+| [`simplicityhl-simplex`](skills/simplicityhl-simplex/) | Write, debug, audit, build, and test SimplicityHL contracts for Liquid and Bitcoin regtest with Simplex 0.4.1. |
 | [`napplet-design`](skills/napplet-design/) | Plan safe, conformant sandboxed Nostr napplets before implementation. |
 | [`napplet-ui`](skills/napplet-ui/) | Design applet interfaces that work from compact widgets to full panes. |
 | [`napplet-build`](skills/napplet-build/) | Implement napplets with NAP boundaries, OUTBOX-first events, and single-file builds. |
@@ -10340,9 +10340,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 ---
 name: simplicityhl-simplex
 description: Write, debug, test, and audit SimplicityHL contracts with Simplex for Liquid (Elements) and Bitcoin regtest or Simplicity signet. Covers signatures, witnesses, timelocks, covenants, payments, modules, and fuzz tests.
-compatibility: Simplex 0.4.0 and smplx-std 0.4.0 for Elements and Bitcoin.
+compatibility: Simplex 0.4.1 and smplx-std 0.4.1 for Elements and Bitcoin.
 metadata:
-  version: "0.4.0+s1"
+  version: "0.4.1"
   repository: "https://github.com/BlockstreamResearch/smplx"
 ---
 
@@ -10467,13 +10467,13 @@ When a contract checks `jet::fee()`, automatic wallet estimation can run it with
 
 ## Offline tests and fuzzing
 
-The examples use `FinalTransaction` for Simplex 0.4.0. On Simplex 0.4.1, use `DraftTransaction` instead in the import, return type, and constructor; see the [regtest compatibility note](regtest.md#fund-and-spend-on-regtest).
+Use `DraftTransaction` in the import, return type and constructor. Check the [regtest compatibility note](regtest.md#fund-and-spend-on-regtest) before running a node.
 
 Use `simplex::bitcoin` types and the native test context. The bundled `Spend` fixture uses an Elements environment. In `tests/p2pk_test.rs` for the sample project:
 
 ```rust
 use simplex::bitcoin::{
-    FinalTransaction, FuzzMode, OutPoint, PartialInput, PartialOutput, ProgramInput,
+    DraftTransaction, FuzzMode, OutPoint, PartialInput, PartialOutput, ProgramInput,
     Scenario, ScriptBuf, TestContext, UnitMode, Utxo,
 };
 use simplex::transaction::ProgramSignature;
@@ -10481,8 +10481,8 @@ use simplex::{Outcome, Rejection};
 use simplex_p2pk::artifacts::p2pk::P2pkProgram;
 use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
 
-fn spend(program: P2pkProgram, script: ScriptBuf) -> FinalTransaction {
-    let mut tx = FinalTransaction::new();
+fn spend(program: P2pkProgram, script: ScriptBuf) -> DraftTransaction {
+    let mut tx = DraftTransaction::new();
     tx.add_program_input(
         PartialInput::new(Utxo::new(OutPoint::null(), script, 10_000)),
         ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
@@ -10550,7 +10550,7 @@ fn main() {
 
 ```rust
 use simplex::elements::{
-    AssetId, FinalTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
+    AssetId, DraftTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
     ProgramInput, Scenario, Script, TestContext, Utxo,
 };
 use simplex::fuzz::{Expect, Mutations};
@@ -10566,7 +10566,7 @@ fn scenario(context: &TestContext<FuzzMode>, fee: u64) -> Scenario {
     let args = move || ContractArguments { owner, max_fee: MAX_FEE };
     let asset = AssetId::from_byte_array([1; 32]);
     let program = ContractProgram::new(args()).as_ref().clone();
-    let mut tx = FinalTransaction::new();
+    let mut tx = DraftTransaction::new();
     tx.add_program_input(
         PartialInput::new(Utxo::explicit(OutPoint::default(), Script::new(), 1000, asset)),
         ProgramInput::new(Box::new(program), ContractWitness::default()),
@@ -11017,9 +11017,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 Use `simplex init NAME --target bitcoin` for Bitcoin or `simplex init NAME --target elements` for Liquid. Keep the corresponding `target = "bitcoin"` or `target = "elements"` in the `[project]` section of `Simplex.toml`. Omitting it selects Elements. Rebuild bindings after a target change.
 
-In Simplex 0.4.0, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
+In Simplex 0.4.1, enable `"imports"` in `[build].unstable_features` for modules and standard library imports. Add `"enums"` or `"raw_hash"` to the same list if the contract uses those features. The fixture enables all features internally, so also run `simplex build` to check the project settings.
 
-`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.0"` under `[dependencies]` for Simplex 0.4.0. Set the target explicitly in `Simplex.toml` and use the testing workflow for that chain. Offline builds need cached dependencies.
+`simplex init NAME` creates the crate `simplex_NAME`, with `pub mod artifacts;` already in `src/lib.rs`. If the crates.io lookup fails, create a Rust 2024 library named `simplex_NAME` with that same `src/lib.rs`, create `simf/` and `tests/`, and set `smplx-std = "=0.4.1"` under `[dependencies]` for Simplex 0.4.1. Set the target explicitly in `Simplex.toml` and use the testing workflow for that chain. Offline builds need cached dependencies.
 
 `simplex build` compiles every file that has a `fn main`, and writes `src/artifacts/CONTRACT.rs` and `metadata.json`. It exits nonzero on any error. Errors from `build` have no line numbers; the test fixture reports the same error with file, line and column. A file without `main` is a module and gets no artifact. `IO error: No such file or directory` means no file has a `main`.
 
@@ -11091,6 +11091,15 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 # Sources
 
+- [Simplex 0.4.1](https://github.com/BlockstreamResearch/smplx/releases/tag/v0.4.1)
+  at `1b13e1e65dcb43ecbff7840dc54b6383474c0976`, with `smplx-std` 0.4.1 and
+  SimplicityHL 0.10.0. See the [SDK changes](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/CHANGELOG.md#041)
+  and [CLI version check](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/crates/test/src/context/core.rs#L609-L626).
+- The [packaging workflow](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/.github/workflows/release.yml#L89-L126)
+  selects the Bitcoin indexer at a33e97e1a1fc63fa9c20a116bb92579bbf43b254.
+
+## Earlier sources
+
 - [Simplex 0.4.0 Bitcoin examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/bitcoin) and [Bitcoin test fixtures](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/fixtures/bitcoin/tests)
 
 Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; these URLs record provenance, not a requirement to browse during an offline task.
@@ -11122,14 +11131,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/sim
 
 ## Fund and spend on regtest
 
-The example uses `FinalTransaction` for the skill's pinned Simplex 0.4.0. When using an existing project on [Simplex 0.4.1](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/CHANGELOG.md#041), replace `FinalTransaction` with `DraftTransaction` in the import and constructor, for either target. Run `simplex test` with the matching CLI to generate fresh test configuration: the 0.4.1 SDK rejects configuration generated by an older CLI (`OutdatedCli`).
+Use `DraftTransaction` for both targets on [Simplex 0.4.1](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/CHANGELOG.md#041).
+Projects on 0.4.0 use `FinalTransaction`. Keep the CLI and SDK versions aligned.
+On `OutdatedCli`, run `simplex test` with the matching CLI in a fresh regtest
+project to regenerate configuration. Do not edit the version field by hand.
+
+On Apple silicon, check `file "$(command -v electrs-bitcoin)"` before Bitcoin
+regtest. The Darwin arm64 0.4.1 archive includes an x86_64 Bitcoin indexer.
+If it reports `Bad CPU type in executable`, use an approved compatible runtime
+or a verified native build of that indexer in a project-specific PATH.
+The Elements binary `electrs` serves a different target. A startup failure
+provides no evidence about whether the contract accepts a spend.
 
 `simplex test` uses a local node and indexer by default. For Elements these are `elementsd` and `electrs`. For Bitcoin they are `bitcoind-simplicity` and `electrs-bitcoin`. Use a fresh regtest configuration for local funding.
 
 Add `anyhow = "1"` to `[dependencies]`. Replace the generated `tests/p2pk_test.rs` with this example for the sample `simf/p2pk.simf`. If it already contains unit tests, save this as `tests/spend.rs` instead. **For Bitcoin, change the first import to `simplex::bitcoin`**, keeping the same four names.
 
 ```rust
-use simplex::elements::{FinalTransaction, PartialInput, ProgramInput, TestContext};
+use simplex::elements::{DraftTransaction, PartialInput, ProgramInput, TestContext};
 use simplex::transaction::ProgramSignature;
 use simplex_p2pk::artifacts::p2pk::P2pkProgram;
 use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
@@ -11147,7 +11166,7 @@ fn fund_and_spend(context: &TestContext, public_key: [u8; 32]) -> anyhow::Result
     assert_eq!(utxos.len(), 1);
 
     // Spend: the signer fills witness::SIGNATURE. The remaining value returns to the signer.
-    let mut tx = FinalTransaction::new();
+    let mut tx = DraftTransaction::new();
     tx.add_program_input(
         PartialInput::new(utxos[0].clone()),
         ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
@@ -11284,7 +11303,7 @@ fn signature_covers_every_input() {
 - For a fixed literal you cannot satisfy (a hash, someone's key), replace only that literal in a copy of the source: `SOURCE.replace(...)`. With modules, use `ContractProgram::SOURCE`, the flattened source.
 - Test helpers alone: `Spend::new("use crate::lib::math::f; fn main() { ... }")`.
 
-Simplex 0.4.0 also provides `simplex test --unit` and `#[simplex::unit]` for testing a library function through a mock Simplicity program with `TestContext<UnitMode>`. Use that path for isolated helper behavior; keep the `Spend` fixture above for full contract acceptance and rejection against a transaction environment.
+Simplex 0.4.1 also provides `simplex test --unit` and `#[simplex::unit]` for testing a library function through a mock Simplicity program with `TestContext<UnitMode>`. Use that path for isolated helper behavior; keep the `Spend` fixture above for full contract acceptance and rejection against a transaction environment.
 
 Cover each authorized path at its exact boundary, one rejection per requirement, and acceptance when something the request does not restrict changes. Never leave an acceptance test ignored: without it the contract is unverified.
 

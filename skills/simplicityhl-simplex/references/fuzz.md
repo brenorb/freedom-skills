@@ -21,7 +21,7 @@ fn main() {
 
 ```rust
 use simplex::elements::{
-    AssetId, FinalTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
+    AssetId, DraftTransaction, FuzzCase, FuzzMode, OutPoint, PartialInput, PartialOutput,
     ProgramInput, Scenario, Script, TestContext, Utxo,
 };
 use simplex::fuzz::{Expect, Mutations};
@@ -37,7 +37,7 @@ fn scenario(context: &TestContext<FuzzMode>, fee: u64) -> Scenario {
     let args = move || ContractArguments { owner, max_fee: MAX_FEE };
     let asset = AssetId::from_byte_array([1; 32]);
     let program = ContractProgram::new(args()).as_ref().clone();
-    let mut tx = FinalTransaction::new();
+    let mut tx = DraftTransaction::new();
     tx.add_program_input(
         PartialInput::new(Utxo::explicit(OutPoint::default(), Script::new(), 1000, asset)),
         ProgramInput::new(Box::new(program), ContractWitness::default()),
