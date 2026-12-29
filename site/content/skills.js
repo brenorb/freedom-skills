@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -172,6 +172,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
+    },
+    {
+      "slug": "hodl-hodl",
+      "name": "Hodl Hodl",
+      "category": "money",
+      "summary": "Inspect currently listed BTC offers with exact payment method identifiers.",
+      "tagline": "Check public Bitcoin offers for your fiat amount and payment method.",
+      "example_prompt": "Can I buy R$500 of BTC with Pix on Hodl Hodl?",
+      "tool": "Hodl Hodl public API v1",
+      "upstream": "https://hodlhodl.com/api/docs",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/hodl-hodl"
     },
     {
       "slug": "rampart-hook-configurator",
