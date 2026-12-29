@@ -1,0 +1,4 @@
+http_bind_addr = "127.0.0.1:3340"
+enable_metrics = false
+enable_quic_addr_discovery = false
+relay_urls = ["http://localhost:3340"]
