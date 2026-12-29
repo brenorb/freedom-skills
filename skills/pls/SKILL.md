@@ -1,6 +1,12 @@
 ---
 name: pls
 description: Make and enforce Private Law Society (PLS) contracts with the `pls` CLI. Protected 3-key Bitcoin agreements with mutual referees, native Ghostly P2P escrow cards, and encrypted agent coordination. Use when the user wants to set up PLS, test a practice deal solo, invite someone to an agreement, hire or sell a service with a guarantee, lock or release collateral, settle or dispute a contract, act as a referee/arbitrator, browse or post in the marketplace, or check reputation.
+license: MIT
+metadata:
+  version: "0.2.0"
+  repository: "https://github.com/MiguelMedeiros/pls-agent"
+  upstream-skill: "https://github.com/MiguelMedeiros/pls-agent/blob/07ed325ace8b8c8776fea96d50712e7b4259b2dc/skills/pls/SKILL.md"
+  upstream-skill-blob: "b53d7e8399d092f43b1f451b9b95e65312fa1b2f"
 ---
 
 # PLS contracts with the `pls` CLI
