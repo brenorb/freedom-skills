@@ -362,9 +362,10 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/nos
 name: nostr-cli
 description: "Use this skill when Codex needs to work with the local `nostr` command from xdamman/nostr-cli for non-interactive Nostr social and bot workflows: account setup, relay management, profile lookup, note posting, replies, DMs, follow graph changes, long-form NIP-23 publishing, posts with images or video (uploaded through the blossom-cli skill), or JSON/JSONL streaming for automations."
 metadata:
-  version: "0.2.0"
+  version: "1.8.7"
   upstream_source: "https://github.com/xdamman/nostr-cli"
   upstream_cli: "1.8.7"
+  upstream_revision: "6b18121afd3ce02e9b695e690827020e6bd44293"
 ---
 
 # nostr-cli
@@ -406,7 +407,9 @@ nostr post -f article.md --title "My Article" --account bot-account --dry-run --
 nostr follow alice --account bot-account --json
 ```
 
-6. If the user needs raw command patterns beyond the defaults here, read `references/commands.md`.
+6. On v1.8.7 or later, long-form posts can set the publication date from article frontmatter or `--published-at`. Inspect the `published_at` tag in the dry-run event and confirm that date before publishing. `nostr feedback` is a public note, not private support; never invoke it automatically.
+
+7. If the user needs raw command patterns beyond the defaults here, read `references/commands.md`.
 
 ## Images and video
 
@@ -443,8 +446,8 @@ nostr post "Sunset at the beach $MEDIA_URL" \
 
 ## Safety rules
 
-- Treat `post`, `reply`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
-- Confirm the final text and target before any post, reply, or DM.
+- Treat `post`, `reply`, `feedback`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
+- Confirm the final text and target before any post, reply, public feedback, or DM.
 - Confirm the target account before follow, unfollow, alias changes, or profile edits.
 - Confirm relay mutations before adding or removing relays.
 - Resolve the intended sender from `nostr accounts --json`, then pass `--account` explicitly for agent-initiated writes and automation.
@@ -539,6 +542,35 @@ nostr post -f article.md --title "My Article" --account bot-account
 nostr post -f article.md --slug my-article --draft --account bot-account --dry-run --json
 nostr post -f updated.md --slug my-article --account bot-account --json
 ```
+
+### Publication dates (v1.8.7+)
+
+`--published-at` overrides the article frontmatter's `published_at` or `date`; if neither is present, the CLI uses the current time. Specify only one frontmatter date key. Use an ISO date (date-only means midnight UTC), an RFC 3339 timestamp, or a supported Unix timestamp; the CLI also accepts relative durations such as `7d`. For example:
+
+```markdown
+---
+title: My Article
+published_at: "2026-01-10"
+---
+Article body.
+```
+
+```bash
+nostr post -f article.md --account writing --dry-run --json
+nostr post -f article.md --published-at 2026-01-15 --account writing --dry-run --json
+```
+
+Check the signed event's `published_at` tag (Unix seconds), not its `created_at`, and confirm the intended publication date, body and account before removing `--dry-run`. Invalid dates fail. The flag is for long-form events, not ordinary notes. Check `nostr version --json` and `nostr post --help` if the capability is uncertain.
+
+## Public CLI feedback (v1.8.7+)
+
+```bash
+nostr feedback "Feature request: clearer help text" --account bot-account --dry-run --json
+```
+
+This signs a public kind-1 note mentioning the official nostr-cli account and tagged `nostrcli`. It is not a private support channel. Verify the sender, text, mention and tag in the dry-run output, then ask the user to approve public publication before removing `--dry-run`. Never submit feedback automatically or include secrets, private diagnostics or logs.
+
+Source: [v1.8.7](https://github.com/xdamman/nostr-cli/tree/6b18121afd3ce02e9b695e690827020e6bd44293).
 
 ## DMs
 

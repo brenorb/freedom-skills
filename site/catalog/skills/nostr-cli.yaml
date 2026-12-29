@@ -9,6 +9,7 @@ summary: Nostr account setup, relay management, profiles, posts, replies, DMs, f
 readme: Nostr account setup, relay management, profiles, posts, replies, DMs, follows, and long-form publishing.
 tool: nostr (xdamman/nostr-cli)
 upstream: https://github.com/xdamman/nostr-cli
+version_source: {tool: "1.8.7"}
 example_prompt: "Publish article.md as a long-form Nostr post from my writing account."
 what_for: Post notes, replies, DMs and long-form articles on Nostr from the terminal, manage follows and
   relays, and stream events as JSON for bots.
