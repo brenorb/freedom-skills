@@ -65,6 +65,7 @@ class Case:
         (self.src / "bundle/.git/HEAD").write_bytes(b"ref: refs/heads/disposable-test\n")
         (self.src / "bundle/nested/unicode-ç.txt").write_text("Croc unattended transfer\n", encoding="utf-8")
         (self.src / "bundle/empty.txt").touch()
+        (self.src / "bundle/duplicate.bin").write_bytes((self.src / "payload.bin").read_bytes())
         self.port = self.free_ports()
         self.relay = f"127.0.0.1:{self.port}"
         self.common = [binary, "--relay", self.relay, "--no-update-check", "--disable-clipboard"]
@@ -319,6 +320,46 @@ def run_case(name, case):
         assert sender.wait(timeout=5) != 0
         assert not list(case.dst.iterdir())
         return {"sender_rejected_escape": True, "destination_untouched": True}
+    if name == "helper_interrupted":
+        # An unattended retry may never overwrite the partial destination.
+        payload = case.src / "payload.bin"
+        payload.write_bytes(secrets.token_bytes(4 * 1024 * 1024))
+        sender = case.start(case.common + ["--yes", "--ignore-stdin", "--no-compress",
+                            "--throttleUpload", "512k", "send", "--no-local", "--transport",
+                            "relay", "--", str(payload)], "throttled")
+        time.sleep(.5)
+        receiver = case.receive(helper=True)
+        deadline = time.monotonic() + 6
+        while not any(case.dst.iterdir()):
+            assert time.monotonic() < deadline
+            time.sleep(.02)
+        sender.terminate()
+        sender.wait(timeout=5)
+        assert receiver.wait(timeout=12) != 0
+        before = manifest(case.dst)
+        if before:
+            assert before != {"payload.bin": manifest(case.src)["payload.bin"]}
+            assert case.receive(helper=True).wait(timeout=4) != 0
+            assert manifest(case.dst) == before
+        case.safe_output()
+        case.dst = case.root / "fresh destination"
+        case.dst.mkdir()
+        case.env["CROC_SECRET"] = case.secret = secrets.token_hex(24)
+        retry, received = case.send(helper=True), case.receive(helper=True)
+        assert received.wait(timeout=20) == retry.wait(timeout=10) == 0
+        assert manifest(case.src) == manifest(case.dst)
+        return {"fresh_retry_verified": True, "partial_preserved": bool(before),
+                "sanitized_output": case.safe_output()}
+    if name == "helper_parallel_room":
+        # Leave one sender waiting for a peer while another room transfers.
+        waiting = case.start(case.helper("send", str(case.src / "payload.bin")), "waiting")
+        time.sleep(.5)
+        case.env["CROC_SECRET"] = case.secret = secrets.token_hex(24)
+        sender, receiver = case.send(helper=True), case.receive(helper=True)
+        assert receiver.wait(timeout=6) == sender.wait(timeout=5) == 0
+        assert manifest(case.src) == manifest(case.dst)
+        assert waiting.poll() is None and waiting.wait(timeout=10) != 0
+        return {"independent_room_verified": True, "sanitized_output": case.safe_output()}
     if name == "helper_ignores_saved_config":
         remembered = case.start(case.common + ["--yes", "--remember", "--out", str(case.dst)], "remember")
         deadline = time.monotonic() + 3
@@ -366,10 +407,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--croc", required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--expected-version", choices=("11.7.2", "11.7.5"), default="11.7.2")
+    parser.add_argument("--deny-links", action="store_true",
+                        help="Run the duplicate fixture under an external hard-link restriction")
     args = parser.parse_args()
     binary = str(Path(args.croc).resolve())
     version = subprocess.check_output([binary, "--version"], text=True).strip()
-    assert version == "croc version 11.7.2", version
+    assert version == f"croc version {args.expected_version}", version
     report = {"version": version, "platform": platform.platform(), "binary_sha256": sha(Path(binary).read_bytes()),
               "helper_sha256": sha(HELPER.read_bytes()), "transport": "loopback relay; sender --no-local --transport relay",
               "terminal": "All transfer children assert isatty(0/1/2)=false and /dev/tty cannot open",
@@ -378,9 +422,20 @@ def main():
              "helper_piped_stdin_ignored", "control_missing_ignore_stdin",
              "control_missing_yes", "helper_missing_secret", "helper_conflicting_store_token", "helper_nonempty_destination",
              "direct_symlinks", "helper_symlinks", "direct_zip_symlinks", "control_escaping_symlink",
-             "helper_wrong_secret", "helper_timeout", "helper_sigterm_cleanup", "helper_ignores_saved_config")
+             "helper_wrong_secret", "helper_timeout", "helper_sigterm_cleanup", "helper_ignores_saved_config",
+             "helper_interrupted", "helper_parallel_room")
     failed = False
     with tempfile.TemporaryDirectory(prefix="croc-e2e-") as temporary:
+        if args.deny_links:
+            source = Path(temporary) / "probe"
+            source.touch()
+            try:
+                os.link(source, source.with_name("copy"))
+            except PermissionError:
+                report["hard_links_denied"] = True
+            else:
+                raise AssertionError("hard links available in negative fixture")
+            names = ("helper_files_and_folder",)
         for name in names:
             root = Path(temporary) / name; root.mkdir()
             case = None
