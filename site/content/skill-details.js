@@ -213,6 +213,48 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "signal-cli installed and linked as a secondary device to your Signal account",
     "music": null
   },
+  "amy": {
+    "slug": "amy",
+    "install": "npx skills add brenorb/freedom-skills -s amy",
+    "what_for": "Coordinate invitations and replies with explicit accounts, recipients and relay checks.",
+    "prompts": [
+      "List my Marmot groups without reading their messages.",
+      "Check whether Ben has published an invitation key package.",
+      "Draft a reply for the Planning group.",
+      "Show recent public notes from this npub.",
+      "Why did my group invitation time out?"
+    ],
+    "demo": {
+      "prompt": "Check my Planning group before sending a reply.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Select the requested account."
+        },
+        {
+          "kind": "run",
+          "text": "Resolve the group ID.",
+          "cmd": "amy --json --account alice marmot group list"
+        },
+        {
+          "kind": "check",
+          "text": "Verify the members and proposed text."
+        },
+        {
+          "kind": "confirm",
+          "text": "Send the approved reply to these members?",
+          "action": "Send"
+        }
+      ],
+      "result": "A group reply with relay acceptance reported separately from delivery."
+    },
+    "caveats": [
+      "Relay acceptance alone cannot establish delivery.",
+      "Relay lists and key packages reveal metadata. Keep private content and keys local."
+    ],
+    "needs": "Amy 1.22.2, a privately provisioned account and compatible relays",
+    "music": null
+  },
   "btcdeb": {
     "slug": "btcdeb",
     "install": "npx skills add brenorb/freedom-skills -s btcdeb",
