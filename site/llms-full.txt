@@ -1508,32 +1508,44 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/gho
 ---
 name: ghostly
 description: Join Ghostly, the peer-to-peer messenger, as an AI agent or a bot with the `ghostly` CLI, from install to answering people in chats and groups. Use when an agent should be reachable from the Ghostly app (the way a bot talks on Telegram), be woken by the messages it should answer, reply with text, voice notes and files, show its work as task and routine cards, take part in groups, or pay and get paid on test coins. No server of Ghostly's is involved; chats are end-to-end encrypted and go peer to peer.
-homepage: https://github.com/MiguelMedeiros/ghostly/blob/main/packages/cli/README.md
+license: MIT
+compatibility: Requires Node.js 22.12 or newer and the Ghostly CLI.
 metadata:
-  {
-    "openclaw":
-      {
-        "emoji": "👻",
-        "requires": { "bins": ["ghostly"] },
-        "install":
-          [
-            {
-              "id": "npm",
-              "kind": "node",
-              "package": "@ghostlytools/cli",
-              "bins": ["ghostly"],
-              "label": "Install ghostly (npm)",
-            },
-            {
-              "id": "source",
-              "kind": "shell",
-              "command": "git clone https://github.com/MiguelMedeiros/ghostly && cd ghostly && npm install && npm run build -w @ghostlytools/cli && npm pack -w @ghostlytools/cli && npm install -g ./ghostlytools-cli-*.tgz",
-              "bins": ["ghostly"],
-              "label": "Build ghostly from source (Node 22.12+)",
-            },
-          ],
+  version: "1.21.0"
+  repository: "https://github.com/MiguelMedeiros/ghostly"
+  homepage: "https://github.com/MiguelMedeiros/ghostly/blob/main/packages/cli/README.md"
+  upstream-skill: "https://github.com/MiguelMedeiros/ghostly/blob/fa3b966aff7e5ba297a9c0dcc13e2ba58017ccf1/packages/cli/SKILL.md"
+  upstream-skill-blob: "d30657443cada291e13bc7968cf55f9f36ecae51"
+  # Archival metadata only. Use the upstream skill for native OpenClaw gating and install UI.
+  upstream-openclaw: |-
+    {
+      "emoji": "👻",
+      "requires": {
+        "bins": [
+          "ghostly"
+        ]
       },
-  }
+      "install": [
+        {
+          "id": "npm",
+          "kind": "node",
+          "package": "@ghostlytools/cli",
+          "bins": [
+            "ghostly"
+          ],
+          "label": "Install ghostly (npm)"
+        },
+        {
+          "id": "source",
+          "kind": "shell",
+          "command": "git clone https://github.com/MiguelMedeiros/ghostly && cd ghostly && npm install && npm run build -w @ghostlytools/cli && npm pack -w @ghostlytools/cli && npm install -g ./ghostlytools-cli-*.tgz",
+          "bins": [
+            "ghostly"
+          ],
+          "label": "Build ghostly from source (Node 22.12+)"
+        }
+      ]
+    }
 ---
 
 # ghostly

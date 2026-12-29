@@ -6,6 +6,8 @@ summary: Use the official Ghostly CLI for chats, files, and status cards from a 
 readme: Peer-to-peer messaging, files, and agent status cards through the Ghostly CLI.
 tool: Ghostly CLI
 upstream: https://github.com/MiguelMedeiros/ghostly
+version_source:
+  tool: "1.21.0"
 example_prompt: "Check whether my dedicated Ghostly agent is online, without sending a message."
 what_for: Use a dedicated Ghostly profile to communicate with contacts and keep track of agent work.
 needs: Node.js 22.12 or newer, Ghostly CLI, and a dedicated profile
