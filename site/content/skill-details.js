@@ -578,6 +578,46 @@ window.FREEDOM_SKILL_DETAILS = {
     "needs": "Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers",
     "music": null
   },
+  "bisq": {
+    "slug": "bisq",
+    "install": "npx skills add brenorb/freedom-skills -s bisq",
+    "what_for": "Review local offer prices and limits without sharing daemon credentials.",
+    "prompts": [
+      "Which offers in this export fit R$500 via Pix?",
+      "Can I sell BTC for 200 EUR in this snapshot?",
+      "Explain why my node might show no matches."
+    ],
+    "demo": {
+      "prompt": "Check my local Bisq offers for R$500 via Pix.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Match a purchase against maker sell offers."
+        },
+        {
+          "kind": "run",
+          "text": "Filter only the provided file.",
+          "cmd": "python3 inspect_offers.py \"/path/to/offers.json\" buy BRL 500 PIX"
+        },
+        {
+          "kind": "check",
+          "text": "Report the observation time and any visibility limits."
+        },
+        {
+          "kind": "confirm",
+          "text": "Compare all payment methods in this snapshot?",
+          "action": "Compare"
+        }
+      ],
+      "result": "A local list of potential matches with prices and limits."
+    },
+    "caveats": [
+      "Coverage depends on payment methods configured on the exporting node.",
+      "No daemon access or trades. Fiat limits are rounded to whole units."
+    ],
+    "needs": "A recent sanitized Bisq 1.10.13 offer snapshot and Python 3.10+",
+    "music": null
+  },
   "rampart-hook-configurator": {
     "slug": "rampart-hook-configurator",
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",
