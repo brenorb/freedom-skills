@@ -6,6 +6,7 @@
 # https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf
 # https://docs.simplicity-lang.org/documentation/timelocks/
 category: developer
+version_source: {tool: "0.4.0"}
 order: 20
 name: SimplicityHL with Simplex
 tagline: Write and test SimplicityHL contracts for Liquid and Bitcoin regtest.

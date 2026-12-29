@@ -762,6 +762,45 @@
     "needs": "uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans",
     "music": null
   },
+  "oss-forensics": {
+    "slug": "oss-forensics",
+    "install": "npx skills add brenorb/freedom-skills -s oss-forensics",
+    "what_for": "Build a source-backed timeline for suspicious open-source repository or release changes.",
+    "prompts": [
+      "Compare the publishing workflow with the last approved release and show what changed.",
+      "Check whether this release matches the approved source revision and record the evidence gaps."
+    ],
+    "demo": {
+      "prompt": "Compare the publishing workflow with the last approved release and show what changed.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognize a defensive release provenance review."
+        },
+        {
+          "kind": "run",
+          "cmd": "git diff --no-ext-diff --no-textconv --name-status BASE HEAD --",
+          "text": "Compare the two verified source revisions without executing their code."
+        },
+        {
+          "kind": "check",
+          "text": "Match the change with the review, release, and attestation records."
+        },
+        {
+          "kind": "confirm",
+          "text": "Review the redacted timeline and evidence gaps.",
+          "action": "Review"
+        }
+      ],
+      "result": "A redacted timeline that separates confirmed changes from unverified explanations."
+    },
+    "caveats": [
+      "Never executes repository code or attempts to recover hidden or deleted commits.",
+      "Keeps private evidence local and separates observations from hypotheses."
+    ],
+    "needs": "An authorized checkout or repository compare and release records",
+    "music": null
+  },
   "timelock-sh": {
     "slug": "timelock-sh",
     "install": "npx skills add brenorb/freedom-skills -s timelock-sh",
@@ -1359,6 +1398,46 @@
     "needs": "Python 3.7 or later, no dependencies or API keys",
     "music": null
   },
+  "public-records-investigation": {
+    "slug": "public-records-investigation",
+    "install": "npx skills add brenorb/freedom-skills -s public-records-investigation",
+    "what_for": "Trace corporate and procurement records without equating name matches with proof.",
+    "prompts": [
+      "Build an evidence timeline from these fictional company filings and contract notices.",
+      "Show which public records establish control of this organization at the award date.",
+      "Check whether these two company records describe the same legal entity."
+    ],
+    "demo": {
+      "prompt": "Build an evidence timeline from these fictional company filings and contract notices.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Match the question to public-records investigation."
+        },
+        {
+          "kind": "check",
+          "text": "Compare identifiers, jurisdiction, and effective dates across the supplied records."
+        },
+        {
+          "kind": "caveat",
+          "text": "Keep a similar name with a different company number separate."
+        },
+        {
+          "kind": "confirm",
+          "text": "Save the corroborated facts and open questions to an evidence report?",
+          "action": "Save"
+        }
+      ],
+      "result": "A dated timeline with links and unresolved leads kept separate."
+    },
+    "caveats": [
+      "Public registry coverage varies by jurisdiction.",
+      "A name match or offshore listing does not prove identity or misconduct.",
+      "Do not send confidential leads or personal information to external services."
+    ],
+    "needs": "Public or user-supplied records; no CLI or API keys.",
+    "music": null
+  },
   "fast-transcript": {
     "slug": "fast-transcript",
     "install": "npx skills add brenorb/freedom-skills -s fast-transcript",
@@ -1515,6 +1594,46 @@
       "Pictures are https URLs the phone fetches, so only freely licensed ones are used."
     ],
     "needs": "loopky CLI (Linux x86_64 or Apple Silicon macOS) or the hosted Loopky connector; the Loopky app or Pubky Ring to approve sign-in",
+    "music": null
+  },
+  "socratic-tutor": {
+    "slug": "socratic-tutor",
+    "install": "npx skills add brenorb/freedom-skills -s socratic-tutor",
+    "what_for": "Learn independently with a tutor that asks you to reason before giving explanations, tracks demonstrated skills, and revisits earlier material.",
+    "prompts": [
+      "Teach me how to verify a digital signature. Ask one question at a time.",
+      "Tutor me on how to check the provenance of an image. Start with what I know.",
+      "Quiz me on Czech cases and revisit my mistakes later in the session."
+    ],
+    "demo": {
+      "prompt": "Teach me how to verify a digital signature. Ask one question at a time.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognizes your request for a tutoring session."
+        },
+        {
+          "kind": "check",
+          "text": "Asks a few questions about signatures, one at a time."
+        },
+        {
+          "kind": "check",
+          "text": "Maps what you already know and suggests a starting point."
+        },
+        {
+          "kind": "confirm",
+          "text": "Would you like to start with how to choose the right public key?",
+          "action": "Start"
+        }
+      ],
+      "result": "A skill map shows what you can do independently and what still needs practice."
+    },
+    "caveats": [
+      "An explicit request for tutoring is required; one-off questions are answered normally.",
+      "Progress is the agent's assessment of demonstrated answers, not an external credential.",
+      "To resume a course in a different chat, request a save state and bring it to the new session."
+    ],
+    "needs": "An agent that supports Agent Skills; no CLI or account setup required by the skill.",
     "music": null
   },
   "mo-ux-vibedesign-btc": {

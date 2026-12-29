@@ -1,8 +1,10 @@
 import { findMnemonics } from "./bip39.mjs";
 import { base58check, base64, bech, bytesFromGroups, publicKey, scalar, xOnly } from "./encoding.mjs";
 import { EXTENSION_HRPS, findArkNotes, isArkNote, isExtensionAddress } from "./bitcoin-extensions.mjs";
+import { findCredentials } from "./credentials.mjs";
 import { cashuToken, fedimintBase32, fedimintInvite, fedimintNotes } from "./ecash.mjs";
 import { findPayments, isLnurl } from "./payments.mjs";
+import { NAMED, PROVEN, WEAK } from "./strength.mjs";
 
 const PUBLIC_HD = new Set(["0488b21e", "043587cf", "049d7cb2", "04b24746", "0295b43f",
   "02aa7ed3", "044a5262", "045f1cf6", "024289ef", "02575483"]);
@@ -35,6 +37,10 @@ const DEFAULT_ADDRESSES = {
 const BLOB = /(?<![A-Za-z0-9_])(?:cashu[AB][A-Za-z0-9_-]+={0,2}|[fF][eE][dD][iI][mM][iI][nN][tT][0-9a-vA-V]{8,}|(?:cHNidP|cHNldP)[A-Za-z0-9_+/-]+={0,2}|[A-Za-z0-9_+/-]{115,}={0,2})(?![A-Za-z0-9_=])/g;
 const DESCRIPTOR = /(?<![A-Za-z0-9_])(?:pk|pkh|wpkh|sh|wsh|combo|multi|sortedmulti|multi_a|sortedmulti_a|addr|raw|tr|rawtr|sp|ct|elpk|elpkh|elwpkh|elsh|elwsh|eltr|elraw|eladdr|elcombo|elrawtr)\(/g;
 const DESCRIPTOR_HASH = /\b(?:sha256|hash256|ripemd160|hash160|raw|elraw|slip77)\(([a-f0-9]+)\)/gi;
+
+// In a schema, a word or small number under a name such as "seed" is an option.
+export const PLAIN_WORD = /^(?:[a-z_-]{1,12}|\d{1,6})$/i;
+const TYPE_WORD = /^(?:string|integer|number|boolean|object|array|null|bytes|uint\d*|int\d*)$/i;
 
 // Treat a structured credential field as sensitive before parsing any JSON
 // nested in it, even if its value also looks like a public identifier.
@@ -237,15 +243,17 @@ function descriptorSpans(text, add) {
 }
 
 export function discover(text, { field = "", force = false, mask32 = false, known = () => false,
-  addresses = DEFAULT_ADDRESSES } = {}) {
+  addresses = DEFAULT_ADDRESSES, credentials = true } = {}) {
   const spans = [];
-  const add = (start, end, policy = "hidden") => spans.push({ start, end, policy });
+  const add = (start, end, policy = "hidden", strength = PROVEN) => spans.push({ start, end, policy, strength });
   const normalized = field.replace(/[_ -]/g, "");
   if (text && (force || SECRET_FIELD.test(normalized))) {
-    add(0, text.length);
+    // A type such as "integer" can sit under a "seed" key of a schema.
+    add(0, text.length, "hidden", TYPE_WORD.test(text) || text.length < 8 && PLAIN_WORD.test(text) ? WEAK : PLAIN_WORD.test(text) ? NAMED : PROVEN);
     return spans;
   }
-  if (known(text)) add(0, text.length, "unspecified");
+  // Seeing a value again is no new evidence about it.
+  if (known(text)) add(0, text.length, "unspecified", WEAK);
   if (FINGERPRINT_FIELD.test(normalized) && /^[a-f0-9]{8}$/i.test(text)) add(0, text.length, "public");
   for (const match of text.matchAll(HEX_32)) {
     if (mask32 || KEY_FIELD.test(normalized) || known(match[1])) {
@@ -288,5 +296,6 @@ export function discover(text, { field = "", force = false, mask32 = false, know
   findPayments(text, add, token => checksummed(token, addresses) || (isArkNote(token) && "hidden"));
   findArkNotes(text, add);
   findMnemonics(text, add);
+  if (credentials) findCredentials(text, field, spans, add, { literal: credentials === "literal" });
   return spans;
 }

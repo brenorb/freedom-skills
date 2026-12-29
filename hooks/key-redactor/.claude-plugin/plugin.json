@@ -1,0 +1,47 @@
+{
+  "name": "key-redactor",
+  "displayName": "Key Redactor",
+  "version": "0.2.0",
+  "description": "Hide API keys, passwords, seed phrases, addresses and other wallet data from Claude while local tools keep working with public values.",
+  "author": {
+    "name": "Freedom Skills"
+  },
+  "homepage": "https://freedomskills.dev/entry.html?hook=key-redactor",
+  "repository": "https://github.com/brenorb/freedom-skills",
+  "keywords": [
+    "bitcoin",
+    "nostr",
+    "lightning",
+    "privacy",
+    "redaction"
+  ],
+  "userConfig": {
+    "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "What local tools receive. watch-only: public values such as addresses. redact: placeholders only. filter: every original, including secrets. trusted: filtering is off.",
+      "options": [
+        "watch-only",
+        "redact",
+        "filter",
+        "trusted"
+      ],
+      "default": "watch-only"
+    },
+    "mask32": {
+      "type": "boolean",
+      "title": "Mask unlabelled 32-byte hex in filter mode",
+      "description": "Also hide bare SHA-256 hashes and possible raw keys from Claude. watch-only and redact always do this.",
+      "default": false
+    },
+    "restore_tools": {
+      "type": "string",
+      "title": "Extra tools that may receive originals",
+      "description": "Comma-separated exact tool names, for example mcp__wallet__get_balance. Built-in local file and shell tools are always included.",
+      "default": ""
+    }
+  },
+  "engines": {
+    "claude-code": ">=2.1.353"
+  }
+}

@@ -34,6 +34,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 - [Rampart hooks](skills/rampart-hook-configurator/SKILL.md): Install, configure, tune, and verify the paired Rampart hooks for reducing sensitive-data exposure in agent workflows.
 - [Security audit](skills/security-audit/SKILL.md): Cloudflare’s multi-phase codebase security audits with independent verification, coverage tracking, and structured findings.
 - [SkillSpector](skills/skillspector/SKILL.md): Security scans for individual skills or skill repositories before installation.
+- [OSS Forensics](skills/oss-forensics/SKILL.md): Documents repository and release provenance with a minimal, redacted evidence trail.
 - [timelock.sh](skills/timelock-sh/SKILL.md): Time-locking, inspecting, and decrypting files with `timelock.sh`.
 - [Stealth](skills/stealth/SKILL.md): Auditing a Bitcoin wallet's on-chain privacy (address reuse, change detection, input merging, dust) on your own node.
 
@@ -52,12 +53,14 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 ## Research and media
 
 - [Domain intel](skills/domain-intel/SKILL.md): Passive domain reconnaissance, including subdomains, SSL certificates, WHOIS, DNS, and availability checks.
+- [Public-records investigation](skills/public-records-investigation/SKILL.md): Trace corporate ownership and public contracts with a source-backed evidence ledger.
 - [Fast transcript](skills/fast-transcript/SKILL.md): Transcribe and inspect audio and video with the local `fscript` CLI, including local files and supported remote URLs.
 - [Say It](skills/sayit/SKILL.md): Live spoken agent updates and hands-free narration with local Say It text-to-speech on Apple silicon Macs.
 
 ## Self-learning and homeschooling
 
 - [Loopky](skills/loopky/SKILL.md): Spaced-repetition flashcard decks from any topic, Anki imports, language decks with Listen and Speak, stored under the learner's own Pubky key.
+- [Socratic Tutor](skills/socratic-tutor/SKILL.md): Socratic tutoring with diagnostic placement, a skill map, spaced review, and final assessment.
 
 ## Product and developer workflows
 
@@ -79,7 +82,7 @@ Install a skill: `npx skills add brenorb/freedom-skills -s <slug>`. Each SKILL.m
 
 ## Hooks
 
-- [Key Redactor](hooks/key-redactor/README.md): Key Redactor hides recognized wallet data from the model.
+- [Key Redactor](hooks/key-redactor/README.md): Key Redactor hides recognized wallet data, API keys, passwords and tokens from the model.
 - [Rampart Hook Pair](hooks/rampart-pre-send/README.md): Portable pre-send and post-send hooks for running National Design Studio Rampart around hosted LLM calls.
 
 ## Connectors
