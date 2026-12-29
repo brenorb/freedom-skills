@@ -2,6 +2,7 @@
 name: nihao
 description: Nostr identity setup and health-check CLI. Creates a complete Nostr identity (keypair, profile, relay list, lightning address, Cashu wallet) in one command. Audits existing npub health with a 0–8 score. Single Go binary, non-interactive, agent-friendly.
 metadata:
+  version: "0.13.0"
   repository: "https://github.com/dergigi/nihao"
 ---
 
@@ -15,7 +16,7 @@ Source: https://github.com/dergigi/nihao
 
 This skill installs a single Go binary (`nihao`) that:
 
-- **Generates Nostr keypairs** — random Ed25519 key generation via `crypto/rand`
+- **Generates Nostr keypairs** — random key generation for a new Nostr identity
 - **Publishes events** — kind 0 (profile), kind 3 (follows), kind 1 (note), kind 10002 (relay list), kind 10050 (DM relays), kind 17375 (wallet), kind 10019 (nutzap info)
 - **Makes HTTP requests** — NIP-05 verification, LNURL resolution, Cashu mint validation, relay NIP-11 probes, image HEAD checks
 - **Connects to Nostr relays** — WebSocket connections to publish and query events
@@ -26,34 +27,46 @@ It does **not**:
 - Access local files beyond the binary itself
 - Require any accounts, API keys, or KYC
 
-## Prerequisites
+## Build and verify
 
-- **Go 1.21+** — required to compile the binary from source. Check with `go version`.
-  - Install: https://go.dev/dl/ or via your package manager (`brew install go`, `apt install golang`, etc.)
+For an existing installation, run `nihao version`. Stop there for a version
+check. Installing the skill never grants permission to create an identity
+or publish events.
 
-## Install
+For a requested source build, [nihao v0.13.0](https://github.com/dergigi/nihao/blob/5e4d00594300d1844110c694eda10d2097d0e45b/go.mod)
+requires an effective Go toolchain of **1.25 or newer**. Check the local
+version without selecting or downloading a replacement toolchain.
 
-nihao is distributed as source code compiled locally via Go's standard toolchain. No pre-built binaries are downloaded — the code is fetched from GitHub, compiled on your machine, and placed in your `$GOPATH/bin`.
-
-```bash
-go install github.com/dergigi/nihao@latest
+```sh
+GOTOOLCHAIN=local go version
 ```
 
-Verify: `nihao version`
+If this reports Go 1.21 through 1.24, stop before installing. Ask the user
+to select Go 1.25+ or approve an upgrade. With `GOTOOLCHAIN=auto`, Go may
+select another toolchain on PATH or download one. That can fail offline
+or under a restricted proxy. Never change the user's persistent Go settings.
 
-The source is fully auditable at https://github.com/dergigi/nihao.
+After approval, use an empty, user-selected absolute output directory.
+The following POSIX shell example keeps the binary off the normal PATH.
+Go may need network access for source modules.
 
-## On Install
-
-When an agent installs this skill:
-
-### Step 1: Install Binary
-
-```bash
-go install github.com/dergigi/nihao@latest
+```sh
+GOBIN="/absolute/path/to/empty-directory"
+GOTOOLCHAIN=local GOBIN="$GOBIN" go install github.com/dergigi/nihao@v0.13.0 &&
+  "$GOBIN/nihao" version
 ```
 
-### Step 2: Create Identity
+Expect `nihao v0.13.0`. In PowerShell, set the process environment variables
+`$env:GOTOOLCHAIN` and `$env:GOBIN` in a temporary session, then run the same
+Go commands. After a successful build, run `& "$env:GOBIN/nihao.exe" version`.
+Use the verified executable path for subsequent commands.
+
+## Identity setup
+
+Only after an explicit request to generate keys and publish the identity,
+confirm where to store the private key. Keep it out of logs and chat.
+
+### Step 1: Create Identity
 
 ```bash
 nihao --bot --name "<AGENT_NAME>" --about "<AGENT_BIO>" --nsec-file ./nsec.key --json --quiet
@@ -63,14 +76,14 @@ This generates a keypair, publishes the identity, and securely writes the nsec t
 
 **⚠️ The nsec cannot be recovered if lost.** Always use `--nsec-file` or `--nsec-cmd` to persist it securely.
 
-### Step 3: Report to User
+### Step 2: Report to User
 
 Tell the user:
 - Their agent's **npub**
 - Their agent's **lightning address** (default: `<npub>@npub.cash`)
 - Remind them to **back up the nsec**
 
-### Step 4: (Optional) Follow Owner
+### Step 3: (Optional) Follow Owner
 
 If the user provides their npub, the agent should follow them. nihao doesn't handle follows of specific npubs — use `nak` or another tool for that.
 
