@@ -8556,6 +8556,8 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/fas
 ---
 name: fast-transcript
 description: Use this skill when the user wants to transcribe or inspect audio or video with fast-transcript via `fscript`, including local files and remote URLs such as social media links. It can also do diarization.
+metadata:
+  version: "1.3.0"
 ---
 
 # fast-transcript
@@ -8583,8 +8585,13 @@ fscript "<media-or-url>" --stdout --text=plain
 3. If you need speaker attribution, use diarization:
 
 ```bash
-fscript "<media-or-url>" --stdout
+fscript "<media-or-url>" --stdout --diarize coreml
 ```
+
+Explicit mode surfaces a missing helper. Plain output after a no-speech
+warning contains no speaker evidence. Never infer a person from a cluster ID.
+For a known count add `--num-speakers N` only to CoreML. This constrains
+clustering and cannot verify how many people spoke.
 
 4. Read the transcript, answer the user, and only keep the transcript on disk when it helps with follow-up work.
 
@@ -8619,6 +8626,25 @@ uv tool install fscript
 ```
 
 First use downloads the ASR model automatically. Remote URLs also rely on `yt-dlp`, so make sure `yt-dlp` is on `PATH` or available via `uvx yt-dlp`.
+
+## Interpreting speaker output
+
+Check the actual helper path, including `FSCRIPT_DIARIZATION_BINARY` and
+bundled helpers, before comparing runs. Capture the fscript version, helper
+revision, backend, model and flags. A Homebrew formula alone does not identify
+the executable selected at runtime.
+
+The [0.18.2 helper](https://github.com/FluidInference/FluidAudio/tree/e396cf780c4abf8e395087467c0585d3b0d17f68)
+preserves simultaneous intervals by default in offline mode. The adapter
+retains one label per transcript segment by summed temporal overlap. Equal
+totals select the lexicographically last label. Overlap, ties, silence and
+padded final windows merit a listening check before attributing a quote.
+A single label cannot rule out another voice. Leave uncertain quotes unattributed.
+
+Higher offline AHC cut distances merge more clusters in that helper.
+The `fscript` 1.3.0 `--threshold` option belongs to `lseend-dihard3`
+and does not expose the CoreML AHC setting. Avoid translating thresholds
+between models. The older 0.15.2 helper predates these offline fixes.
 
 ## When to use diarization
 
