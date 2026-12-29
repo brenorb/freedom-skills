@@ -5,10 +5,9 @@ Read this file only when the user needs raw `gip` and `git+pear://` command patt
 ## Inspect local setup
 
 ```bash
-command -v bare
 command -v gip
 command -v git-remote-git+pear
-gip list --json
+gip --no-updates list --json
 ```
 
 ## Create a new P2P repo
@@ -21,7 +20,7 @@ gip new my-repo
 
 ```bash
 gip list
-gip list --json
+gip --no-updates list --json
 ```
 
 ## Add a Gip remote to a Git checkout
@@ -34,10 +33,10 @@ git remote -v
 ## Push, fetch, and clone
 
 ```bash
-git push origin main
-git fetch origin
-git clone git+pear://<key>/my-repo
-git push origin --delete old-branch
+GIP_NO_UPDATES=1 git push origin main
+GIP_NO_UPDATES=1 git fetch origin
+GIP_NO_UPDATES=1 git clone git+pear://<key>/my-repo
+GIP_NO_UPDATES=1 git push origin --delete old-branch
 ```
 
 ## Mirror a remote into local Gip storage
@@ -51,7 +50,7 @@ Use this when the user wants local caching or reseeding without treating the rep
 ## Seed locally known Gip repos
 
 ```bash
-gip seed
+gip --no-updates seed
 ```
 
 ## Show the local public key
