@@ -39,11 +39,30 @@ jobs:
           grep " $archive\$" SHA256SUMS | sha256sum --check
           tar xzf "$archive"
           echo "$PWD/bitcoin-${BITCOIN_CORE_VERSION}/bin" >> "$GITHUB_PATH"
+      # Reuse compilation within this PR, never the installed tools or regtest data.
+      # The upstream project has no lockfile. Cargo still resolves dependencies
+      # and installs both binaries from the documented command on every run.
+      - name: Identify the Rust toolchain
+        id: rust
+        run: echo "version=$(rustc -V)-$(cargo -V)" >> "$GITHUB_OUTPUT"
+      - name: Cache Stealth compilation
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/stealth-target
+          key: stealth-${{ github.event.pull_request.number }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.version }}-${{ env.STEALTH_REV }}-${{ hashFiles('skills/stealth/SKILL.md', '.github/workflows/test-stealth.yml') }}
       - name: Install Stealth with the SKILL.md line, pinned to the tested commit
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/stealth-target
         run: |
           set -euo pipefail
           line=$(sed -n '/^## Install/,/^## /p' skills/stealth/SKILL.md | grep '^cargo install ')
           test "$(printf '%s\n' "$line" | wc -l)" -eq 1
           eval "$line --rev $STEALTH_REV"
       - name: Run SKILL.md commands against a regtest node
-        run: uv run --with pytest python -m pytest tests/stealth -v
+        run: |
+          set -euo pipefail
+          # The suite allows local skips when tools are missing. CI must run it.
+          for tool in bitcoind bitcoin-cli stealth-cli stealth-api curl jq; do
+            command -v "$tool"
+          done
+          uv run --with pytest python -m pytest tests/stealth -v
