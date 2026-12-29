@@ -204,7 +204,7 @@ name: bitchat
 description: Use this skill when the user wants to install or operate the BitChat CLI for Bluetooth mesh chat, background receiving, public messages, direct messages, files, geohash/Nostr channels, geohash DMs, location lookup, or local diagnostics.
 compatibility: Requires the bitchat CLI; Bluetooth LE is needed for mesh workflows and network access is needed for Nostr/geohash workflows.
 metadata:
-  version: "0.1.0"
+  version: "0.1.0+s1"
   repository: "https://github.com/brenorb/bitchat-cli"
 ---
 
@@ -297,6 +297,20 @@ bitchat geo lookup "place name"
 ```
 
 ## Geohash DMs and location notes
+
+Before sending or starting a listener that can send automatic receipts,
+confirm whether the user needs separation from their mesh identity.
+Older builds embed the stable mesh ID inside geohash DMs and acknowledgements.
+The recipient can associate these personas even when the message is encrypted.
+
+For that separation, require the [tested CLI revision](https://github.com/brenorb/bitchat-cli/commit/4f010634a3c37866cb726c34005245a6ff16226e)
+or a build verified to include the same change. The version string 0.1.0
+alone is insufficient. Stop if the installed build cannot be verified.
+Do not install a development branch without permission. The change follows
+[upstream #1718](https://github.com/permissionlesstech/bitchat/pull/1718):
+recipient-less messages and receipts carry a new random eight-byte sender
+per envelope. Addressed favorites still carry mesh IDs. Location, timing and
+repeated use of a geohash key can still link activity.
 
 Geohash-scoped DMs are separate from normal mesh DMs:
 
