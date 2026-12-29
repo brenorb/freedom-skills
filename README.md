@@ -130,11 +130,14 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 <!-- skills:end -->
 
 The Napplet guidance is adapted from [`napplet/web`](https://github.com/napplet/web/tree/6c4dafd20142cade5a51ae049beecfef7c8f7c2e/skills)
-at upstream commit `6c4dafd20142cade5a51ae049beecfef7c8f7c2e` (CLI `0.13.0`,
-SDK `0.30.0`). Each canonical skill records its source and license in
-frontmatter. Freedom Skills uses its own `0.2.0` version and retains project
-metadata. Do not use unmerged upstream proposal APIs as implementation
-dependencies.
+at upstream commit `6c4dafd20142cade5a51ae049beecfef7c8f7c2e`.
+That commit identifies the import. All ten skill headers describe the
+[CLI 0.16.0 source](https://github.com/napplet/web/tree/6e0a5d0b0ec60f383a3ec996be31c63d1a2bd305/packages/cli)
+and [SDK 0.39.1](https://github.com/napplet/web/tree/4b81cd2db09a656707b845c7f6947786d0c0245a/packages/sdk)
+guidance. A source tag alone does not guarantee an npm CLI release.
+The SDK skill tracks `0.39.1`. The other nine local adaptations remain at
+`0.2.2`. Check each header for provenance and license. Do not use unmerged
+upstream proposal APIs as implementation dependencies.
 
 ## Connectors
 
