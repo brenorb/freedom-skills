@@ -1,5 +1,6 @@
 # Website and README card for skills/mdk-l402-api/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+version_source: {tool: "0.22.0"}
 category: money
 order: 20
 name: Paid APIs (L402)

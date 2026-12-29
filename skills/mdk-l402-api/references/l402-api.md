@@ -18,20 +18,52 @@ export const GET = withPayment(
 );
 ```
 
-## Express Route
+## Express GET route
+
+Use this with your existing Express app and a configured Money Dev Kit server.
+The payment handler expects a Fetch request and returns a Fetch response.
+Forward the status, challenge headers and bytes even on a 402. This example
+buffers small responses and handles GET only. A POST adapter must explicitly
+handle and test request bodies.
 
 ```ts
+import type { RequestHandler } from "express";
 import { withPayment } from "@moneydevkit/replit/server/express";
 
-const handler = async (req: Request) => {
-  return Response.json({ content: "Premium data" });
-};
+function paidGet(handler: (request: Request) => Promise<Response>): RequestHandler {
+  return async (req, res, next) => {
+    try {
+      const headers = new Headers();
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (Array.isArray(value)) {
+          for (const part of value) headers.append(key, part);
+        } else if (value !== undefined) {
+          headers.set(key, value);
+        }
+      }
+      const url = `${req.protocol}://${req.get("host")}${req.originalUrl}`;
+      const response = await handler(new Request(url, { method: req.method, headers }));
+      const bytes = Buffer.from(await response.arrayBuffer());
+      response.headers.forEach((value, key) => {
+        if (key !== "set-cookie") res.setHeader(key, value);
+      });
+      const cookies = response.headers.getSetCookie();
+      if (cookies.length) res.setHeader("Set-Cookie", cookies);
+      res.status(response.status).end(bytes);
+    } catch (error) {
+      next(error);
+    }
+  };
+}
 
-app.get("/api/premium", withPayment(
+const paidHandler = withPayment(
   { amount: 100, currency: "SAT" },
-  handler,
-));
+  async () => Response.json({ content: "Premium data" }),
+);
+app.get("/api/premium", paidGet(paidHandler));
 ```
+
+Use Node.js 22 or later for the built-in Fetch APIs in this example.
 
 ## Dynamic Pricing
 
