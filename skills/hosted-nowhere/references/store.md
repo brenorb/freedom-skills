@@ -58,19 +58,18 @@ timeout: reconcile using the receipt/event ID, seller retrieval, and buyer conta
 ## Seller operations
 
 ```sh
-npx --yes nowhere-cli store orders "$SITE_URL" --secret "$SELLER_SECRET" --json --relay "$RELAY"
-npx --yes nowhere-cli store orders "$SITE_URL" --secret "$SELLER_SECRET" --csv --relay "$RELAY"
-npx --yes nowhere-cli store receipt decrypt --input receipt.json --secret "$SELLER_SECRET" --json
-npx --yes nowhere-cli store verify "$SITE_URL" --input receipt.json --secret "$SELLER_SECRET" --json
-npx --yes nowhere-cli store status publish "$SITE_URL" --input status-input.json --secret "$SELLER_SECRET" --json --relay "$RELAY" > status.json
+npx --yes nowhere-cli store orders "$SITE_URL" --use-signer --json --relay "$RELAY"
+npx --yes nowhere-cli store orders "$SITE_URL" --use-signer --csv --relay "$RELAY"
+npx --yes nowhere-cli store receipt decrypt --input receipt.json --use-signer --json
+npx --yes nowhere-cli store verify "$SITE_URL" --input receipt.json --use-signer --json
+npx --yes nowhere-cli store status publish "$SITE_URL" --input status-input.json --use-signer --json --relay "$RELAY" > status.json
 npx --yes nowhere-cli store status fetch "$SITE_URL" --json --relay "$RELAY"
 ```
 
 `status-input.json` contains the stock/notice input; `status.json` captures the
 publication response. Status input may contain `items`, `variants`, `low`, `notice`, `closed`, or
 `redirect`; inspect existing state and targeted CLI help before changing it.
-Use an existing remote signer via `--use-signer` instead of `--secret` when
-configured. Inventory is enabled by the presence of tag `k`, including `k=0`; it can block
+Require the authorized seller signer for private operations. Inventory is enabled by the presence of tag `k`, including `k=0`; it can block
 checkout if status is missing. **CLI 0.3.0 adds `k=1` when `k` is omitted**, even
 on updates. The live builder also requires inventory management during beta.
 Do not promise an off switch or repeatedly rewrite the link trying to remove it.

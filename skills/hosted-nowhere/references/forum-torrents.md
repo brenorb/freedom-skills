@@ -24,7 +24,7 @@ Changing its encoded settings can change the namespace, so retain the old URL.
 
 ```sh
 npx --yes nowhere-cli forum torrent check "$SITE_URL" --torrent-file ./archive.torrent --category docs --relay "$RELAY" --json > preflight.json
-npx --yes nowhere-cli forum torrent publish "$SITE_URL" --torrent-file ./archive.torrent --category docs --secret "$AUTHOR_SECRET" --relay "$RELAY" --json > torrent-result.json
+npx --yes nowhere-cli forum torrent publish "$SITE_URL" --torrent-file ./archive.torrent --category docs --use-signer --relay "$RELAY" --json > torrent-result.json
 npx --yes nowhere-cli forum torrents "$SITE_URL" --moderated --relay "$RELAY" --json
 ```
 
@@ -42,10 +42,10 @@ of author trust and banned-word filtering. Match URL, relays, and any `--salt`.
 ## Replies
 
 ```sh
-npx --yes nowhere-cli forum torrent reply "$SITE_URL" --torrent-event "$TORRENT_ID" --input reply-input.json --secret "$AUTHOR_SECRET" --relay "$RELAY" --json > reply-result.json
+npx --yes nowhere-cli forum torrent reply "$SITE_URL" --torrent-event "$TORRENT_ID" --input reply-input.json --use-signer --relay "$RELAY" --json > reply-result.json
 npx --yes nowhere-cli forum torrent replies "$SITE_URL" --torrent-event "$TORRENT_ID" --relay "$RELAY" --json
 ```
 
 `reply-input.json` contains `{"body":"Reply text"}` and optionally
 `quotedReplyId`. Use an identity permitted by the forum and preserve returned IDs.
-When a remote signer is configured, `--use-signer` replaces `--secret`.
+Require an authorized signer for these commands.

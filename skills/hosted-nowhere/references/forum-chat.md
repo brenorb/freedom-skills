@@ -4,11 +4,12 @@
 npx --yes nowhere-cli forum chat send "$SITE_URL" --input chat-input.json --json --relay "$RELAY" > chat.json
 npx --yes nowhere-cli forum chat list "$SITE_URL" --moderated --json --relay "$RELAY"
 npx --yes nowhere-cli forum private send "$SITE_URL" --recipient-session-pubkey "$RECIPIENT_SESSION" --input private-input.json --json --relay "$RELAY" > private.json
-npx --yes nowhere-cli forum private list "$SITE_URL" --session-secret "$SESSION_SECRET" --json --relay "$RELAY"
 npx --yes nowhere-cli forum room announce "$SITE_URL" --input room-input.json --json --relay "$RELAY" > room.json
 npx --yes nowhere-cli forum room send "$SITE_URL" --input room-chat-input.json --json --relay "$RELAY" > room-chat.json
-npx --yes nowhere-cli forum room list "$SITE_URL" --room-name main --access-code "$ROOM_CODE" --moderated --json --relay "$RELAY"
 ```
+
+On 0.3.0 skip private and room listing when they require credentials on
+the command line. Protect input and response files with mode 0600.
 
 A basic Forum already supports these commands; no additional chat, private-message,
 or room creation flag is required. For a new forum, create it from
@@ -42,9 +43,7 @@ reporting completion, even when chat history is correctly empty.
 Prefer a brief completion report: the final URL, requested files, and the record
 below. Extra documentation files are usually unnecessary unless the user asks.
 **Never copy private/session secret values into prose, extra reports, or command
-examples, including disposable test values.** Use `$SESSION_SECRET` or
-`$AUTHOR_SECRET` placeholders when explaining a command, and report public session
-identifiers instead. Keep this rule when summarizing configuration too.
+examples, including disposable test values.** Report only public session identifiers. Keep this rule when summarizing configuration too.
 
 A CLI send creates and signs an event locally, then asks the selected relay to
 accept it. Its event ID and valid signature are **not a recipient acknowledgment**.

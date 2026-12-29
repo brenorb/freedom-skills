@@ -33,7 +33,7 @@ Omit that flag when no salt is requested. Do not append `?salt=...` after the UR
 fragment or edit the fragment to encode a salt.
 
 ```sh
-npx --yes nowhere-cli forum post "$SITE_URL" --input post-input.json --secret "$AUTHOR_SECRET" --salt "$SALT" --json --relay "$RELAY" > post.json
+npx --yes nowhere-cli forum post "$SITE_URL" --input post-input.json --use-signer --salt "$SALT" --json --relay "$RELAY" > post.json
 npx --yes nowhere-cli forum posts "$SITE_URL" --moderated --salt "$SALT" --json --relay "$RELAY"
 npx --yes nowhere-cli forum reply "$SITE_URL" --post-event "$POST_ID" --input reply-input.json --salt "$SALT" --json --relay "$RELAY" > reply.json
 npx --yes nowhere-cli forum replies "$SITE_URL" --post-event "$POST_ID" --moderated --salt "$SALT" --json --relay "$RELAY"
@@ -42,8 +42,7 @@ npx --yes nowhere-cli forum replies "$SITE_URL" --post-event "$POST_ID" --modera
 Inputs: post `{"title":"Dispatch","body":"Details"}`;
 reply `{"body":"Reply text"}` (optional `quotedReplyId`). Omit `topic` unless the
 forum actually enables that named topic. A default **General** browser view does
-not establish that the CLI accepts `"topic":"General"`. Omit author secrets only when a disposable identity is intended; an active
-remote signer can use `--use-signer`. Save returned event IDs and read back using
+not establish that the CLI accepts `"topic":"General"`. Use `--use-signer` for replies by the same author. Omit it only for an intended disposable identity. Save returned event IDs and read back using
 the same URL, relay selection, and salt. `--moderated` matches the website's WoT
 and banned-word view; absence from that view need not mean publication failed.
 
