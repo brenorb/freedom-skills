@@ -3,7 +3,7 @@ name: stealth
 description: Use when the user wants to audit the privacy of their own Bitcoin wallet, addresses or coins (address reuse, change detection, input merging, dust, consolidation and similar on-chain leaks) with Stealth against their own Bitcoin Core node, through its CLI or HTTP API, and to explain the report's findings, severities and corrections.
 compatibility: Requires Stealth's stealth-cli (and stealth-api for HTTP use) built from source with Rust, and RPC access to the user's own Bitcoin Core node with txindex=1. Tested on Linux with Bitcoin Core regtest; the API example and removing the scan wallets also use curl and jq, and the filtered route uses jq.
 metadata:
-  version: "0.1.0"
+  version: "0.1.0+s1"
   repository: "https://github.com/stealth-bitcoin/stealth"
 ---
 
@@ -311,9 +311,20 @@ the user asks (use `_stealth_cache_` in both blocks).
 
 - Bitcoin Core 26 or later (28+ recommended, 29.0+ for multipath descriptors),
   `server=1`, not pruned.
-- `txindex=1`. Without it the node serves only mempool transactions, and a scan of
-  confirmed history stops with `error: transaction not found: ... Use -txindex ...`.
-  Building the index is a one-time pass over the chain.
+- Set `txindex=1` and check that `getindexinfo` reports a synced transaction
+  index. A confirmed wallet payment may otherwise stop the scan with
+  `error: the node cannot serve this history: ... synced -txindex ...`.
+  Check pruning with `getblockchaininfo`. A pruned node needs a complete
+  local chain before it can serve this history. Ask before rebuilding.
+- On a fully indexed node, check a pasted outpoint for a typo when the
+  transaction is missing. If a wallet lists the confirmed transaction and
+  the node cannot retrieve it, investigate the node and wallet indexes.
+  Never interpret missing history as a clean result. At the pinned revision
+  these failures use CLI exit 2 and HTTP 502 with `error.code` set to
+  `scan_failed`. Inspect the message locally to distinguish causes.
+- Small coinbase payouts can still yield high-severity dust. The equivalent
+  ordinary fan-out can be critical. A mined unsigned version above the
+  signed 32-bit limit can be scanned. Check the report even on success.
 - `blockfilterindex=1` for descriptor scans in minutes instead of hours.
 
 ## Install
@@ -321,7 +332,7 @@ the user asks (use `_stealth_cache_` in both blocks).
 Build both binaries from the Stealth repository with a Rust toolchain:
 
 ```bash
-cargo install --git https://github.com/stealth-bitcoin/stealth stealth-cli stealth-api
+cargo install --git https://github.com/stealth-bitcoin/stealth --rev 14d3c10b3b96cac8718f153aa34a2e261b10f991 stealth-cli stealth-api
 ```
 
 `stealth-cli --help` lists every flag.

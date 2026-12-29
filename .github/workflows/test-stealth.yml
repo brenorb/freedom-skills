@@ -14,7 +14,7 @@ permissions:
 
 env:
   BITCOIN_CORE_VERSION: "29.1"
-  STEALTH_REV: 392c5e62e3c557fd65b3d8b325c0d10631d7b854
+  STEALTH_REV: 14d3c10b3b96cac8718f153aa34a2e261b10f991
 
 jobs:
   e2e:
@@ -44,6 +44,15 @@ jobs:
           set -euo pipefail
           line=$(sed -n '/^## Install/,/^## /p' skills/stealth/SKILL.md | grep '^cargo install ')
           test "$(printf '%s\n' "$line" | wc -l)" -eq 1
-          eval "$line --rev $STEALTH_REV"
+          test "$line" = "cargo install --git https://github.com/stealth-bitcoin/stealth --rev $STEALTH_REV stealth-cli stealth-api"
+          cargo install --git https://github.com/stealth-bitcoin/stealth --rev "$STEALTH_REV" stealth-cli stealth-api
+      - name: Check the pinned engine's coinbase and ordinary dust controls
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/stealth-bitcoin/stealth work/stealth
+          cd work/stealth
+          git checkout --detach "$STEALTH_REV"
+          cargo test -p stealth-engine --lib a_coinbase_paying_many_dust_outputs_is_no_dust_attack | tee ../dust.txt
+          grep -F '1 passed' ../dust.txt
       - name: Run SKILL.md commands against a regtest node
         run: uv run --with pytest python -m pytest tests/stealth -v
