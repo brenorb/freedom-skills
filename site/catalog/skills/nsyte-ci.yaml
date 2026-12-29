@@ -1,6 +1,7 @@
 # Website and README card for skills/nsyte-ci/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
 category: sharing
+version_source: {tool: "0.29.0"}
 order: 70
 name: nsyte CI
 tagline: Redeploy your nsite from GitHub Actions or GitLab CI on every push, with a revocable key.

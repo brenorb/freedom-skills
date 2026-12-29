@@ -1,6 +1,7 @@
 # Website and README card for skills/nsyte/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
 category: sharing
+version_source: {tool: "0.29.0"}
 order: 60
 name: nsyte
 tagline: Publish a static website on Nostr and Blossom, with no host that can take it down.
