@@ -76,6 +76,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`oss-forensics`](skills/oss-forensics/) | Documents repository and release provenance with a minimal, redacted evidence trail. |
 | [`timelock-sh`](skills/timelock-sh/) | Time-locking, inspecting, and decrypting files with `timelock.sh`. |
 | [`stealth`](skills/stealth/) | Auditing a Bitcoin wallet's on-chain privacy (address reuse, change detection, input merging, dust) on your own node. |
+| [`local-photo-review`](skills/local-photo-review/) | Reviewing possible matches to a known person in a local macOS photo library. |
 
 ### Sharing, publishing, and preservation
 
