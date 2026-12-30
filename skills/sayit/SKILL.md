@@ -3,6 +3,7 @@ name: sayit
 description: Live spoken progress updates and hands-free agent narration through the local Say It CLI on Apple silicon Macs. Use when the user asks to use sayit, hear progress aloud, or enable voice mode; mentioning or editing the tool alone does not activate narration.
 license: MIT
 metadata:
+  version: "0.4.0"
   repository: https://github.com/callebtc/sayit
 ---
 
@@ -29,7 +30,33 @@ listener should hear the agent begin, explore, discover, adjust, and finish in
 near real time while the underlying task continues without waiting for speech.
 
 `sayit` owns a shared playback queue. With `--enqueue`, each invocation appends one utterance,
-and queued utterances play in order without talking over one another.
+and the service plays jobs in acceptance order. Separate background processes
+can reach it out of launch order. Keep tightly coupled sentences together.
+`--detach` returns on acceptance. Neither dispatch nor acceptance proves that
+the listener heard a clip. The default policy in 0.4.0 interrupts playback,
+so keep both flags.
+
+### If queued updates disappear or interrupt history replay
+
+Check the app version in About Say It and resolve `command -v sayit` to the
+same bundle. Check `sayit help speak` for both options. For older builds,
+[0.4.0](https://github.com/callebtc/sayit/releases/tag/v0.4.0) fixes enqueue
+during replay and an interruption race during fade-out. Offer an upgrade
+with the user's permission and recheck the CLI path afterward.
+
+For an explicitly requested playback check, use a downloaded local model
+and an idle test queue. Get permission before creating history or interrupting
+audio. Use the detached pattern below for each synthetic clip.
+
+1. Submit a long numbered clip. Confirm control returns while audio continues.
+   Once it starts, enqueue a second number. Listen for both in sequence.
+2. Replay the first test clip from history. Enqueue the second while it plays.
+   Replay should finish before the new clip starts.
+3. In the test queue only, interrupt a playing test clip with a new clip,
+   then interrupt again during fade-out. The newest clip should survive.
+   Use `--interrupt` in place of `--enqueue` only for this race check.
+4. Record the app and CLI paths, model, and observed order without copying
+   history. Stop testing immediately on opt-out. Never clear a shared queue.
 
 ## Activation is a sticky session mode
 
