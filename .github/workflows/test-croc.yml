@@ -25,6 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        release: ["11.7.2", "11.7.5"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -32,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Download and verify official Croc v11.7.2
+      - name: Download and verify official Croc v${{ matrix.release }}
         shell: bash
         run: |
           set -euo pipefail
@@ -43,15 +44,24 @@ jobs:
             *) exit 1 ;;
           esac
           mkdir -p work/croc
-          archive="croc_v11.7.2_${platform}.tar.gz"
-          base=https://github.com/schollz/croc/releases/download/v11.7.2
+          archive="croc_v${{ matrix.release }}_${platform}.tar.gz"
+          base=https://github.com/schollz/croc/releases/download/v${{ matrix.release }}
           curl --fail --location --retry 3 "$base/$archive" -o "work/croc/$archive"
-          curl --fail --location --retry 3 "$base/croc_v11.7.2_checksums.txt" -o work/croc/checksums.txt
+          curl --fail --location --retry 3 "$base/croc_v${{ matrix.release }}_checksums.txt" -o work/croc/checksums.txt
           python3 - "$archive" <<'PY'
           import hashlib, pathlib, sys, tarfile
           root = pathlib.Path('work/croc')
           archive = root / sys.argv[1]
           expected = next(line.split()[0] for line in (root / 'checksums.txt').read_text().splitlines() if line.endswith(archive.name))
+          pins = {
+              "croc_v11.7.2_Linux-64bit.tar.gz": "dbd52fdb8095a6a3219fa68775209bf7c98a8531c6b463aadff553f7319e19a7",
+              "croc_v11.7.2_macOS-64bit.tar.gz": "5342f95b75d9f9d499b0df9cc2f809504d20919c03dc7bf26cbee57435192c89",
+              "croc_v11.7.2_macOS-ARM64.tar.gz": "8af72b91a4274654c5465c0d9ba68f908976cb1846ede400cc721e69faba4b41",
+              "croc_v11.7.5_Linux-64bit.tar.gz": "ae26116c1d1ab787b976d34bdf1c44e7f13d07552015c1553146ed956e80282d",
+              "croc_v11.7.5_macOS-64bit.tar.gz": "56ccd3a5256514cf545d2eaec07ae7ab8dfc18e53aac778208c220693d4d3b82",
+              "croc_v11.7.5_macOS-ARM64.tar.gz": "81d0d0111e833112c2a1068ba936ffae256eb75b68d4925a0d4b87ac2c78ad71",
+          }
+          assert expected == pins[archive.name], "Checksum differs from reviewed release"
           actual = hashlib.sha256(archive.read_bytes()).hexdigest()
           assert actual == expected, 'Release checksum mismatch'
           print(f'{archive.name} sha256={actual}')
@@ -60,12 +70,16 @@ jobs:
           PY
           work/croc/croc --version
       - name: Run real transfers and negative controls without a terminal
-        run: python3 tests/croc/e2e.py --croc work/croc/croc --report work/croc/evidence.json
+        run: python3 tests/croc/e2e.py --croc work/croc/croc --expected-version "${{ matrix.release }}" --report work/croc/evidence.json
+      - name: Verify duplicate transfer with hard links denied
+        if: runner.os == 'macOS'
+        run: |
+          sandbox-exec -p '(version 1)(allow default)(deny file-link)' python3 tests/croc/e2e.py --deny-links --croc work/croc/croc --expected-version "${{ matrix.release }}" --report work/croc/denied.json
       - name: Verify installed privacy preferences and invite filtering
         run: python3 -m unittest discover -s tests/invite_privacy -v
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: croc-e2e-${{ matrix.os }}
-          path: work/croc/evidence.json
+          name: croc-e2e-${{ matrix.os }}-${{ matrix.release }}
+          path: work/croc/*.json
           if-no-files-found: warn
