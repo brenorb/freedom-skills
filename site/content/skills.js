@@ -12,7 +12,7 @@ window.FREEDOM_SKILLS = {
       "id": "communication",
       "name": "Communication and coordination",
       "blurb": "Talk privately, coordinate without platforms.",
-      "count": 4
+      "count": 5
     },
     {
       "id": "money",
@@ -95,6 +95,17 @@ window.FREEDOM_SKILLS = {
       "tool": "signal-cli",
       "upstream": "https://github.com/AsamK/signal-cli",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/signal-cli"
+    },
+    {
+      "slug": "amy",
+      "name": "Amy",
+      "category": "communication",
+      "summary": "Choose a Nostr account, read a feed, publish a note or coordinate a private Marmot group.",
+      "tagline": "Use encrypted Marmot groups and Nostr conversations from the Amethyst CLI.",
+      "example_prompt": "Check who is in my Planning group before I reply.",
+      "tool": "Amy",
+      "upstream": "https://github.com/vitorpamplona/amethyst",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/amy"
     },
     {
       "slug": "btcdeb",

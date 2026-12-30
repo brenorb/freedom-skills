@@ -1,0 +1,36 @@
+category: communication
+version_source: {tool: "1.22.2"}
+order: 50
+name: Amy
+tagline: Use encrypted Marmot groups and Nostr conversations from the Amethyst CLI.
+summary: Choose a Nostr account, read a feed, publish a note or coordinate a private Marmot group.
+readme: Amethyst CLI for Nostr feeds, notes, direct messages and encrypted Marmot groups.
+tool: Amy
+upstream: https://github.com/vitorpamplona/amethyst
+example_prompt: Check who is in my Planning group before I reply.
+what_for: Coordinate invitations and replies with explicit accounts, recipients and relay checks.
+needs: Amy 1.22.2, a privately provisioned account and compatible relays
+prompts:
+- List my Marmot groups without reading their messages.
+- Check whether Ben has published an invitation key package.
+- Draft a reply for the Planning group.
+- Show recent public notes from this npub.
+- Why did my group invitation time out?
+caveats:
+- Relay acceptance alone cannot establish delivery.
+- Relay lists and key packages reveal metadata. Keep private content and keys local.
+demo:
+  prompt: Check my Planning group before sending a reply.
+  steps:
+  - kind: match
+    text: Select the requested account.
+  - kind: run
+    text: Resolve the group ID.
+    cmd: amy --json --account alice marmot group list
+  - kind: check
+    text: Verify the members and proposed text.
+  - kind: confirm
+    text: Send the approved reply to these members?
+    action: Send
+  result: A group reply with relay acceptance reported separately from delivery.
+music: null
