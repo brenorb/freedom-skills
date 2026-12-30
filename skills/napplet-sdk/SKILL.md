@@ -4,7 +4,7 @@ description: Reference current `@napplet/sdk` calls from its shipped package dom
 compatibility: CLI workflows assume `@napplet/cli` 0.16.0; package versions are independent, so verify installed SDK types.
 license: MIT
 metadata:
-  version: "0.2.2"
+  version: "0.39.1"
   repository: "https://github.com/napplet/web"
   homepage: "https://napplet.run"
   upstream_sha: "6c4dafd20142cade5a51ae049beecfef7c8f7c2e"
@@ -149,13 +149,32 @@ Also: `getProfile()`, `getFollows()`, `getList(type)`, `getRelays()`, `getMutes(
 ```ts
 import { resource } from '@napplet/sdk';
 
-const blob = await resource.bytes('https://example.com/avatar.png');
-img.src = URL.createObjectURL(blob);                 // revokeObjectURL when done
+function showImage(img: HTMLImageElement, url: string) {
+  let disposed = false;
+  let objectURL: string | undefined;
+  const loaded = (async () => {
+    const blob = await resource.bytes(url);
+    if (disposed) return;
+    objectURL = URL.createObjectURL(blob);
+    img.src = objectURL;
+  })();
 
-const handle = resource.bytesAsObjectURL('blossom:<sha256>.<ext>');
-img.src = handle.url;                                // resolves once fetched
-handle.revoke();
+  function dispose() {
+    disposed = true;
+    if (objectURL) {
+      if (img.src === objectURL) img.removeAttribute('src');
+      URL.revokeObjectURL(objectURL);
+      objectURL = undefined;
+    }
+  }
+  return { loaded, dispose };
+}
 ```
+
+Keep the returned controller. Handle rejection of `loaded` with a fallback
+if the view is still active. Dispose the previous controller before replacing
+the image and call `dispose()` again on unmount. Disposing during the async
+read prevents a late assignment. The Blob URL remains valid until disposal.
 
 Schemes include `data:`, `https:`, `blossom:<sha256>.<ext>` ([BUD-10](https://github.com/hzrd149/blossom/blob/master/buds/10.md)), `htree:`, `hashtree:` and `nostr:<bech32>`. Every URL, including `data:`, goes through the runtime, which owns validation, size caps, MIME sniffing, hash verification and SVG rasterization. The wire result carries canonical padded base64; the shim decodes it into the Blob returned by `resource.bytes`. Napplet code should use that API instead of decoding relay sidecar bytes directly. Cancel with `bytes(url, { signal })`. Handle rejection with a usable fallback: SDK 0.39.1 can reject with a plain Error without a structured `code`, so do not assume that property exists or parse human-readable error messages.
 

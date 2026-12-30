@@ -11,7 +11,7 @@ upstream: https://github.com/napplet/web
 example_prompt: "Make a napplet that shows my friends' latest long-form posts."
 what_for: Turn an idea into a working, conformant napplet, a small sandboxed Nostr app framed by a shell,
   by routing through design, UI, build and test, and ending with an evidence report.
-needs: napplet CLI (@napplet/cli 0.13.0) and pnpm; Kehto/Paja for a runtime preview
+needs: napplet CLI (@napplet/cli 0.16.0 source baseline) and pnpm; Kehto/Paja for a runtime preview
 prompts:
 - "Make a napplet that shows my friends' latest long-form posts."
 - "Build a bookmarks napplet where I can save a note and come back to it later."

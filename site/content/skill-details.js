@@ -1812,7 +1812,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "A raw Vite URL is never presented as a preview; only the Paja URL counts.",
       "If a feature needs a NAP the packages don't ship, it stops and flags the gap."
     ],
-    "needs": "napplet CLI (@napplet/cli 0.13.0) and pnpm; Kehto/Paja for a runtime preview",
+    "needs": "napplet CLI (@napplet/cli 0.16.0 source baseline) and pnpm; Kehto/Paja for a runtime preview",
     "music": null
   },
   "simplicityhl-simplex": {
