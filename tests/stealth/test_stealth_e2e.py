@@ -100,7 +100,7 @@ RPC_AUTH = f"{RPC_USER}:{RPC_SALT}${hmac.new(RPC_SALT.encode(), RPC_PASSWORD.enc
 class RegtestNode:
     """A bitcoind regtest node in its own datadir, on free ports, cookie and rpcauth."""
 
-    def __init__(self, txindex: bool) -> None:
+    def __init__(self, txindex: bool, *, pruned: bool = False) -> None:
         self.datadir = Path(tempfile.mkdtemp(prefix="stealth-skill-"))
         self.rpc_port = rpc_port()
         self.url = f"http://127.0.0.1:{self.rpc_port}"
@@ -108,7 +108,7 @@ class RegtestNode:
         self.process = subprocess.Popen(
             [
                 "bitcoind", "-regtest", f"-datadir={self.datadir}", f"-rpcport={self.rpc_port}",
-                "-listen=0", "-fallbackfee=0.0001", f"-txindex={int(txindex)}",
+                "-listen=0", f"-prune={550 if pruned else 0}", "-fallbackfee=0.0001", f"-txindex={int(txindex)}",
                 f"-blockfilterindex={int(txindex)}", "-printtoconsole=0", f"-rpcauth={RPC_AUTH}",
             ],
             stdout=subprocess.DEVNULL,
@@ -281,6 +281,10 @@ def install_line() -> list[str]:
 def test_install_line_installs_the_binaries_the_skill_runs() -> None:
     words = install_line()
     assert "--locked" not in words  # Stealth publishes no Cargo.lock; the flag would do nothing
+    revision = words[words.index("--rev") + 1]
+    workflow = (ROOT / ".github/workflows/test-stealth.yml").read_text()
+    assert re.fullmatch("[a-f0-9]{40}", revision) and f"STEALTH_REV: {revision}" in workflow
+    words.remove(revision)
     packages = [w for w in words[2:] if not w.startswith("-") and not w.startswith("https://")]
     assert packages == ["stealth-cli", "stealth-api"], words
     for package in packages:
@@ -579,7 +583,7 @@ def test_node_without_txindex_stops_the_scan() -> None:
         bare.stop()
 
     assert result.returncode == 2
-    quoted = re.search(r"`(error: transaction not found[^`]*)`", skill_text("Node requirements")).group(1)
+    quoted = re.search(r"`(error: the node cannot serve this history:[^`]*)`", skill_text("Node requirements")).group(1)
     for piece in quoted.split("..."):
         assert piece.strip() in result.stderr, piece
 
@@ -589,7 +593,12 @@ def test_node_without_txindex_stops_the_scan() -> None:
 
 @pytest.fixture
 def api(node, tmp_path):
-    regtest, _ = node
+    with local_api(node[0], tmp_path) as service:
+        yield service
+
+
+@contextlib.contextmanager
+def local_api(regtest, tmp_path):
     port = api_port()
     command = skill_block("Scan through the API", "nohup stealth-api").replace("127.0.0.1:20899", f"127.0.0.1:{port}")
     # The start block must hand the shell back; an agent cannot run the next block otherwise.
@@ -1742,3 +1751,53 @@ def test_card_offers_the_filtered_route() -> None:
     assert len(first.split()) < 35, f"the card's first caveat has {len(first.split())} words; keep it under 35"
     assert "I started this session through Key Redactor." in " ".join(CARD.read_text().split())  # the prompt
     assert len(caveats) == 4, caveats
+
+
+@pytest.mark.parametrize("indexed,pruned,expected", [
+    (True, False, "transaction not found"),
+    (False, False, "synced -txindex"),
+    (False, True, "pruned"),
+])
+def test_missing_outpoint_error_contract(tmp_path, indexed, pruned, expected):
+    regtest = RegtestNode(txindex=indexed, pruned=pruned)
+    try:
+        missing = [{"txid": "7a" * 32, "vout": 3}]
+        path = tmp_path / "missing.json"
+        path.write_text(json.dumps(missing))
+        result = scan_cli(regtest, "--utxos", {"UTXO_FILE": str(path)})
+        assert result.returncode == 2 and expected in result.stderr
+        with local_api(regtest, tmp_path) as (port, _, _):
+            status, body = post_scan(port, {"utxos": missing})
+            assert (status, body["error"]["code"]) == (502, "scan_failed")
+            assert expected in body["error"]["message"]
+    finally:
+        regtest.stop()
+
+
+def test_high_unsigned_version_is_scanned(tmp_path):
+    regtest = RegtestNode(txindex=True)
+    try:
+        regtest.cli("createwallet", "miner")
+        def mine(*args):
+            return regtest.cli(*args, wallet="miner")
+        miner = mine("getnewaddress")
+        destination = mine("getnewaddress")
+        mine("generatetoaddress", "110", miner)
+        coin = json.loads(mine("listunspent"))[0]
+        assert coin["amount"] == 50
+        raw = mine("createrawtransaction",
+                   json.dumps([{"txid": coin["txid"], "vout": coin["vout"]}]),
+                   json.dumps({destination: 0.001, miner: 49.9989}))
+        signed = json.loads(mine("signrawtransactionwithwallet", "00000080" + raw[8:]))
+        assert signed["complete"]
+        assert json.loads(mine("decoderawtransaction", signed["hex"]))["version"] == 2**31
+        mine("generateblock", miner, json.dumps([signed["hex"]]))
+        descriptor = f"addr({destination})"
+        result = scan_cli(regtest, '--descriptor "$DESCRIPTOR"', {"DESCRIPTOR": descriptor})
+        assert result.returncode in (0, 1), result.stderr
+        assert json.loads(result.stdout)["stats"]["transactions_analyzed"] == 1
+        with local_api(regtest, tmp_path) as (port, _, _):
+            status, report = post_scan(port, {"descriptor": descriptor})
+            assert status == 200 and report["stats"]["transactions_analyzed"] == 1
+    finally:
+        regtest.stop()
