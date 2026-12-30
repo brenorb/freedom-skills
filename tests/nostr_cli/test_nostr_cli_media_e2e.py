@@ -235,3 +235,53 @@ def test_long_form_header_image_uses_uploaded_url(tmp_path, blossom, blossom_sec
 
     assert event["kind"] == 30023
     assert ["image", descriptor["url"]] in event["tags"]
+
+
+@needs_tools
+@pytest.mark.parametrize(("field", "flag", "expected"), [
+    ("date", [], "1704067200"),
+    ("published_at", [], "1704067200"),
+    ("date", ["--published-at", "2024-01-15"], "1705276800"),
+    (None, [], None),
+])
+def test_article_date(tmp_path, nostr_env, field, flag, expected):
+    article = tmp_path / "edição especial.md"
+    frontmatter = f"{field}: 1704067200\n" if field else ""
+    article.write_text(f"---\ntitle: Fixture\n{frontmatter}---\nArticle body", encoding="utf-8")
+    event = dry_run(["post", "-f", str(article), *flag, "--account", nostr_env["NOSTR_ACCOUNT"],
+                     "--dry-run", "--json"], nostr_env)
+    assert event["kind"] == 30023
+    dates = [t[1] for t in event["tags"] if t[0] == "published_at"]
+    if expected is None:
+        assert len(dates) == 1 and abs(int(dates[0]) - event["created_at"]) <= 1
+    else:
+        assert dates == [expected]
+
+
+@needs_tools
+def test_date_errors_before_publication(tmp_path, nostr_env):
+    article = tmp_path / "invalid.md"
+    article.write_text("---\ntitle: Fixture\ndate: invalid\n---\nBody", encoding="utf-8")
+    for args in [["-f", str(article)], ["plain note", "--published-at", "2024-01-15"]]:
+        result = subprocess.run(
+            [NOSTR, "post", *args, "--account", nostr_env["NOSTR_ACCOUNT"], "--dry-run", "--json"],
+            capture_output=True, env=nostr_env, text=True, timeout=15,
+        )
+        assert result.returncode != 0
+        assert "publish" in (result.stderr + result.stdout).lower()
+
+
+@needs_tools
+def test_public_feedback_uses_selected_sender(nostr_env):
+    sender = nostr_env["NOSTR_ACCOUNT"]
+    flags = ["--account", sender, "--dry-run", "--json"]
+    original = dry_run(["post", "fixture", *flags], nostr_env)
+    subprocess.run([NOSTR, "login", "--new"], env=nostr_env, stdin=subprocess.DEVNULL,
+                   capture_output=True, check=True, timeout=15)
+    feedback = dry_run(["feedback", "Please add a date preview", *flags], nostr_env)
+    assert feedback["pubkey"] == original["pubkey"]
+    assert feedback["kind"] == 1
+    project = "npub1rxavy4r7n4y4h3gr97teeqnpj7627gxna8kq4439myqwwkt09yhqyuj3mn"
+    assert feedback["content"] == f"nostr:{project} Please add a date preview"
+    assert ["t", "nostrcli"] in feedback["tags"]
+    assert any(t[0] == "p" for t in feedback["tags"])
