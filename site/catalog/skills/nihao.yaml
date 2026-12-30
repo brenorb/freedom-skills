@@ -1,5 +1,6 @@
 # Website and README card for skills/nihao/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+version_source: {tool: "0.13.0"}
 category: communication
 order: 30
 name: nihao
@@ -11,7 +12,7 @@ upstream: https://github.com/dergigi/nihao
 example_prompt: "Check my npub and tell me what is missing from its setup."
 what_for: Create a complete Nostr identity in one command (profile, relays, lightning address, Cashu wallet)
   or score an existing npub's health and see what's missing.
-needs: Go 1.21+ to build nihao (go install github.com/dergigi/nihao@latest)
+needs: Go 1.25+ to build nihao v0.13.0 from source
 prompts:
 - "Check my npub and tell me what is missing from its setup."
 - "Create a Nostr identity for my bot Scout and save the key safely."
@@ -22,7 +23,7 @@ caveats:
 - The nsec cannot be recovered if lost; use --nsec-file or --nsec-cmd to store it.
 - Avoid passing a raw nsec as an argument; prefer --stdin or --nsec-cmd.
 - 'Setup publishes your profile, relay lists, follows and a first #nihao note to public relays.'
-- Built from source with go install; no pre-built binaries are downloaded.
+- Go can download a newer toolchain automatically. Use GOTOOLCHAIN=local to disable that behavior.
 demo:
   prompt: "Check my npub and tell me what is missing from its setup."
   steps:

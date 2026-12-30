@@ -154,9 +154,9 @@ window.FREEDOM_SKILL_DETAILS = {
       "The nsec cannot be recovered if lost; use --nsec-file or --nsec-cmd to store it.",
       "Avoid passing a raw nsec as an argument; prefer --stdin or --nsec-cmd.",
       "Setup publishes your profile, relay lists, follows and a first #nihao note to public relays.",
-      "Built from source with go install; no pre-built binaries are downloaded."
+      "Go can download a newer toolchain automatically. Use GOTOOLCHAIN=local to disable that behavior."
     ],
-    "needs": "Go 1.21+ to build nihao (go install github.com/dergigi/nihao@latest)",
+    "needs": "Go 1.25+ to build nihao v0.13.0 from source",
     "music": null
   },
   "signal-cli": {
