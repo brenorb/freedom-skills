@@ -863,6 +863,46 @@
     "needs": "Stealth built with Rust; your own Bitcoin Core node with RPC access and txindex=1",
     "music": null
   },
+  "local-photo-review": {
+    "slug": "local-photo-review",
+    "install": "npx skills add brenorb/freedom-skills -s local-photo-review",
+    "what_for": "Keep the photos, embeddings and individual results on a local computer.",
+    "prompts": [
+      "Give me local review instructions without seeing my photos.",
+      "How can I measure false matches separately from missed photos?",
+      "Why did the reference photo fail?"
+    ],
+    "demo": {
+      "prompt": "Help me review a local album without sharing paths.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Keep the operator in control of the review."
+        },
+        {
+          "kind": "run",
+          "text": "The operator runs the command locally with network access denied.",
+          "cmd": "sandbox-exec -p '(version 1)(allow default)(deny network*)' python3 -B review.py"
+        },
+        {
+          "kind": "check",
+          "text": "Review candidate photos locally for false matches and misses."
+        },
+        {
+          "kind": "confirm",
+          "text": "Discuss aggregate counts only?",
+          "action": "Review"
+        }
+      ],
+      "result": "A local review with no saved index."
+    },
+    "caveats": [
+      "Candidates require manual review. Never use this for identification or surveillance.",
+      "The operator chooses the limit and keeps the terminal private. Avoid synced folders."
+    ],
+    "needs": "Apple Silicon Mac, sandbox-exec, offline files, Python 3.11 and face_recognition 1.3.0",
+    "music": null
+  },
   "hosted-nowhere": {
     "slug": "hosted-nowhere",
     "install": "npx skills add brenorb/freedom-skills -s hosted-nowhere",

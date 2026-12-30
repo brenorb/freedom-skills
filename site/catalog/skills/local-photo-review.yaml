@@ -1,0 +1,34 @@
+category: privacy
+version_source: {tool: "1.3.0"}
+order: 60
+name: Local Photo Review
+tagline: Review possible matches in an authorized photo folder without uploading images.
+summary: A private, operator-run search using a single reference photo and an explicit distance limit.
+readme: Reviewing possible matches to a known person in a local macOS photo library.
+tool: face_recognition
+upstream: https://github.com/ageitgey/face_recognition
+example_prompt: Help me review an authorized family album offline.
+what_for: Keep the photos, embeddings and individual results on a local computer.
+needs: Apple Silicon Mac, sandbox-exec, offline files, Python 3.11 and face_recognition 1.3.0
+prompts:
+- Give me local review instructions without seeing my photos.
+- How can I measure false matches separately from missed photos?
+- Why did the reference photo fail?
+caveats:
+- Candidates require manual review. Never use this for identification or surveillance.
+- The operator chooses the limit and keeps the terminal private. Avoid synced folders.
+demo:
+  prompt: Help me review a local album without sharing paths.
+  steps:
+  - kind: match
+    text: Keep the operator in control of the review.
+  - kind: run
+    text: The operator runs the command locally with network access denied.
+    cmd: sandbox-exec -p '(version 1)(allow default)(deny network*)' python3 -B review.py
+  - kind: check
+    text: Review candidate photos locally for false matches and misses.
+  - kind: confirm
+    text: Discuss aggregate counts only?
+    action: Review
+  result: A local review with no saved index.
+music: null

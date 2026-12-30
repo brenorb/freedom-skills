@@ -24,7 +24,7 @@ window.FREEDOM_SKILLS = {
       "id": "privacy",
       "name": "Privacy, safety, and resilience",
       "blurb": "Reduce exposure, audit before you trust, lock things in time.",
-      "count": 6
+      "count": 7
     },
     {
       "id": "sharing",
@@ -238,6 +238,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Stealth (stealth-cli and stealth-api)",
       "upstream": "https://github.com/stealth-bitcoin/stealth",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/stealth"
+    },
+    {
+      "slug": "local-photo-review",
+      "name": "Local Photo Review",
+      "category": "privacy",
+      "summary": "A private, operator-run search using a single reference photo and an explicit distance limit.",
+      "tagline": "Review possible matches in an authorized photo folder without uploading images.",
+      "example_prompt": "Help me review an authorized family album offline.",
+      "tool": "face_recognition",
+      "upstream": "https://github.com/ageitgey/face_recognition",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/local-photo-review"
     },
     {
       "slug": "hosted-nowhere",
