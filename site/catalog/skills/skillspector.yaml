@@ -1,5 +1,6 @@
 # Website and README card for skills/skillspector/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+version_source: {tool: "2.13.4"}
 category: privacy
 order: 30
 name: SkillSpector
@@ -11,7 +12,7 @@ upstream: https://github.com/NVIDIA/SkillSpector
 example_prompt: "Scan this skills repo before I install anything from it."
 what_for: Scan a skill, or a whole repo of skills, for vulnerabilities before you install it, with fast
   static checks or deeper LLM-backed analysis.
-needs: uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans
+needs: uv (uvx); optionally a Claude Code login, or an API key, for LLM scans
 prompts:
 - "Scan this skills repo before I install anything from it."
 - "Run a quick static scan of ./skills/signal-cli."

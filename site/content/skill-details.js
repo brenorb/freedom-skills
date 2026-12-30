@@ -725,7 +725,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "Recursive scans don't honor baselines consistently; use a per-skill loop in CI.",
       "Generic subprocess findings deserve skepticism when code uses argv lists, not shell=True."
     ],
-    "needs": "uv (uvx); optionally a Claude Code or Codex login, or an API key, for LLM scans",
+    "needs": "uv (uvx); optionally a Claude Code login, or an API key, for LLM scans",
     "music": null
   },
   "oss-forensics": {
