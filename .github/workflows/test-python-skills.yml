@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
       - name: Run domain-intel, timelock-sh and wayback-archive tests
         run: uv run --with pytest python -m pytest tests/domain_intel tests/timelock_sh tests/wayback_archive -q

@@ -28,8 +28,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Download and verify official Croc v11.7.2
@@ -63,7 +63,7 @@ jobs:
         run: python3 tests/croc/e2e.py --croc work/croc/croc --report work/croc/evidence.json
       - name: Verify installed privacy preferences and invite filtering
         run: python3 -m unittest discover -s tests/invite_privacy -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: croc-e2e-${{ matrix.os }}
