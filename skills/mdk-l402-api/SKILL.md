@@ -1,12 +1,13 @@
 ---
 name: mdk-l402-api
 description: Build paid APIs with Money Dev Kit L402 payments. Use when Codex needs to protect Next.js or Express API routes with withPayment, implement HTTP 402 Lightning payment flows, create agent-readable paid API documentation, test L402 clients, or pair paid API access with the Money Dev Kit agent wallet.
+metadata:
+  version: "0.22.0"
+  repository: "https://github.com/moneydevkit/mdk-checkout"
 ---
 
 # MDK L402 API
 
-Skill version: 0.1.0
-Last reviewed against Money Dev Kit docs: 2026-04-27
 Canonical docs: https://docs.moneydevkit.com/l402.md
 Docs index fallback: https://docs.moneydevkit.com/llms.txt
 Related packages: @moneydevkit/nextjs, @moneydevkit/replit, @moneydevkit/agent-wallet
@@ -18,7 +19,7 @@ Use this skill to turn an API route into a pay-per-call endpoint using the L402 
 1. Inspect the framework and route style before editing.
 2. Ensure Money Dev Kit checkout setup already exists or add the relevant `@moneydevkit/nextjs` or `@moneydevkit/replit` integration first.
 3. Confirm `MDK_ACCESS_TOKEN` and `MDK_MNEMONIC` are present in server-side environment variables.
-4. Wrap the target handler with `withPayment({ amount, currency, expirySeconds? }, handler)`.
+4. Wrap the Fetch handler with `withPayment({ amount, currency, expirySeconds? }, handler)`. On Express, use the GET bridge in `references/l402-api.md` to forward both the challenge and the paid response.
 5. Use `currency: "SAT"` for satoshi pricing or `currency: "USD"` for US cents.
 6. For dynamic pricing, derive the amount deterministically from the request and keep it stable between invoice creation and token verification.
 7. Document client behavior: first request receives 402 with invoice and token, client pays invoice, client retries with `Authorization: L402 <token>:<preimage>`.
