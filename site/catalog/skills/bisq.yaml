@@ -1,0 +1,34 @@
+category: money
+version_source: {tool: "1.10.13"}
+order: 80
+name: Bisq
+tagline: Inspect BTC offers visible to your Bisq 1 node from a local snapshot.
+summary: Filter an operator-provided offer export by direction, rounded fiat amount and payment method.
+readme: Checking local Bisq 1 offer snapshots without giving the agent access to the daemon.
+tool: Bisq 1 GetOffers
+upstream: https://github.com/bisq-network/bisq
+example_prompt: Which offers in my Bisq snapshot fit a R$500 BTC purchase?
+what_for: Review local offer prices and limits without sharing daemon credentials.
+needs: A recent sanitized Bisq 1.10.13 offer snapshot and Python 3.10+
+prompts:
+- Which offers in this export fit R$500 via Pix?
+- Can I sell BTC for 200 EUR in this snapshot?
+- Explain why my node might show no matches.
+caveats:
+- Coverage depends on payment methods configured on the exporting node.
+- No daemon access or trades. Fiat limits are rounded to whole units.
+demo:
+  prompt: Check my local Bisq offers for R$500 via Pix.
+  steps:
+  - kind: match
+    text: Match a purchase against maker sell offers.
+  - kind: run
+    text: Filter only the provided file.
+    cmd: python3 inspect_offers.py "/path/to/offers.json" buy BRL 500 PIX
+  - kind: check
+    text: Report the observation time and any visibility limits.
+  - kind: confirm
+    text: Compare all payment methods in this snapshot?
+    action: Compare
+  result: A local list of potential matches with prices and limits.
+music: null

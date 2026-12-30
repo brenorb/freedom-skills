@@ -16,7 +16,7 @@
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -170,6 +170,17 @@
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
+    },
+    {
+      "slug": "bisq",
+      "name": "Bisq",
+      "category": "money",
+      "summary": "Filter an operator-provided offer export by direction, rounded fiat amount and payment method.",
+      "tagline": "Inspect BTC offers visible to your Bisq 1 node from a local snapshot.",
+      "example_prompt": "Which offers in my Bisq snapshot fit a R$500 BTC purchase?",
+      "tool": "Bisq 1 GetOffers",
+      "upstream": "https://github.com/bisq-network/bisq",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bisq"
     },
     {
       "slug": "rampart-hook-configurator",
