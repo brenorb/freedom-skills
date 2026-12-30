@@ -923,7 +923,7 @@
     "prompts": [
       "Give me a peer-to-peer download link for this 2 GB video.",
       "Check whether the FilePizza share I started earlier is still running.",
-      "Stop seeding the video now that Ana has downloaded it.",
+      "Check the video upload before I shut down its isolated worker.",
       "The recipient cannot download from my FilePizza link. Check the sender and connection."
     ],
     "demo": {
@@ -938,6 +938,11 @@
           "text": "The path exists, is a regular file, and isn't a seed phrase, key or wallet"
         },
         {
+          "kind": "confirm",
+          "text": "Create a public link on a dedicated sender with independent shutdown?",
+          "action": "Share"
+        },
+        {
           "kind": "run",
           "text": "Prepares the share with the pinned CLI",
           "cmd": "npx --yes filepizza-cli@0.1.0 share /absolute/path/to/video.mp4"
@@ -945,16 +950,12 @@
         {
           "kind": "caveat",
           "text": "You must stay online until the download finishes. Peer IPs can be exposed to each other."
-        },
-        {
-          "kind": "confirm",
-          "text": "Create a public share link for video.mp4?",
-          "action": "Share"
         }
       ],
       "result": "Seeding at a file.pizza short link; keep this computer online until the download is done."
     },
     "caveats": [
+      "Version 0.1.0 can signal a reused process ID. Use an isolated sender with independent shutdown.",
       "The sender must stay online; the link stops working once seeding ends.",
       "Not for seed phrases, private keys, wallets or similar high-risk secrets.",
       "Peer IP, service metadata and the recipient's in-browser JavaScript are part of the trust model.",

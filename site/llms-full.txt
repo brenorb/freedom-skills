@@ -6258,7 +6258,9 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/p2p
 
 ---
 name: p2p-transfer-filepizza
-description: Share a local file with a temporary peer-to-peer download link using filepizza-cli via npx, inspect an active share, or stop seeding. Use when the sender can stay online until the recipient finishes downloading.
+description: Share a local file with a temporary peer-to-peer download link using filepizza-cli via npx, inspect an active share, or triage a stop request. Use when the sender can stay online until the recipient finishes downloading.
+metadata:
+  version: "0.1.0"
 ---
 
 # P2P Transfer FilePizza
@@ -6271,7 +6273,11 @@ The sender runs the CLI; the recipient opens the returned link in a browser. Sha
 
 If the file or sharing context is sensitive, read `references/trust-assumptions.md` before recommending FilePizza or starting a share.
 
-1. Start sharing the requested file:
+1. Confirm permission to create a public link and explain the shutdown
+   limitation first. Version 0.1.0 can signal an unrelated process after PID
+   reuse. Only start a share on a dedicated sender with a separate shutdown
+   mechanism, such as a disposable VM the user controls. If that is unavailable,
+   pause before sharing. On the approved sender run the following command.
 
 ```bash
 npx --yes filepizza-cli@0.1.0 share /absolute/path/to/file
@@ -6284,13 +6290,13 @@ npx --yes filepizza-cli@0.1.0 share /absolute/path/to/file
 npx --yes filepizza-cli@0.1.0 status <upload_id>
 ```
 
-4. If the user wants to stop seeding, or the transfer is no longer needed, stop it explicitly:
-
-```bash
-npx --yes filepizza-cli@0.1.0 stop <upload_id>
-```
-
-Confirm the result reports `status: "stopped"` and `alive: false`.
+4. Never run `stop` on 0.1.0 or signal a PID from an upload manifest.
+   A stale or terminal record can point to an unrelated process. Even a
+   positive `alive` value only reports PID liveness. Leave terminal records
+   alone. For a legacy active upload, use the original isolated sender's
+   lifecycle controls with explicit approval. Without those controls, report
+   that shutdown is unverified and the link may still work. Do not retry
+   automatically or assume a new CLI can stop an old worker.
 
 Example `share` result:
 
@@ -6345,7 +6351,7 @@ Example `share` result:
 - If `npx` reports a missing binary, install `node` and `npm` or fix `PATH`.
 - If `share` times out, inspect the upload ID named in the error with `status` before retrying: the detached worker may still be running. Stop an unwanted share before starting another.
 - For other errors, inspect stderr and resolve the reported cause before retrying.
-- If an upload looks alive but the link does not work, confirm the seeding process is still running with `status`.
+- If an upload looks alive but the link does not work, treat `status` as diagnostic only. Check the original sender independently.
 - If you need to inspect cached local state manually, use:
 
 ```bash
