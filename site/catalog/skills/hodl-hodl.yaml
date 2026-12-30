@@ -1,0 +1,34 @@
+category: money
+version_source: independent
+order: 70
+name: Hodl Hodl
+tagline: Check public Bitcoin offers for your fiat amount and payment method.
+summary: Inspect currently listed BTC offers with exact payment method identifiers.
+readme: Looking up public Hodl Hodl Bitcoin offers by side, amount and payment method.
+tool: Hodl Hodl public API v1
+upstream: https://hodlhodl.com/api/docs
+example_prompt: Can I buy R$500 of BTC with Pix on Hodl Hodl?
+what_for: Check which listed offers fit the amount and distinguish a partial search from an empty result.
+needs: Python 3.10+ and public HTTPS access to Hodl Hodl
+prompts:
+- Show me Hodl Hodl offers to buy R$500 of BTC with Pix.
+- Can I sell BTC for 200 EUR using SEPA?
+- Why is the offer search incomplete?
+caveats:
+- The provider sees your currency, direction, payment method and IP address.
+- Prices may change and eligibility can vary. No account or trade actions.
+demo:
+  prompt: Show me BTC offers for R$500 via Pix.
+  steps:
+  - kind: match
+    text: Match your purchase to sellers accepting Pix.
+  - kind: run
+    text: Fetch the public directory and up to three offer pages.
+    cmd: python3 offers.py buy BRL 500 PIX
+  - kind: check
+    text: Compare both limits and show when each result was observed.
+  - kind: confirm
+    text: Refresh the observation?
+    action: Refresh
+  result: A timestamped list or an explicit coverage warning.
+music: null
