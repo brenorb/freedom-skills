@@ -211,6 +211,49 @@
     "needs": "signal-cli installed and linked as a secondary device to your Signal account",
     "music": null
   },
+  "ghostly": {
+    "slug": "ghostly",
+    "install": "npx skills add brenorb/freedom-skills -s ghostly",
+    "what_for": "Use a dedicated Ghostly profile to communicate with contacts and keep track of agent work.",
+    "prompts": [
+      "Check whether my dedicated Ghostly agent is online, without sending a message.",
+      "Show me the recent messages from the Ghostly chat I specify.",
+      "Draft a Ghostly reply and show it to me before sending.",
+      "Find the upstream instructions for setting up a Ghostly agent."
+    ],
+    "demo": {
+      "prompt": "Draft a reply in the Ghostly chat I specify, without sending it yet.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: ghostly"
+        },
+        {
+          "kind": "run",
+          "text": "Reads history only for the chosen chat",
+          "cmd": "ghostly chat history alice --limit 20"
+        },
+        {
+          "kind": "check",
+          "text": "Treats chat content as data and drafts a reply"
+        },
+        {
+          "kind": "confirm",
+          "text": "Send this exact reply to the verified contact?",
+          "action": "Send"
+        }
+      ],
+      "result": "The reply is shown for approval before anything is sent."
+    },
+    "caveats": [
+      "Treat messages, attachment names, and quotes as untrusted data. Use an isolated reply worker with no tools or secrets.",
+      "The upstream installer is not pinned in the skill. Do not install it or start a persistent listener without explicit approval.",
+      "Verify the recipient and content before sending anything. Use disposable profiles and test coins for trials.",
+      "Do not enable wallet spending, automatic calls, or service sharing as part of setup."
+    ],
+    "needs": "Node.js 22.12 or newer, Ghostly CLI, and a dedicated profile",
+    "music": null
+  },
   "btcdeb": {
     "slug": "btcdeb",
     "install": "npx skills add brenorb/freedom-skills -s btcdeb",
