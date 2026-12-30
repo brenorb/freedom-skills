@@ -4,7 +4,7 @@ description: Deploy nsites (Nostr/Blossom static sites) from CI/CD pipelines. Co
 compatibility: Examples target nsyte v0.29.0; NIP-77 site discovery requires v0.29.0 or newer.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.29.0"
   author: "sandwichfarm"
   repository: "https://github.com/sandwichfarm/nsyte"
   homepage: "https://nsyte.run"
@@ -197,6 +197,7 @@ yours. Never echo the variable or pass a literal.
 ```yaml
 deploy-nsite:
   stage: deploy
+  timeout: 10 minutes
   image: debian:bookworm-slim
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -221,12 +222,45 @@ repo:
 
 ```bash
 nsyte --config .nsite/staging.json deploy ./dist -i --sec "$NBUNK_SECRET"
-nsyte deploy ./dist -i --name preview-${CI_COMMIT_SHORT_SHA} --sec "$NBUNK_SECRET"
 ```
 
-Named sites (`--name`) are separate kind 35128 manifests under the same pubkey, so a per-branch
-preview does not disturb the root site. Clean them up with `nsyte delete -d <name> -y` — only in a
-job the user has explicitly asked to be destructive.
+For a separate per-commit GitLab preview, install the bundled verify_preview.py
+in the job and set VERIFY_PREVIEW to its absolute path. Use Python 3.10+ and
+nak with signature checking enabled. Configure the approved destinations in
+the selected config. Bind PUBLISHER to the expected public signing key in
+lowercase hex and RELAY to the exact destination WebSocket URL. Set a finite runner timeout for remote signing. On timeout, inspect
+the destination before retrying, since publication may have occurred. Disable
+shell tracing and fail before signing if any required input is unavailable.
+
+```bash
+set -euo pipefail
+: "${VERIFY_PREVIEW:?}" "${RELAY:?}" "${PUBLISHER:?}" "${NBUNK_SECRET:?}"
+preview="$(python3 "$VERIFY_PREVIEW" name)"
+nsyte scan ./dist --scan-level high --quiet
+nsyte validate
+deploy_output="$(nsyte deploy ./dist --non-interactive --name "$preview" --sec "$NBUNK_SECRET")"
+manifest_id="$(printf '%s\n' "$deploy_output" | sed -n 's/.*Event ID: \([0-9a-f]\{64\}\).*/\1/p')"
+python3 "$VERIFY_PREVIEW" check "$preview" "$RELAY" "$PUBLISHER" "$manifest_id" ./dist/index.html
+```
+
+Repeat the check for every approved destination. Stop on missing or conflicting
+events, timeout, bad signature, unexpected content hash or partial evidence.
+A successful check is a point-in-time observation. Bound any retries and rerun
+the exact check immediately before a separately requested snapshot. Include
+-d "$preview" on both snapshot commands below for a preview. Recheck the
+source manifest ID in the result. Concurrent replacements can race the read.
+
+Only after separate authorization to remove that exact named preview, derive
+the name again from the same commit in the cleanup job, verify it is still
+the approved manifest, and pass the quoted name to the deletion command.
+Never use this example to clean up the root site.
+
+```bash
+set -euo pipefail
+preview="$(python3 "$VERIFY_PREVIEW" name)"
+python3 "$VERIFY_PREVIEW" check "$preview" "$RELAY" "$PUBLISHER" "$manifest_id" ./dist/index.html
+nsyte delete -d "$preview" --sec "$NBUNK_SECRET" -y
+```
 
 ---
 

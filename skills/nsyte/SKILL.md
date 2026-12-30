@@ -4,7 +4,7 @@ description: Deploy and manage censorship-resistant static websites (nsites) on 
 compatibility: Examples target nsyte v0.29.0; NIP-77 site discovery requires v0.29.0 or newer.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.29.0"
   author: "sandwichfarm"
   repository: "https://github.com/sandwichfarm/nsyte"
   homepage: "https://nsyte.run"
@@ -12,6 +12,12 @@ metadata:
 ---
 
 # nsyte — Decentralized Static Site Deployment
+
+For CI named previews, follow the companion nsyte-ci verification procedure.
+Use one per-commit identifier p- followed by eight lowercase hex digits.
+A partial page or a successful deploy alone cannot confirm the destination.
+Verify the signed kind 35128 manifest ID, author, name and /index.html digest
+at each intended relay before reporting success or taking a snapshot.
 
 nsyte is a Deno-based CLI that publishes static websites to the Nostr network. Files are uploaded to
 Blossom servers (content-addressed by SHA-256) and a signed manifest event is published to Nostr
