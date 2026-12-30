@@ -2,9 +2,10 @@
 name: nostr-cli
 description: "Use this skill when Codex needs to work with the local `nostr` command from xdamman/nostr-cli for non-interactive Nostr social and bot workflows: account setup, relay management, profile lookup, note posting, replies, DMs, follow graph changes, long-form NIP-23 publishing, posts with images or video (uploaded through the blossom-cli skill), or JSON/JSONL streaming for automations."
 metadata:
-  version: "0.2.0"
+  version: "1.8.7"
   upstream_source: "https://github.com/xdamman/nostr-cli"
   upstream_cli: "1.8.7"
+  upstream_revision: "6b18121afd3ce02e9b695e690827020e6bd44293"
 ---
 
 # nostr-cli
@@ -46,7 +47,9 @@ nostr post -f article.md --title "My Article" --account bot-account --dry-run --
 nostr follow alice --account bot-account --json
 ```
 
-6. If the user needs raw command patterns beyond the defaults here, read `references/commands.md`.
+6. On v1.8.7 or later, long-form posts can set the publication date from article frontmatter or `--published-at`. Inspect the `published_at` tag in the dry-run event and confirm that date before publishing. `nostr feedback` is a public note, not private support; never invoke it automatically.
+
+7. If the user needs raw command patterns beyond the defaults here, read `references/commands.md`.
 
 ## Images and video
 
@@ -83,8 +86,8 @@ nostr post "Sunset at the beach $MEDIA_URL" \
 
 ## Safety rules
 
-- Treat `post`, `reply`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
-- Confirm the final text and target before any post, reply, or DM.
+- Treat `post`, `reply`, `feedback`, `dm`, `follow`, `unfollow`, `profile update`, `alias`, `relays add`, `relays rm`, and `update` as external or state-changing actions.
+- Confirm the final text and target before any post, reply, public feedback, or DM.
 - Confirm the target account before follow, unfollow, alias changes, or profile edits.
 - Confirm relay mutations before adding or removing relays.
 - Resolve the intended sender from `nostr accounts --json`, then pass `--account` explicitly for agent-initiated writes and automation.

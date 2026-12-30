@@ -67,6 +67,35 @@ nostr post -f article.md --slug my-article --draft --account bot-account --dry-r
 nostr post -f updated.md --slug my-article --account bot-account --json
 ```
 
+### Publication dates (v1.8.7+)
+
+`--published-at` overrides the article frontmatter's `published_at` or `date`; if neither is present, the CLI uses the current time. Specify only one frontmatter date key. Use an ISO date (date-only means midnight UTC), an RFC 3339 timestamp, or a supported Unix timestamp; the CLI also accepts relative durations such as `7d`. For example:
+
+```markdown
+---
+title: My Article
+published_at: "2026-01-10"
+---
+Article body.
+```
+
+```bash
+nostr post -f article.md --account writing --dry-run --json
+nostr post -f article.md --published-at 2026-01-15 --account writing --dry-run --json
+```
+
+Check the signed event's `published_at` tag (Unix seconds), not its `created_at`, and confirm the intended publication date, body and account before removing `--dry-run`. Invalid dates fail. The flag is for long-form events, not ordinary notes. Check `nostr version --json` and `nostr post --help` if the capability is uncertain.
+
+## Public CLI feedback (v1.8.7+)
+
+```bash
+nostr feedback "Feature request: clearer help text" --account bot-account --dry-run --json
+```
+
+This signs a public kind-1 note mentioning the official nostr-cli account and tagged `nostrcli`. It is not a private support channel. Verify the sender, text, mention and tag in the dry-run output, then ask the user to approve public publication before removing `--dry-run`. Never submit feedback automatically or include secrets, private diagnostics or logs.
+
+Source: [v1.8.7](https://github.com/xdamman/nostr-cli/tree/6b18121afd3ce02e9b695e690827020e6bd44293).
+
 ## DMs
 
 ```bash
