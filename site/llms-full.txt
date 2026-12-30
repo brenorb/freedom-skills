@@ -5340,13 +5340,18 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/hos
 name: hosted-nowhere
 description: Create, update, inspect, and operate Nowhere message, drop, event, fundraiser, petition, forum, and SVG art pages using nowhere-cli through npx or Hosted Nowhere builders. Includes deprecated Store workflows for experiments and existing stores.
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   repository: "https://github.com/brenorb/nowhere-cli"
   homepage: "https://hostednowhere.com"
   compatibility: "CLI workflows require Node.js 20+ and npx; no global CLI install is needed. First use may download nowhere-cli from npm. Browser workflows require a browser; relay operations and payment-service helpers require network access."
 ---
 
 # Hosted Nowhere
+
+Before any protected operation, check [signer and credential requirements](references/verification.md).
+Use an existing authorized signer for its supported operations. Stop if the
+CLI would need a credential in process arguments. Never downgrade a protected
+request to plaintext, anonymous publication or a different signer.
 
 Start with the action the user requested. For example:
 
@@ -5580,11 +5585,12 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/hos
 npx --yes nowhere-cli forum chat send "$SITE_URL" --input chat-input.json --json --relay "$RELAY" > chat.json
 npx --yes nowhere-cli forum chat list "$SITE_URL" --moderated --json --relay "$RELAY"
 npx --yes nowhere-cli forum private send "$SITE_URL" --recipient-session-pubkey "$RECIPIENT_SESSION" --input private-input.json --json --relay "$RELAY" > private.json
-npx --yes nowhere-cli forum private list "$SITE_URL" --session-secret "$SESSION_SECRET" --json --relay "$RELAY"
 npx --yes nowhere-cli forum room announce "$SITE_URL" --input room-input.json --json --relay "$RELAY" > room.json
 npx --yes nowhere-cli forum room send "$SITE_URL" --input room-chat-input.json --json --relay "$RELAY" > room-chat.json
-npx --yes nowhere-cli forum room list "$SITE_URL" --room-name main --access-code "$ROOM_CODE" --moderated --json --relay "$RELAY"
 ```
+
+On 0.3.0 skip private and room listing when they require credentials on
+the command line. Protect input and response files with mode 0600.
 
 A basic Forum already supports these commands; no additional chat, private-message,
 or room creation flag is required. For a new forum, create it from
@@ -5618,9 +5624,7 @@ reporting completion, even when chat history is correctly empty.
 Prefer a brief completion report: the final URL, requested files, and the record
 below. Extra documentation files are usually unnecessary unless the user asks.
 **Never copy private/session secret values into prose, extra reports, or command
-examples, including disposable test values.** Use `$SESSION_SECRET` or
-`$AUTHOR_SECRET` placeholders when explaining a command, and report public session
-identifiers instead. Keep this rule when summarizing configuration too.
+examples, including disposable test values.** Report only public session identifiers. Keep this rule when summarizing configuration too.
 
 A CLI send creates and signs an event locally, then asks the selected relay to
 accept it. Its event ID and valid signature are **not a recipient acknowledgment**.
@@ -5674,7 +5678,7 @@ Changing its encoded settings can change the namespace, so retain the old URL.
 
 ```sh
 npx --yes nowhere-cli forum torrent check "$SITE_URL" --torrent-file ./archive.torrent --category docs --relay "$RELAY" --json > preflight.json
-npx --yes nowhere-cli forum torrent publish "$SITE_URL" --torrent-file ./archive.torrent --category docs --secret "$AUTHOR_SECRET" --relay "$RELAY" --json > torrent-result.json
+npx --yes nowhere-cli forum torrent publish "$SITE_URL" --torrent-file ./archive.torrent --category docs --use-signer --relay "$RELAY" --json > torrent-result.json
 npx --yes nowhere-cli forum torrents "$SITE_URL" --moderated --relay "$RELAY" --json
 ```
 
@@ -5692,13 +5696,13 @@ of author trust and banned-word filtering. Match URL, relays, and any `--salt`.
 ## Replies
 
 ```sh
-npx --yes nowhere-cli forum torrent reply "$SITE_URL" --torrent-event "$TORRENT_ID" --input reply-input.json --secret "$AUTHOR_SECRET" --relay "$RELAY" --json > reply-result.json
+npx --yes nowhere-cli forum torrent reply "$SITE_URL" --torrent-event "$TORRENT_ID" --input reply-input.json --use-signer --relay "$RELAY" --json > reply-result.json
 npx --yes nowhere-cli forum torrent replies "$SITE_URL" --torrent-event "$TORRENT_ID" --relay "$RELAY" --json
 ```
 
 `reply-input.json` contains `{"body":"Reply text"}` and optionally
 `quotedReplyId`. Use an identity permitted by the forum and preserve returned IDs.
-When a remote signer is configured, `--use-signer` replaces `--secret`.
+Require an authorized signer for these commands.
 
 ---
 
@@ -5741,7 +5745,7 @@ Omit that flag when no salt is requested. Do not append `?salt=...` after the UR
 fragment or edit the fragment to encode a salt.
 
 ```sh
-npx --yes nowhere-cli forum post "$SITE_URL" --input post-input.json --secret "$AUTHOR_SECRET" --salt "$SALT" --json --relay "$RELAY" > post.json
+npx --yes nowhere-cli forum post "$SITE_URL" --input post-input.json --use-signer --salt "$SALT" --json --relay "$RELAY" > post.json
 npx --yes nowhere-cli forum posts "$SITE_URL" --moderated --salt "$SALT" --json --relay "$RELAY"
 npx --yes nowhere-cli forum reply "$SITE_URL" --post-event "$POST_ID" --input reply-input.json --salt "$SALT" --json --relay "$RELAY" > reply.json
 npx --yes nowhere-cli forum replies "$SITE_URL" --post-event "$POST_ID" --moderated --salt "$SALT" --json --relay "$RELAY"
@@ -5750,8 +5754,7 @@ npx --yes nowhere-cli forum replies "$SITE_URL" --post-event "$POST_ID" --modera
 Inputs: post `{"title":"Dispatch","body":"Details"}`;
 reply `{"body":"Reply text"}` (optional `quotedReplyId`). Omit `topic` unless the
 forum actually enables that named topic. A default **General** browser view does
-not establish that the CLI accepts `"topic":"General"`. Omit author secrets only when a disposable identity is intended; an active
-remote signer can use `--use-signer`. Save returned event IDs and read back using
+not establish that the CLI accepts `"topic":"General"`. Use `--use-signer` for replies by the same author. Omit it only for an intended disposable identity. Save returned event IDs and read back using
 the same URL, relay selection, and salt. `--moderated` matches the website's WoT
 and banned-word view; absence from that view need not mean publication failed.
 
@@ -5954,10 +5957,10 @@ on signing, counting, owner review, and CSV export. If the user chose no relay,
 the flag may be omitted to use the CLI defaults.
 
 ```sh
-npx --yes nowhere-cli petition sign "$SITE_URL" --input signature-input.json --secret "$SIGNER_SECRET" --json --relay "$RELAY" > signature.json
+npx --yes nowhere-cli petition sign "$SITE_URL" --input signature-input.json --use-signer --json --relay "$RELAY" > signature.json
 npx --yes nowhere-cli petition count "$SITE_URL" --json --relay "$RELAY" > count.json
-npx --yes nowhere-cli petition signatures "$SITE_URL" --secret "$OWNER_SECRET" --json --relay "$RELAY" > owner.json
-npx --yes nowhere-cli petition signatures "$SITE_URL" --secret "$OWNER_SECRET" --csv --relay "$RELAY" > owner.csv
+npx --yes nowhere-cli petition signatures "$SITE_URL" --use-signer --json --relay "$RELAY" > owner.json
+npx --yes nowhere-cli petition signatures "$SITE_URL" --use-signer --csv --relay "$RELAY" > owner.csv
 ```
 
 `signature-input.json` contains signer data, for example
@@ -5968,11 +5971,10 @@ filenames distinct. Read the saved response after publishing; never publish agai
 just to obtain a copy of it. Prepare only the
 requested fields, respecting the actual petition. Uppercase tags such as `N` and
 `E` make name/email required; tag `c` contains dot-separated allowed countries.
-Other required fields must be satisfied too. Anonymous signing omits `--secret`;
+Other required fields must be satisfied too. Anonymous signing omits `--use-signer`;
 choose it only when anonymous submission is intended. Publishing is a relay write.
 
-Use an already configured remote signer with `--use-signer` instead of `--secret`
-where available. Counts are not a substitute for successful owner decryption.
+Check the authorized owner signer before decrypting. Counts are not a substitute for successful owner decryption.
 Inspect JSON entries' `payload` and `decryptError`, plus rejected proof-of-work
 counts, before export. CSV omits failed decryptions: report omissions and retain
 JSON when the result will feed another script. Do not combine `--csv` and `--json`.
@@ -6066,19 +6068,18 @@ timeout: reconcile using the receipt/event ID, seller retrieval, and buyer conta
 ## Seller operations
 
 ```sh
-npx --yes nowhere-cli store orders "$SITE_URL" --secret "$SELLER_SECRET" --json --relay "$RELAY"
-npx --yes nowhere-cli store orders "$SITE_URL" --secret "$SELLER_SECRET" --csv --relay "$RELAY"
-npx --yes nowhere-cli store receipt decrypt --input receipt.json --secret "$SELLER_SECRET" --json
-npx --yes nowhere-cli store verify "$SITE_URL" --input receipt.json --secret "$SELLER_SECRET" --json
-npx --yes nowhere-cli store status publish "$SITE_URL" --input status-input.json --secret "$SELLER_SECRET" --json --relay "$RELAY" > status.json
+npx --yes nowhere-cli store orders "$SITE_URL" --use-signer --json --relay "$RELAY"
+npx --yes nowhere-cli store orders "$SITE_URL" --use-signer --csv --relay "$RELAY"
+npx --yes nowhere-cli store receipt decrypt --input receipt.json --use-signer --json
+npx --yes nowhere-cli store verify "$SITE_URL" --input receipt.json --use-signer --json
+npx --yes nowhere-cli store status publish "$SITE_URL" --input status-input.json --use-signer --json --relay "$RELAY" > status.json
 npx --yes nowhere-cli store status fetch "$SITE_URL" --json --relay "$RELAY"
 ```
 
 `status-input.json` contains the stock/notice input; `status.json` captures the
 publication response. Status input may contain `items`, `variants`, `low`, `notice`, `closed`, or
 `redirect`; inspect existing state and targeted CLI help before changing it.
-Use an existing remote signer via `--use-signer` instead of `--secret` when
-configured. Inventory is enabled by the presence of tag `k`, including `k=0`; it can block
+Require the authorized seller signer for private operations. Inventory is enabled by the presence of tag `k`, including `k=0`; it can block
 checkout if status is missing. **CLI 0.3.0 adds `k=1` when `k` is omitted**, even
 on updates. The live builder also requires inventory management during beta.
 Do not promise an off switch or repeatedly rewrite the link trying to remove it.
@@ -6163,14 +6164,24 @@ Source: https://raw.githubusercontent.com/brenorb/freedom-skills/main/skills/hos
 
 ## Sign and encrypt
 
-For an authorized NIP-46 signer, use `--use-signer` on both creation and
-updates. Connect only when needed, and save the response once:
+Version 0.3.0 has no protected credential-file flags. Shell quoting still
+puts expanded values in process arguments. Do not supply private keys, bunker
+URIs, session secrets, access codes or passwords there. Stop if the operation
+requires one, including a new bunker connection or a password-protected edit.
+Do not send credentials in chat or include them in diagnostics.
+
+Use an already authorized NIP-46 signer. In a private working directory check
+the persisted session without changing it.
 
 ```sh
-npx --yes nowhere-cli signer connect --bunker "$BUNKER_URI" --json > connect.json
+umask 077
+npx --yes nowhere-cli@0.3.0 signer status --json > signer-status.json
 ```
 
-Set the input's `pubkey` to `pubkeyHex` from `connect.json` before creation.
+Require `connected: true` and match `pubkeyHex` to the intended role before
+using `--use-signer`. Check again when changing roles (e.g. petitioner and
+owner). Status only identifies the saved session. Confirm actual signing or
+decryption separately. Set the creation input's `pubkey` to the authorized key.
 **`--use-signer` does not fill a missing author key.** A CLI response can contain
 a purported signed URL that `verify` still identifies as unsigned when the
 embedded author is absent. Include the user's requested name/body in
@@ -6196,40 +6207,24 @@ npx --yes nowhere-cli signer disconnect --json
 npx --yes nowhere-cli signer status --json > disconnected.json
 ```
 
-For local keys, `sign` takes `--secret`; `create` and `update` take
-`--sign-secret`. The key must match the embedded author public key. Do not echo
-private keys or include them in delivered reports. Static sites needing signing
-should include the intended author `pubkey` at creation.
+### Protected updates
 
-When an authorized secret's public encodings need checking, derive them with
-`npx --yes nowhere-cli pubkey --secret "$AUTHOR_SECRET" --json`. Its `pubkeyHex`,
-`npub`, and Nowhere public-key encoding represent the same key. Nostr public keys
-contain 32 bytes (64 hex characters); keep all bytes, including the first one.
-Use the CLI's conversions and signature verification for these checks.
-
-```sh
-npx --yes nowhere-cli create message --input message.json --sign-secret "$AUTHOR_SECRET" --json
-npx --yes nowhere-cli update "$SITE_URL" --patch patch.json --sign-secret "$AUTHOR_SECRET" --json
-npx --yes nowhere-cli encrypt "$SITE_URL" --password "$LINK_PASSWORD" --json
-npx --yes nowhere-cli decrypt "$SITE_URL" --password "$LINK_PASSWORD" --json
-npx --yes nowhere-cli verify "$SITE_URL" --password "$LINK_PASSWORD" --json
-```
-
-Sign the final content before encryption. For protected updates, `--password`
-decrypts the input; `--encrypt-password` encrypts the output. **Decrypting an input
-does not re-encrypt the result**, and editing signed content requires a fresh
-signature. Supply the appropriate output options to preserve required protections.
-If credentials are unavailable, report the unfinished protection step rather than
-presenting a downgraded link as complete.
+Sign the final content before encryption. Decrypting an input **does not
+re-encrypt the result**. Editing signed content requires a fresh signature.
+If protection cannot be preserved, report that step as unfinished and withhold
+the link. Only adopt credential-file options after checking a published build
+and testing its file handling. Use owner-only files (0600 in a 0700 directory)
+outside the checkout, separate from JSON stdin (`--input -`). Do not fall
+back to inline options when a file option is rejected.
 
 Create/update JSON `url` is the final output after requested signing/encryption.
 Standalone sign returns `signedUrl`; encrypt returns `encryptedUrl`; decrypt
-returns a plaintext `url`. `inspect --password` also exposes a decrypted URL.
+returns a plaintext `url`. inspection after decryption also exposes a decrypted URL.
 Never deliver those plaintext variants when the requested artifact is encrypted.
 
 ## Completion checks
 
-1. Inspect the final URL (with `--password` only when needed). Confirm `site.siteType`,
+1. Inspect the final URL. Confirm `site.siteType`,
    `site.name`, intended `pubkeyHex`, and verification phrases. `forum` decodes as
    `discussion`. `inspect` provides a summary, not the complete content.
 2. Open the exact final URL in a fresh browser view. Check requested body text,

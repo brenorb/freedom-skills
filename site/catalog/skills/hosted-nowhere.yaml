@@ -9,6 +9,7 @@ summary: Create and operate Nowhere pages — messages, drops, events, fundraise
 readme: Create and operate Nowhere pages through one app router, with CLI and browser workflows; includes
   deprecated Store guidance.
 tool: nowhere-cli
+version_source: {tool: "0.3.0"}
 upstream: https://github.com/brenorb/nowhere-cli
 example_prompt: "Make a Nowhere fundraiser for the community garden, aiming for 500,000 sats for tools and seeds."
 what_for: Create and update shareable Nowhere pages (messages, text drops, events, fundraisers, petitions,

@@ -27,10 +27,10 @@ on signing, counting, owner review, and CSV export. If the user chose no relay,
 the flag may be omitted to use the CLI defaults.
 
 ```sh
-npx --yes nowhere-cli petition sign "$SITE_URL" --input signature-input.json --secret "$SIGNER_SECRET" --json --relay "$RELAY" > signature.json
+npx --yes nowhere-cli petition sign "$SITE_URL" --input signature-input.json --use-signer --json --relay "$RELAY" > signature.json
 npx --yes nowhere-cli petition count "$SITE_URL" --json --relay "$RELAY" > count.json
-npx --yes nowhere-cli petition signatures "$SITE_URL" --secret "$OWNER_SECRET" --json --relay "$RELAY" > owner.json
-npx --yes nowhere-cli petition signatures "$SITE_URL" --secret "$OWNER_SECRET" --csv --relay "$RELAY" > owner.csv
+npx --yes nowhere-cli petition signatures "$SITE_URL" --use-signer --json --relay "$RELAY" > owner.json
+npx --yes nowhere-cli petition signatures "$SITE_URL" --use-signer --csv --relay "$RELAY" > owner.csv
 ```
 
 `signature-input.json` contains signer data, for example
@@ -41,11 +41,10 @@ filenames distinct. Read the saved response after publishing; never publish agai
 just to obtain a copy of it. Prepare only the
 requested fields, respecting the actual petition. Uppercase tags such as `N` and
 `E` make name/email required; tag `c` contains dot-separated allowed countries.
-Other required fields must be satisfied too. Anonymous signing omits `--secret`;
+Other required fields must be satisfied too. Anonymous signing omits `--use-signer`;
 choose it only when anonymous submission is intended. Publishing is a relay write.
 
-Use an already configured remote signer with `--use-signer` instead of `--secret`
-where available. Counts are not a substitute for successful owner decryption.
+Check the authorized owner signer before decrypting. Counts are not a substitute for successful owner decryption.
 Inspect JSON entries' `payload` and `decryptError`, plus rejected proof-of-work
 counts, before export. CSV omits failed decryptions: report omissions and retain
 JSON when the result will feed another script. Do not combine `--csv` and `--json`.

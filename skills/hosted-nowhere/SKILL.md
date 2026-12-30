@@ -2,13 +2,18 @@
 name: hosted-nowhere
 description: Create, update, inspect, and operate Nowhere message, drop, event, fundraiser, petition, forum, and SVG art pages using nowhere-cli through npx or Hosted Nowhere builders. Includes deprecated Store workflows for experiments and existing stores.
 metadata:
-  version: "0.1.0"
+  version: "0.3.0"
   repository: "https://github.com/brenorb/nowhere-cli"
   homepage: "https://hostednowhere.com"
   compatibility: "CLI workflows require Node.js 20+ and npx; no global CLI install is needed. First use may download nowhere-cli from npm. Browser workflows require a browser; relay operations and payment-service helpers require network access."
 ---
 
 # Hosted Nowhere
+
+Before any protected operation, check [signer and credential requirements](references/verification.md).
+Use an existing authorized signer for its supported operations. Stop if the
+CLI would need a credential in process arguments. Never downgrade a protected
+request to plaintext, anonymous publication or a different signer.
 
 Start with the action the user requested. For example:
 

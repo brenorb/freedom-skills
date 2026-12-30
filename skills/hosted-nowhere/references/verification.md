@@ -2,14 +2,24 @@
 
 ## Sign and encrypt
 
-For an authorized NIP-46 signer, use `--use-signer` on both creation and
-updates. Connect only when needed, and save the response once:
+Version 0.3.0 has no protected credential-file flags. Shell quoting still
+puts expanded values in process arguments. Do not supply private keys, bunker
+URIs, session secrets, access codes or passwords there. Stop if the operation
+requires one, including a new bunker connection or a password-protected edit.
+Do not send credentials in chat or include them in diagnostics.
+
+Use an already authorized NIP-46 signer. In a private working directory check
+the persisted session without changing it.
 
 ```sh
-npx --yes nowhere-cli signer connect --bunker "$BUNKER_URI" --json > connect.json
+umask 077
+npx --yes nowhere-cli@0.3.0 signer status --json > signer-status.json
 ```
 
-Set the input's `pubkey` to `pubkeyHex` from `connect.json` before creation.
+Require `connected: true` and match `pubkeyHex` to the intended role before
+using `--use-signer`. Check again when changing roles (e.g. petitioner and
+owner). Status only identifies the saved session. Confirm actual signing or
+decryption separately. Set the creation input's `pubkey` to the authorized key.
 **`--use-signer` does not fill a missing author key.** A CLI response can contain
 a purported signed URL that `verify` still identifies as unsigned when the
 embedded author is absent. Include the user's requested name/body in
@@ -35,40 +45,24 @@ npx --yes nowhere-cli signer disconnect --json
 npx --yes nowhere-cli signer status --json > disconnected.json
 ```
 
-For local keys, `sign` takes `--secret`; `create` and `update` take
-`--sign-secret`. The key must match the embedded author public key. Do not echo
-private keys or include them in delivered reports. Static sites needing signing
-should include the intended author `pubkey` at creation.
+### Protected updates
 
-When an authorized secret's public encodings need checking, derive them with
-`npx --yes nowhere-cli pubkey --secret "$AUTHOR_SECRET" --json`. Its `pubkeyHex`,
-`npub`, and Nowhere public-key encoding represent the same key. Nostr public keys
-contain 32 bytes (64 hex characters); keep all bytes, including the first one.
-Use the CLI's conversions and signature verification for these checks.
-
-```sh
-npx --yes nowhere-cli create message --input message.json --sign-secret "$AUTHOR_SECRET" --json
-npx --yes nowhere-cli update "$SITE_URL" --patch patch.json --sign-secret "$AUTHOR_SECRET" --json
-npx --yes nowhere-cli encrypt "$SITE_URL" --password "$LINK_PASSWORD" --json
-npx --yes nowhere-cli decrypt "$SITE_URL" --password "$LINK_PASSWORD" --json
-npx --yes nowhere-cli verify "$SITE_URL" --password "$LINK_PASSWORD" --json
-```
-
-Sign the final content before encryption. For protected updates, `--password`
-decrypts the input; `--encrypt-password` encrypts the output. **Decrypting an input
-does not re-encrypt the result**, and editing signed content requires a fresh
-signature. Supply the appropriate output options to preserve required protections.
-If credentials are unavailable, report the unfinished protection step rather than
-presenting a downgraded link as complete.
+Sign the final content before encryption. Decrypting an input **does not
+re-encrypt the result**. Editing signed content requires a fresh signature.
+If protection cannot be preserved, report that step as unfinished and withhold
+the link. Only adopt credential-file options after checking a published build
+and testing its file handling. Use owner-only files (0600 in a 0700 directory)
+outside the checkout, separate from JSON stdin (`--input -`). Do not fall
+back to inline options when a file option is rejected.
 
 Create/update JSON `url` is the final output after requested signing/encryption.
 Standalone sign returns `signedUrl`; encrypt returns `encryptedUrl`; decrypt
-returns a plaintext `url`. `inspect --password` also exposes a decrypted URL.
+returns a plaintext `url`. inspection after decryption also exposes a decrypted URL.
 Never deliver those plaintext variants when the requested artifact is encrypted.
 
 ## Completion checks
 
-1. Inspect the final URL (with `--password` only when needed). Confirm `site.siteType`,
+1. Inspect the final URL. Confirm `site.siteType`,
    `site.name`, intended `pubkeyHex`, and verification phrases. `forum` decodes as
    `discussion`. `inspect` provides a summary, not the complete content.
 2. Open the exact final URL in a fresh browser view. Check requested body text,
