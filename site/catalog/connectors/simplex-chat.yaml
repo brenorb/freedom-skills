@@ -1,0 +1,9 @@
+# Catalog card for connectors/simplex-chat/.
+order: 20
+name: SimpleX Chat
+tagline: Message your Hermes agent from SimpleX Chat in a private direct message.
+readme: Chat with Hermes from SimpleX Chat using its native adapter and an owner-only allowlist.
+description: Connect an existing Hermes gateway to a dedicated SimpleX Chat identity. Pair once, authorize your contact only, and verify replies and conversation continuity after restarting.
+needs: An existing Hermes installation with its native SimpleX adapter, the SimpleX CLI on the same host, and the SimpleX app to pair.
+works_with: [Hermes]
+upstream: https://hermesagent.com/docs/user-guide/messaging/simplex

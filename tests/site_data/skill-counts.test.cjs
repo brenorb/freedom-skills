@@ -228,9 +228,22 @@ test('Rampart displays its own supported formats, defaults, and reply-restoratio
 test('connector detail view shows a copyable setup prompt', () => {
   const { document, entryRoot } = display('', 3, '?connector=whitenoise', entries);
   assert.equal(document.title, 'White Noise — Freedom Skills');
-  assert.match(entryRoot.innerHTML, /01 of 1/);
+  const index = entries.connectors.findIndex(connector => connector.slug === 'whitenoise');
+  assert.ok(index >= 0);
+  assert.ok(entryRoot.innerHTML.includes(String(index + 1).padStart(2, '0') + ' of ' + entries.connectors.length));
   assert.match(entryRoot.innerHTML, /<pre><code>Connect an agent runtime/);
   assert.match(entryRoot.innerHTML, /data-copy="Connect an agent runtime[\s\S]*?Copy prompt/);
   assert.match(entryRoot.innerHTML, /connectors\/whitenoise\/PROMPT\.md/);
   assert.equal(display('', 3, '?hook=%', entries).entryRoot.innerHTML, '');
+});
+
+test('SimpleX connector detail exposes the Hermes setup prompt and its catalog position', () => {
+  const index = entries.connectors.findIndex(connector => connector.slug === 'simplex-chat');
+  assert.ok(index >= 0);
+  const { document, entryRoot } = display('', 3, '?connector=simplex-chat', entries);
+  assert.equal(document.title, 'SimpleX Chat — Freedom Skills');
+  assert.ok(entryRoot.innerHTML.includes(String(index + 1).padStart(2, '0') + ' of ' + entries.connectors.length));
+  assert.match(entryRoot.innerHTML, /data-copy="Connect my existing Hermes Agent[\s\S]*?Copy prompt/);
+  assert.match(entryRoot.innerHTML, /connectors\/simplex-chat\/PROMPT\.md/);
+  assert.deepEqual(entries.connectors[index].works_with, ['Hermes']);
 });
