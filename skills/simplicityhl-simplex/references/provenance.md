@@ -1,5 +1,14 @@
 # Sources
 
+- [Simplex 0.4.1](https://github.com/BlockstreamResearch/smplx/releases/tag/v0.4.1)
+  at `1b13e1e65dcb43ecbff7840dc54b6383474c0976`, with `smplx-std` 0.4.1 and
+  SimplicityHL 0.10.0. See the [SDK changes](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/CHANGELOG.md#041)
+  and [CLI version check](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/crates/test/src/context/core.rs#L609-L626).
+- The [packaging workflow](https://github.com/BlockstreamResearch/smplx/blob/v0.4.1/.github/workflows/release.yml#L89-L126)
+  selects the Bitcoin indexer at a33e97e1a1fc63fa9c20a116bb92579bbf43b254.
+
+## Earlier sources
+
 - [Simplex 0.4.0 Bitcoin examples](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/examples/bitcoin) and [Bitcoin test fixtures](https://github.com/BlockstreamResearch/smplx/tree/v0.4.0/fixtures/bitcoin/tests)
 
 Docs read on 2026-10-01, Simplex and standard library sources on 2026-12-01; these URLs record provenance, not a requirement to browse during an offline task.

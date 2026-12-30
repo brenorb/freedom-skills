@@ -450,7 +450,7 @@
       "slug": "simplicityhl-simplex",
       "name": "SimplicityHL with Simplex",
       "category": "developer",
-      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid and Simplicity-enabled Bitcoin networks with Simplex 0.4.0.",
+      "summary": "Write, debug, audit, build, and test modular SimplicityHL contracts for Liquid and Simplicity-enabled Bitcoin networks with Simplex 0.4.1.",
       "tagline": "Write and test SimplicityHL contracts for Liquid and Bitcoin regtest.",
       "example_prompt": "Build a Liquid escrow with a 2-of-3 release and a buyer refund after 1,000 blocks.",
       "tool": "Simplex CLI and Rust/Cargo",

@@ -1872,7 +1872,7 @@ window.FREEDOM_SKILL_DETAILS = {
       "Offline execution tests do not establish blockchain inclusion or consensus validation on a node.",
       "Deployment keys must be committed parameters or constants, not unbound witnesses."
     ],
-    "needs": "Simplex 0.4.0 with the Bitcoin or Elements target, smplx-std 0.4.0, and Rust/Cargo; install the standard library or use cached dependencies offline",
+    "needs": "Simplex 0.4.1 with the Bitcoin or Elements target, smplx-std 0.4.1, and Rust/Cargo; install the standard library or use cached dependencies offline",
     "music": null
   },
   "napplet-design": {

@@ -29,13 +29,13 @@ When a contract checks `jet::fee()`, automatic wallet estimation can run it with
 
 ## Offline tests and fuzzing
 
-The examples use `FinalTransaction` for Simplex 0.4.0. On Simplex 0.4.1, use `DraftTransaction` instead in the import, return type, and constructor; see the [regtest compatibility note](regtest.md#fund-and-spend-on-regtest).
+Use `DraftTransaction` in the import, return type and constructor. Check the [regtest compatibility note](regtest.md#fund-and-spend-on-regtest) before running a node.
 
 Use `simplex::bitcoin` types and the native test context. The bundled `Spend` fixture uses an Elements environment. In `tests/p2pk_test.rs` for the sample project:
 
 ```rust
 use simplex::bitcoin::{
-    FinalTransaction, FuzzMode, OutPoint, PartialInput, PartialOutput, ProgramInput,
+    DraftTransaction, FuzzMode, OutPoint, PartialInput, PartialOutput, ProgramInput,
     Scenario, ScriptBuf, TestContext, UnitMode, Utxo,
 };
 use simplex::transaction::ProgramSignature;
@@ -43,8 +43,8 @@ use simplex::{Outcome, Rejection};
 use simplex_p2pk::artifacts::p2pk::P2pkProgram;
 use simplex_p2pk::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
 
-fn spend(program: P2pkProgram, script: ScriptBuf) -> FinalTransaction {
-    let mut tx = FinalTransaction::new();
+fn spend(program: P2pkProgram, script: ScriptBuf) -> DraftTransaction {
+    let mut tx = DraftTransaction::new();
     tx.add_program_input(
         PartialInput::new(Utxo::new(OutPoint::null(), script, 10_000)),
         ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
