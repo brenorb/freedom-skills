@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -117,6 +117,17 @@ window.FREEDOM_SKILLS = {
       "tool": "@moneydevkit/agent-wallet",
       "upstream": "https://docs.moneydevkit.com",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/mdk-agent-wallet"
+    },
+    {
+      "slug": "pls",
+      "name": "Private Law Society",
+      "category": "money",
+      "summary": "Use the PLS CLI for Bitcoin escrow practice, agreements, collateral, settlement, disputes, and reputation.",
+      "tagline": "Practice or coordinate Bitcoin escrow with a mutually chosen referee.",
+      "example_prompt": "Show me how a PLS escrow works using a disposable offline demo.",
+      "tool": "PLS CLI",
+      "upstream": "https://github.com/MiguelMedeiros/pls-agent",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/pls"
     },
     {
       "slug": "mdk-l402-api",
