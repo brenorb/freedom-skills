@@ -200,10 +200,12 @@ def get_history(
 
 
 def get_available_snapshot(url: str, timestamp: str | None = None, timeout: int = DEFAULT_TIMEOUT) -> dict | None:
+    """Return the closest snapshot, or None when the API answers that there is none."""
     try:
         payload = fetch_json(build_available_url(url, timestamp=timestamp), timeout=timeout)
-    except (HTTPError, URLError):
-        return None
+    except (OSError, ValueError) as exc:
+        # An outage says nothing about whether the page is archived.
+        raise WaybackArchiveError(f"Unable to check whether {url} is archived: {exc}") from exc
     closest = payload.get("archived_snapshots", {}).get("closest")
     if not closest or not closest.get("available") or not closest.get("url"):
         return None
@@ -223,7 +225,10 @@ def get_available_snapshot_with_variants(
     timeout: int = DEFAULT_TIMEOUT,
 ) -> dict | None:
     for candidate_url in build_lookup_urls(url):
-        snapshot = get_available_snapshot(candidate_url, timestamp=timestamp, timeout=timeout)
+        try:
+            snapshot = get_available_snapshot(candidate_url, timestamp=timestamp, timeout=timeout)
+        except WaybackArchiveError:
+            continue  # The caller goes on to the CDX API, which reports its own failure.
         if snapshot:
             return snapshot
     return None
@@ -265,24 +270,34 @@ def save_url(
     poll_attempts: int = DEFAULT_POLL_ATTEMPTS,
     poll_interval: float = DEFAULT_POLL_INTERVAL,
 ) -> dict:
+    save_error = "the save endpoint did not return a snapshot"
     try:
         direct = save_once(url, timeout=timeout)
-    except (HTTPError, URLError):
+    except OSError as exc:
         direct = None
+        save_error = str(exc)
 
     if direct:
         return direct
 
+    lookup_error = None
     for attempt in range(poll_attempts):
-        snapshot = get_available_snapshot(url, timeout=timeout)
+        try:
+            snapshot = get_available_snapshot(url, timeout=timeout)
+            lookup_error = None
+        except WaybackArchiveError as exc:
+            snapshot = None
+            lookup_error = str(exc)
         if snapshot:
             snapshot["source"] = "availability_api"
             snapshot["poll_attempt"] = attempt + 1
+            snapshot["save_error"] = save_error
             return snapshot
         if attempt + 1 < poll_attempts:
             time.sleep(poll_interval)
 
-    raise WaybackArchiveError(f"Unable to obtain an archived snapshot for {url}")
+    detail = f"{save_error}; {lookup_error}" if lookup_error else save_error
+    raise WaybackArchiveError(f"Unable to obtain an archived snapshot for {url}: {detail}")
 
 
 def find_nearest_in_history(entries: list[dict], requested_timestamp: str) -> dict:

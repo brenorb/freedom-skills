@@ -1,5 +1,6 @@
 # Website and README card for skills/wayback-archive/. Kept out of the skill folder so it isn't installed into agents.
 # scripts/build_site_data.py turns it into the site's data, the README table and the skill pages.
+version_source: independent
 category: sharing
 order: 30
 name: Wayback archive
