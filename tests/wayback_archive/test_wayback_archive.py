@@ -4,7 +4,7 @@ import importlib.util
 import io
 import sys
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -75,6 +75,36 @@ def test_build_lookup_urls_adds_https_variant_for_http_input():
 def test_get_available_snapshot_returns_none_when_missing(monkeypatch):
     monkeypatch.setattr(wayback_archive, "fetch_json", lambda url, timeout=60: {"archived_snapshots": {}})
     assert wayback_archive.get_available_snapshot("https://example.com") is None
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [URLError("offline"), TimeoutError("timed out"), ConnectionResetError("reset"), ValueError("not JSON")],
+)
+def test_available_reports_a_failed_lookup_instead_of_not_archived(monkeypatch, failure):
+    def fail(url, timeout=60):
+        raise failure
+
+    monkeypatch.setattr(wayback_archive, "fetch_json", fail)
+
+    with pytest.raises(wayback_archive.WaybackArchiveError, match="Unable to check whether"):
+        wayback_archive.main(["available", "https://example.com"])
+
+
+def test_get_nearest_snapshot_still_uses_cdx_when_availability_is_down(monkeypatch):
+    def fail(url, timeout=60):
+        raise URLError("offline")
+
+    monkeypatch.setattr(wayback_archive, "fetch_json", fail)
+    monkeypatch.setattr(
+        wayback_archive,
+        "fetch_text",
+        lambda url, timeout=60: "com,example)/ 20260101120000 https://example.com text/html 200 AAAA 123\n",
+    )
+
+    result = wayback_archive.get_nearest_snapshot("https://example.com", "20260101120000")
+
+    assert result["source"] == "cdx_api"
 
 
 def test_get_available_snapshot_returns_closest_snapshot(monkeypatch):
@@ -256,6 +286,21 @@ def test_save_url_falls_back_to_availability_api(monkeypatch):
 
     assert result["source"] == "availability_api"
     assert result["poll_attempt"] == 2
+    assert "503" in result["save_error"]
+
+
+def test_save_url_reports_why_saving_and_looking_up_failed(monkeypatch):
+    def time_out(url, timeout=60):
+        raise TimeoutError("read timed out")
+
+    monkeypatch.setattr(wayback_archive, "save_once", time_out)
+    monkeypatch.setattr(wayback_archive, "fetch_json", time_out)
+    monkeypatch.setattr(wayback_archive.time, "sleep", lambda _: None)
+
+    with pytest.raises(wayback_archive.WaybackArchiveError) as exc_info:
+        wayback_archive.save_url("https://example.com", poll_attempts=2, poll_interval=0)
+
+    assert "read timed out; Unable to check whether" in str(exc_info.value)
 
 
 def test_get_nearest_snapshot_uses_requested_timestamp(monkeypatch):

@@ -1,6 +1,8 @@
 ---
 name: wayback-archive
 description: Use this skill when the user wants to archive a live webpage in the Internet Archive Wayback Machine, get a stable citation URL for a page that may change or disappear, check whether a URL is already archived, or batch-save a list of URLs with a local command-line wrapper.
+metadata:
+  version: "1.0.0"
 ---
 
 # wayback-archive
@@ -19,6 +21,7 @@ python3 skills/wayback-archive/scripts/wayback_archive.py save https://example.c
 - `archived_url` is the permanent Wayback snapshot URL.
 - `timestamp` is the 14-digit Wayback capture timestamp when available.
 - `source` shows whether the result came directly from the save endpoint or from the availability lookup fallback.
+- `save_error` appears only with that fallback and says why the save itself did not return a snapshot. The snapshot may be old.
 - If the goal is simply to obtain a stable archived URL, an existing snapshot returned by the availability fallback is acceptable.
 - If the goal is to force a fresh capture now, inspect `timestamp` and do not assume `save` created a new snapshot unless the returned time is actually new.
 
@@ -27,6 +30,8 @@ python3 skills/wayback-archive/scripts/wayback_archive.py save https://example.c
 ```bash
 python3 skills/wayback-archive/scripts/wayback_archive.py available https://example.com/article
 ```
+
+- `"available": false` means the Internet Archive answered that it has no snapshot. If the lookup itself fails, the wrapper returns an `error` instead: do not report the page as unarchived.
 
 4. If the user has a file with one URL per line, batch-save it:
 
