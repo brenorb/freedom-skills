@@ -1,0 +1,39 @@
+category: money
+order: 70
+name: Second / Bark
+version_source: independent
+tagline: Build self-custodial Bitcoin checkout and wallet apps with Second's Bark docs.
+summary: Use Second's official documentation skill to build Bark wallet apps and payment integrations, including Bark Pay's hosted checkout and webhooks.
+readme: Build Ark wallet apps and self-hosted Bitcoin checkout integrations with Second's official Bark documentation.
+tool: Bark SDK, Barkd, Bark CLI, Bark Pay
+upstream: https://second.tech/docs/skill.md
+example_prompt: Plan a self-hosted Bark Pay checkout for my donation site using signet first.
+what_for: Help a merchant, donation recipient or wallet app developer use the maintained Bark documentation, choose the relevant integration, and test checkout and wallet lifecycle behavior safely. Adapted from Second's official CC BY 4.0 skill.
+needs: Network access to public Second docs; optional documentation MCP; task-specific SDK or service prerequisites for actual integration.
+prompts:
+- Plan a self-hosted Bark Pay checkout for my donation site using signet first.
+- Review my Bark wallet app against the production checklist, including VTXO expiry and emergency exits.
+- Design tests for duplicate Bark Pay webhooks and charge settlement.
+- Check which Bark SDK or Barkd API supports my wallet app's workflow.
+caveats:
+- Documentation MCP is optional and distinct from the experimental wallet MCP.
+- Use disposable signet or synthetic fixtures; no automatic mainnet payments, wallet creation, or deployment.
+- Never share seeds, keys, wallet identifiers, or customer data with remote documentation services.
+- Verify webhook authentication, idempotency and settlement; redirects are not payment evidence.
+demo:
+  prompt: Plan a self-hosted Bark Pay checkout for my donation site using signet first.
+  steps:
+  - kind: match
+    text: "Recognized the skill: second"
+  - kind: run
+    text: Read the maintained checkout integration guide.
+    cmd: curl -fsSL https://second.tech/docs/bark-pay/integrate.md
+  - kind: check
+    text: Plan isolated signet configuration, idempotency and authenticated webhook handling.
+  - kind: caveat
+    text: Never use live keys or real funds; no service or wallet is started by reading documentation.
+  - kind: confirm
+    text: Create local synthetic integration tests against the reviewed API contract?
+    action: Create
+  result: A version-aware test plan for the merchant's checkout, without live payment or deployment.
+music: null

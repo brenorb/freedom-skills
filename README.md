@@ -65,6 +65,7 @@ Freedom Skills follows the open [Agent Skills standard](https://agentskills.io).
 | [`mdk-nextjs-checkout`](skills/mdk-nextjs-checkout/) | Money Dev Kit Lightning checkout in Next.js App Router applications. |
 | [`mdk-replit-checkout`](skills/mdk-replit-checkout/) | Money Dev Kit Lightning checkout in Replit Vite, React, and Express applications. |
 | [`bitcoin-pir`](skills/bitcoin-pir/) | Private Bitcoin address UTXO lookups with dataset height, Merkle status, and public-provider availability guidance. |
+| [`second`](skills/second/) | Build Ark wallet apps and self-hosted Bitcoin checkout integrations with Second's official Bark documentation. |
 
 ### Privacy, safety, and resilience
 

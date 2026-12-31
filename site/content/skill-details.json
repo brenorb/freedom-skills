@@ -576,6 +576,53 @@
     "needs": "Python 3.10+, Git and the upstream Rust toolchain for the wrapper; a browser for the public app; network access to the selected providers",
     "music": null
   },
+  "second": {
+    "slug": "second",
+    "install": "npx skills add brenorb/freedom-skills -s second",
+    "what_for": "Help a merchant, donation recipient or wallet app developer use the maintained Bark documentation, choose the relevant integration, and test checkout and wallet lifecycle behavior safely. Adapted from Second's official CC BY 4.0 skill.",
+    "prompts": [
+      "Plan a self-hosted Bark Pay checkout for my donation site using signet first.",
+      "Review my Bark wallet app against the production checklist, including VTXO expiry and emergency exits.",
+      "Design tests for duplicate Bark Pay webhooks and charge settlement.",
+      "Check which Bark SDK or Barkd API supports my wallet app's workflow."
+    ],
+    "demo": {
+      "prompt": "Plan a self-hosted Bark Pay checkout for my donation site using signet first.",
+      "steps": [
+        {
+          "kind": "match",
+          "text": "Recognized the skill: second"
+        },
+        {
+          "kind": "run",
+          "text": "Read the maintained checkout integration guide.",
+          "cmd": "curl -fsSL https://second.tech/docs/bark-pay/integrate.md"
+        },
+        {
+          "kind": "check",
+          "text": "Plan isolated signet configuration, idempotency and authenticated webhook handling."
+        },
+        {
+          "kind": "caveat",
+          "text": "Never use live keys or real funds; no service or wallet is started by reading documentation."
+        },
+        {
+          "kind": "confirm",
+          "text": "Create local synthetic integration tests against the reviewed API contract?",
+          "action": "Create"
+        }
+      ],
+      "result": "A version-aware test plan for the merchant's checkout, without live payment or deployment."
+    },
+    "caveats": [
+      "Documentation MCP is optional and distinct from the experimental wallet MCP.",
+      "Use disposable signet or synthetic fixtures; no automatic mainnet payments, wallet creation, or deployment.",
+      "Never share seeds, keys, wallet identifiers, or customer data with remote documentation services.",
+      "Verify webhook authentication, idempotency and settlement; redirects are not payment evidence."
+    ],
+    "needs": "Network access to public Second docs; optional documentation MCP; task-specific SDK or service prerequisites for actual integration.",
+    "music": null
+  },
   "rampart-hook-configurator": {
     "slug": "rampart-hook-configurator",
     "install": "npx skills add brenorb/freedom-skills -s rampart-hook-configurator",
