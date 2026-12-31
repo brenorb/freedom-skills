@@ -18,7 +18,7 @@ window.FREEDOM_SKILLS = {
       "id": "money",
       "name": "Money and payments",
       "blurb": "Self-custodial Bitcoin and Lightning for agents and apps.",
-      "count": 7
+      "count": 8
     },
     {
       "id": "privacy",
@@ -172,6 +172,17 @@ window.FREEDOM_SKILLS = {
       "tool": "Bitcoin PIR native client or browser app",
       "upstream": "https://github.com/Bitcoin-PIR/Bitcoin-PIR",
       "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/bitcoin-pir"
+    },
+    {
+      "slug": "second",
+      "name": "Second / Bark",
+      "category": "money",
+      "summary": "Use Second's official documentation skill to build Bark wallet apps and payment integrations, including Bark Pay's hosted checkout and webhooks.",
+      "tagline": "Build self-custodial Bitcoin checkout and wallet apps with Second's Bark docs.",
+      "example_prompt": "Plan a self-hosted Bark Pay checkout for my donation site using signet first.",
+      "tool": "Bark SDK, Barkd, Bark CLI, Bark Pay",
+      "upstream": "https://second.tech/docs/skill.md",
+      "url": "https://github.com/brenorb/freedom-skills/tree/main/skills/second"
     },
     {
       "slug": "rampart-hook-configurator",
